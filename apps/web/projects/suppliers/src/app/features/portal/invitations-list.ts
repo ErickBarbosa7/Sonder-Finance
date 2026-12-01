@@ -18,6 +18,7 @@ import { Invitation, PortalApi } from './portal.api';
             <p class="text-sm text-slate-500">
               @if (i.status === 'invited') { Te invitó {{ i.invited_at | relative }} a ser su proveedor. }
               @else if (i.status === 'active') { Cliente desde {{ i.responded_at | relative }}. }
+              @else if (i.status === 'removed') { Ya no te tiene en su lista de proveedores. Tu historial se conserva. }
               @else { Rechazaste la invitación. }
             </p>
           </div>

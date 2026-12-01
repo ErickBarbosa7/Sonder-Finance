@@ -2,15 +2,15 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { LucideChevronRight, LucidePackage } from '@lucide/angular';
-import { MoneyPipe, SdCard, SdDatePipe, SdEmptyState, SdPageHeader, SdSkeleton, SdStatusBadge } from 'ui';
+import { MoneyPipe, SdCard, SdDatePipe, SdEmptyState, SdPageHeader, SdSkeleton, SdStatusBadge, SdHelp } from 'ui';
 import { SupplierOrdersApi } from './orders.api';
 
 @Component({
   selector: 'app-orders-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, SdPageHeader, SdCard, SdSkeleton, SdEmptyState, SdStatusBadge, MoneyPipe, SdDatePipe, LucidePackage, LucideChevronRight],
+  imports: [SdHelp, RouterLink, SdPageHeader, SdCard, SdSkeleton, SdEmptyState, SdStatusBadge, MoneyPipe, SdDatePipe, LucidePackage, LucideChevronRight],
   template: `
-    <sd-page-header title="Órdenes de compra" description="Órdenes que tus clientes te enviaron. Acepta y avisa cuando entregues." />
+    <sd-page-header title="Órdenes de compra" description="Órdenes que tus clientes te enviaron. Acepta y avisa cuando entregues."><sd-help topic="orders" /></sd-page-header>
 
     @if (list.isLoading() && !list.hasValue()) {
       <div class="space-y-3">@for (i of [1,2,3]; track i) { <sd-skeleton class="h-24 rounded-xl" /> }</div>

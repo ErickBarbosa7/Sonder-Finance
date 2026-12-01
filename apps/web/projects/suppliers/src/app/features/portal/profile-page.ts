@@ -2,16 +2,16 @@ import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@ang
 import { rxResource } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
-import { SdButton, SdCard, SdPageHeader, SdSkeleton, ToastService, toApiError } from 'ui';
+import { SdButton, SdCard, SdPageHeader, SdSkeleton, ToastService, toApiError, SdHelp } from 'ui';
 import { CompanyFields, buildCompanyForm } from './company-fields';
 import { PortalApi } from './portal.api';
 
 @Component({
   selector: 'app-profile-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, SdPageHeader, SdCard, SdButton, SdSkeleton, CompanyFields],
+  imports: [SdHelp, ReactiveFormsModule, SdPageHeader, SdCard, SdButton, SdSkeleton, CompanyFields],
   template: `
-    <sd-page-header title="Perfil de empresa" description="Esta información aparece en el directorio de Sonder. El contacto completo solo lo ven tus clientes." />
+    <sd-page-header title="Perfil de empresa" description="Esta información aparece en el directorio de Sonder. El contacto completo solo lo ven tus clientes."><sd-help topic="profile" /></sd-page-header>
     @if (profile.isLoading() && !profile.hasValue()) {
       <sd-skeleton class="h-96 rounded-xl" />
     } @else {

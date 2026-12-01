@@ -4,26 +4,25 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { LucideUserPlus, LucideUsers, LucideSearch } from '@lucide/angular';
 import {
-  CompanyRole, ROLE_LABELS, SdButton, SdCard, SdEmptyState, SdField, SdInput, SdModal, SdPageHeader, SdSkeleton, SdTable,
-  ToastService, toApiError,
-} from 'ui';
+  AuthStore, CompanyRole, ROLE_LABELS, SdButton, SdCard, SdEmptyState, SdField, SdInput, SdModal, SdPageHeader, SdSkeleton, SdTable,
+  ToastService, toApiError, SdHelp, SdSelect, SelectOption } from 'ui';
 import { CompanyUser, SettingsApi } from './settings.api';
 
-const ASSIGNABLE: CompanyRole[] = ['admin', 'buyer', 'approver', 'requester'];
+const ASSIGNABLE: CompanyRole[] = ['admin', 'buyer', 'requester'];
 const ROLE_HINT: Record<string, string> = {
-  admin: 'Gestiona usuarios, departamentos y configuración.',
-  buyer: 'Crea solicitudes de cotización, compara y genera órdenes.',
-  approver: 'Aprueba o rechaza solicitudes de compra.',
+  admin: 'Configura la empresa y aprueba solicitudes de compra.',
+  buyer: 'Cotiza, compara, genera órdenes y registra recepciones.',
   requester: 'Crea solicitudes desde la app móvil.',
 };
 
 @Component({
   selector: 'app-users-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, SdPageHeader, SdCard, SdButton, SdTable, SdSkeleton, SdEmptyState, SdModal, SdField, SdInput,
+  imports: [SdSelect, SdHelp, ReactiveFormsModule, SdPageHeader, SdCard, SdButton, SdTable, SdSkeleton, SdEmptyState, SdModal, SdField, SdInput,
     LucideUserPlus, LucideUsers, LucideSearch],
   template: `
     <sd-page-header title="Usuarios" description="Personas de tu empresa, sus roles y departamento.">
+      <sd-help topic="users" />
       <button sdButton (click)="openInvite()"><svg lucideUserPlus size="16" aria-hidden="true"></svg> Invitar usuario</button>
     </sd-page-header>
 
@@ -79,7 +78,7 @@ const ROLE_HINT: Record<string, string> = {
                     }
                   </td>
                   <td class="text-right">
-                    @if (!u.roles.includes('owner')) {
+                    @if (u.id !== auth.user()?.id) {
                       <button sdButton variant="ghost" size="sm" (click)="toggleActive(u)">{{ u.is_active ? 'Desactivar' : 'Activar' }}</button>
                     }
                   </td>
@@ -100,17 +99,14 @@ const ROLE_HINT: Record<string, string> = {
           <input sdInput id="email" type="email" formControlName="email" autocomplete="off" />
         </sd-field>
         <sd-field label="Departamento" for="department" [error]="err('department_id')">
-          <select sdInput id="department" formControlName="department_id">
-            <option [ngValue]="null">Sin departamento</option>
-            @for (d of departments.value()?.data ?? []; track d.id) { <option [ngValue]="d.id">{{ d.name }}</option> }
-          </select>
+          <sd-select inputId="department" formControlName="department_id" [options]="departmentOptions()" placeholder="Sin departamento" />
         </sd-field>
         <fieldset>
           <legend class="mb-1.5 text-sm font-medium text-slate-800">Roles <span class="text-danger-600" aria-hidden="true">*</span></legend>
           <div class="space-y-2">
             @for (r of assignable; track r) {
-              <label class="flex cursor-pointer gap-3 rounded-lg border border-slate-200 p-3 has-checked:border-primary-600 has-checked:bg-primary-50">
-                <input type="checkbox" class="mt-0.5 size-4 accent-primary-600" [checked]="selectedRoles().includes(r)" (change)="toggleRole(r)" />
+              <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 p-3.5 transition-colors hover:border-slate-300 hover:bg-slate-50 has-checked:border-primary-600 has-checked:bg-primary-50/60 has-checked:ring-1 has-checked:ring-primary-600">
+                <input type="checkbox" class="mt-0.5" [checked]="selectedRoles().includes(r)" (change)="toggleRole(r)" />
                 <span>
                   <span class="block text-sm font-medium text-navy-900">{{ roleLabel(r) }}</span>
                   <span class="block text-xs text-slate-500">{{ roleHint[r] }}</span>
@@ -129,11 +125,16 @@ const ROLE_HINT: Record<string, string> = {
   `,
 })
 export class UsersPage {
+  protected readonly auth = inject(AuthStore);
   private readonly api = inject(SettingsApi);
   private readonly toast = inject(ToastService);
 
   protected readonly users = rxResource({ stream: () => this.api.users() });
   protected readonly departments = rxResource({ stream: () => this.api.departments() });
+  protected readonly departmentOptions = computed<SelectOption<number | null>[]>(() => [
+    { value: null, label: 'Sin departamento', hint: 'Puedes asignarlo después' },
+    ...(this.departments.value()?.data ?? []).map((d) => ({ value: d.id, label: d.name })),
+  ]);
   protected readonly search = signal('');
   protected readonly filtered = computed(() => {
     const q = this.search().trim().toLowerCase();

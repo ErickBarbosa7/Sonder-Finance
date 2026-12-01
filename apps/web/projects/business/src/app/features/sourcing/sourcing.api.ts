@@ -37,6 +37,8 @@ export interface QuoteCard {
   badges: ('best_price' | 'fastest')[];
   diff_vs_best: string;
   diff_pct: number;
+  /** 012 · CA-4 */
+  captured?: { by: string | null; source: string | null; source_label: string | null; attachment: { name: string } | null } | null;
 }
 
 export interface ComparisonRow {
@@ -52,7 +54,7 @@ export interface Comparison {
   rfq: Rfq;
   quotations: QuoteCard[];
   rows: ComparisonRow[];
-  pending_suppliers: { id: number; name: string; status: string }[];
+  pending_suppliers: { id: number; name: string; status: string; has_portal?: boolean }[];
   summary: { invited: number; received: number; best_total: string | null; estimated_total: string; spread: string | null };
 }
 
@@ -72,4 +74,11 @@ export class SourcingApi {
     return this.http.post<{ data: Rfq }>(`${this.base}/rfqs/${id}/award`, { quotation_id, reason });
   }
   cancel(id: number, reason?: string) { return this.http.post<{ data: Rfq }>(`${this.base}/rfqs/${id}/cancel`, { reason }); }
+  /** 012 · CA-2: captura con archivo opcional (multipart). */
+  capture(rfqId: number, supplierId: number, body: FormData) {
+    return this.http.post<{ data: { id: number; total: string }; message: string }>(`${this.base}/rfqs/${rfqId}/suppliers/${supplierId}/quotation`, body);
+  }
+  attachment(rfqId: number, quotationId: number) {
+    return this.http.get(`${this.base}/rfqs/${rfqId}/quotations/${quotationId}/attachment`, { responseType: 'blob' });
+  }
 }

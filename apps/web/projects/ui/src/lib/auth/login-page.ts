@@ -13,7 +13,7 @@ import { SdAuthLayout } from './auth-layout';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ReactiveFormsModule, RouterLink, SdAuthLayout, SdButton, SdField, SdInput, LucideEye, LucideEyeOff],
   template: `
-    <sd-auth-layout [product]="product()" [headline]="headline()" [tagline]="tagline()">
+    <sd-auth-layout [product]="product()">
       <h1 class="text-2xl font-semibold tracking-tight text-navy-900">Inicia sesión</h1>
       <p class="mt-1.5 text-sm text-slate-500">Entra con tu correo de trabajo.</p>
 
@@ -54,8 +54,6 @@ import { SdAuthLayout } from './auth-layout';
 })
 export class SdLoginPage {
   readonly product = input.required<string>();
-  readonly headline = input('Todas tus compras, en un solo lugar.');
-  readonly tagline = input('Solicitudes, cotizaciones y órdenes de compra con trazabilidad completa.');
   /** Query params (withComponentInputBinding). */
   readonly volver = input<string>();
   readonly expirada = input<string>();

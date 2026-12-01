@@ -8,7 +8,7 @@ use App\Models\User;
 beforeEach(function () {
     $this->company = Company::factory()->create();
     $this->employee = User::factory()->memberOf($this->company, ['requester'])->create();
-    $this->approver = User::factory()->memberOf($this->company, ['approver'])->create(['name' => 'Roberto Salas']);
+    $this->approver = User::factory()->memberOf($this->company, ['admin'])->create(['name' => 'Roberto Salas']);
     $this->id = actingInCompany($this->employee, $this->company)->postJson('/api/v1/purchase-requests', [
         'title' => 'Cemento', 'priority' => 'normal', 'needed_by' => now()->addDay()->toDateString(),
         'items' => [['description' => 'Cemento', 'quantity' => 10, 'unit' => 'saco', 'estimated_unit_price' => 200]],
@@ -37,7 +37,7 @@ it('requires reason to reject and shows it to requester (CA-2)', function () {
 it('forbids self approval and requester role (CA-3)', function () {
     actingInCompany($this->employee, $this->company)->postJson("/api/v1/purchase-requests/{$this->id}/approve")->assertForbidden();
 
-    $self = User::factory()->memberOf($this->company, ['approver', 'requester'])->create();
+    $self = User::factory()->memberOf($this->company, ['admin', 'requester'])->create();
     $own = actingInCompany($self, $this->company)->postJson('/api/v1/purchase-requests', [
         'title' => 'Mío', 'priority' => 'low', 'needed_by' => now()->toDateString(),
         'items' => [['description' => 'X', 'quantity' => 1, 'unit' => 'pieza']],

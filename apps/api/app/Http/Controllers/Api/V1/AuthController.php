@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Domain\Auth\Enums\UserType;
 use App\Domain\Auth\Enums\ClientApp;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Requests\Auth\ResetPasswordRequest;
+use App\Domain\Companies\Actions\RegisterCompany;
+use App\Http\Requests\Companies\RegisterCompanyRequest;
 use App\Http\Resources\MeResource;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -28,9 +31,20 @@ class AuthController extends Controller
 
         abort_unless($client->allows($user->type), 403, $client->rejectionMessage());
 
-        $token = $user->createToken($request->input('device_name') ?? $client->value)->plainTextToken;
+        $device = $client === ClientApp::Web ? ($user->type === UserType::Supplier ? 'suppliers' : 'business') : $client->value;
+        $token = $user->createToken($request->input('device_name') ?? $device)->plainTextToken;
 
         return response()->json(['token' => $token, 'user' => new MeResource($user)]);
+    }
+
+    /** Spec 019 · CA-2: registro público de empresa. */
+    public function registerCompany(RegisterCompanyRequest $request, RegisterCompany $register): JsonResponse
+    {
+        /** @var array{company: array{name: string, rfc?: string|null}, user: array{name: string, email: string, password: string}} $data */
+        $data = $request->validated();
+        $user = $register->handle($data);
+
+        return response()->json(['token' => $user->createToken('business')->plainTextToken, 'user' => new MeResource($user->fresh())], 201);
     }
 
     public function me(Request $request): MeResource
@@ -59,7 +73,8 @@ class AuthController extends Controller
         $status = Password::reset(
             $request->only('email', 'password', 'password_confirmation', 'token'),
             function (User $user, string $password) {
-                $user->forceFill(['password' => $password])->save();
+                // Spec 010 · CA-4: following the emailed link proves the address and activates the account.
+                $user->forceFill(['password' => $password, 'email_verified_at' => $user->email_verified_at ?? now()])->save();
                 $user->tokens()->delete();
             },
         );

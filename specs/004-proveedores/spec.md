@@ -17,7 +17,7 @@
 
 ## Reglas de negocio
 - RN-1 RFC único por proveedor (12 o 13 caracteres).
-- RN-2 Solo owner, admin o buyer pueden invitar proveedores.
+- RN-2 Solo admin o buyer pueden invitar proveedores.
 - RN-3 Una empresa puede volver a invitar a un proveedor que rechazó.
 - RN-4 El directorio muestra datos básicos (nombre, categorías, ciudad); contacto completo solo con vínculo activo.
 

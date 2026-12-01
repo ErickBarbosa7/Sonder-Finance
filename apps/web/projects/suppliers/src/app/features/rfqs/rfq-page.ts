@@ -5,8 +5,7 @@ import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { LucideArrowLeft, LucideCalendarClock, LucidePartyPopper, LucideSend } from '@lucide/angular';
 import {
-  MoneyPipe, RelativePipe, SdButton, SdCard, SdDatePipe, SdEmptyState, SdField, SdInput, SdModal, SdSkeleton, ToastService, toApiError,
-} from 'ui';
+  MoneyPipe, RelativePipe, SdButton, SdCard, SdDatePipe, SdEmptyState, SdField, SdInput, SdModal, SdSkeleton, ToastService, toApiError, SdHelp, SdTerm, SdSelect, SelectOption } from 'ui';
 import { STATE_CLASS, SupplierRfqsApi, supplierRfqState } from './rfqs.api';
 
 const PAYMENT_PRESETS = ['Contado contra entrega', 'Anticipo 50% y resto contra entrega', 'Crédito 15 días', 'Crédito 30 días'];
@@ -20,7 +19,7 @@ function inDays(n: number) {
 @Component({
   selector: 'app-rfq-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, RouterLink, SdCard, SdButton, SdSkeleton, SdEmptyState, SdField, SdInput, SdModal, MoneyPipe, SdDatePipe, RelativePipe,
+  imports: [SdSelect, SdTerm, SdHelp, FormsModule, RouterLink, SdCard, SdButton, SdSkeleton, SdEmptyState, SdField, SdInput, SdModal, MoneyPipe, SdDatePipe, RelativePipe,
     LucideArrowLeft, LucideCalendarClock, LucideSend, LucidePartyPopper],
   template: `
     <a routerLink="/rfqs" class="mb-4 inline-flex items-center gap-1 text-sm font-medium text-slate-500 hover:text-slate-800">
@@ -44,7 +43,15 @@ function inDays(n: number) {
           </p>
         </div>
         <span [class]="'rounded-full px-3 py-1 text-sm font-semibold ring-1 ring-inset ' + stateCls()">{{ state().label }}</span>
+        <sd-help topic="quote" />
       </header>
+
+      @if (r.quotation?.captured && canQuote()) {
+        <div class="mb-6 rounded-[var(--radius-card)] border border-primary-200 bg-primary-50 px-5 py-4 text-sm text-primary-900">
+          <strong>{{ r.company.name }} anotó tu cotización por ti</strong> con lo que les diste por teléfono o correo.
+          Revisa que los precios sean correctos. Si cambias algo, envíala de nuevo y se actualizará.
+        </div>
+      }
 
       @if (r.quotation?.status === 'selected') {
         <div class="mb-6 flex items-center gap-3 rounded-[var(--radius-card)] bg-success-600 px-5 py-4 text-white">
@@ -95,7 +102,7 @@ function inDays(n: number) {
           </div>
           <dl class="ml-auto w-full max-w-xs space-y-1.5 border-t border-slate-100 px-5 py-4 text-sm">
             <div class="flex justify-between"><dt class="text-slate-500">Subtotal</dt><dd class="tabular">{{ totals().subtotal | money }}</dd></div>
-            <div class="flex justify-between"><dt class="text-slate-500">IVA {{ taxRate() }}%</dt><dd class="tabular">{{ totals().tax | money }}</dd></div>
+            <div class="flex justify-between"><dt class="inline-flex items-center gap-1 text-slate-500">IVA {{ taxRate() }}% <sd-term term="iva" /></dt><dd class="tabular">{{ totals().tax | money }}</dd></div>
             <div class="flex justify-between border-t border-slate-200 pt-1.5 text-base font-semibold text-navy-900"><dt>Total</dt><dd class="tabular">{{ totals().total | money }}</dd></div>
           </dl>
         </sd-card>
@@ -103,10 +110,8 @@ function inDays(n: number) {
         @if (canQuote()) {
           <sd-card class="mt-6" title="Condiciones">
             <div class="grid gap-5 sm:grid-cols-2">
-              <sd-field label="IVA" for="tax">
-                <select sdInput id="tax" name="tax" [ngModel]="taxRate()" (ngModelChange)="taxRate.set(+$event)">
-                  <option [ngValue]="16">16%</option><option [ngValue]="8">8% (zona fronteriza)</option><option [ngValue]="0">0%</option>
-                </select>
+              <sd-field label="IVA" for="tax" hint="Casi siempre es 16%.">
+                <sd-select inputId="tax" name="tax" [ngModel]="taxRate()" (ngModelChange)="taxRate.set(+$event)" [options]="ivaOptions" />
               </sd-field>
               <sd-field label="Tiempo de entrega (días)" for="days" [required]="true" [error]="fieldErr('delivery_days')">
                 <input sdInput id="days" name="days" type="number" min="0" max="365" [(ngModel)]="deliveryDays" />
@@ -135,7 +140,7 @@ function inDays(n: number) {
             <dl class="grid gap-4 text-sm sm:grid-cols-3">
               <div><dt class="text-slate-500">Entrega</dt><dd class="font-medium">{{ q.delivery_days }} días</dd></div>
               <div><dt class="text-slate-500">Pago</dt><dd class="font-medium">{{ q.payment_terms }}</dd></div>
-              <div><dt class="text-slate-500">Vigencia</dt><dd class="font-medium">{{ q.valid_until | sdDate }}</dd></div>
+              <div><dt class="inline-flex items-center gap-1 text-slate-500">Vigencia <sd-term term="vigencia" /></dt><dd class="font-medium">{{ q.valid_until | sdDate }}</dd></div>
             </dl>
             @if (q.notes) { <p class="mt-3 text-sm text-slate-600">“{{ q.notes }}”</p> }
           </sd-card>
@@ -165,6 +170,7 @@ function inDays(n: number) {
   `,
 })
 export class RfqPage {
+  protected readonly ivaOptions: SelectOption<number>[] = [{ value: 16, label: '16%', hint: 'Tasa general' }, { value: 8, label: '8%', hint: 'Zona fronteriza' }, { value: 0, label: '0%', hint: 'Exento o tasa cero' }];
   readonly id = input.required<string>();
   private readonly api = inject(SupplierRfqsApi);
   private readonly toast = inject(ToastService);
@@ -203,6 +209,12 @@ export class RfqPage {
     effect(() => {
       const q = this.r()?.quotation;
       if (q) this.taxRate.set(+q.tax_rate);
+      if (q?.captured) { // 012 · CA-5: precarga lo que capturó el cliente para que solo corrija.
+        this.prices.set(Object.fromEntries(q.items.map((i) => [i.purchase_request_item_id, +i.unit_price])));
+        this.deliveryDays = q.delivery_days;
+        this.paymentTerms = q.payment_terms;
+        this.validUntil = q.valid_until;
+      }
     });
   }
 

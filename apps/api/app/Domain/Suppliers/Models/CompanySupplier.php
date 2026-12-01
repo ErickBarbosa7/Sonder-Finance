@@ -17,6 +17,8 @@ use Illuminate\Support\Carbon;
  * @property LinkStatus $status
  * @property Carbon|null $invited_at
  * @property Carbon|null $responded_at
+ * @property Carbon|null $removed_at
+ * @property int|null $removed_by
  */
 class CompanySupplier extends Pivot
 {
@@ -26,7 +28,7 @@ class CompanySupplier extends Pivot
 
     protected function casts(): array
     {
-        return ['status' => LinkStatus::class, 'invited_at' => 'datetime', 'responded_at' => 'datetime'];
+        return ['status' => LinkStatus::class, 'invited_at' => 'datetime', 'responded_at' => 'datetime', 'removed_at' => 'datetime'];
     }
 
     /** @return BelongsTo<Company, $this> */

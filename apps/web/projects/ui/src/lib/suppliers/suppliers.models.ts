@@ -1,6 +1,6 @@
 export interface Category { value: string; label: string; }
 
-export type LinkStatus = 'invited' | 'active' | 'rejected';
+export type LinkStatus = 'invited' | 'active' | 'rejected' | 'removed';
 
 export interface SupplierProfile {
   id: number;
@@ -13,7 +13,12 @@ export interface SupplierProfile {
   email?: string;
   phone?: string;
   address?: string | null;
-  link: { status: LinkStatus; invited_at: string | null; responded_at: string | null } | null;
+  /** Spec 010: alta hecha por una empresa y el contacto aún no crea su contraseña. */
+  pending_activation?: boolean;
+  contact_name?: string | null;
+  has_portal?: boolean;
+  onboarded_by_us?: boolean;
+  link: { status: LinkStatus; invited_at: string | null; responded_at: string | null; removed_at?: string | null } | null;
 }
 
 /** RFC mexicano: 3-4 letras + fecha AAMMDD + homoclave. */

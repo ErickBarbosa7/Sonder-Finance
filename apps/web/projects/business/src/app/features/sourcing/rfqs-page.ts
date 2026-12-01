@@ -2,15 +2,15 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { LucideScale } from '@lucide/angular';
-import { SdButton, SdCard, SdDatePipe, SdEmptyState, SdPageHeader, SdSegmented, SdSkeleton, SdStatusBadge, SdTable } from 'ui';
+import { SdButton, SdCard, SdDatePipe, SdEmptyState, SdPageHeader, SdSegmented, SdSkeleton, SdStatusBadge, SdTable, SdHelp } from 'ui';
 import { SourcingApi } from './sourcing.api';
 
 @Component({
   selector: 'app-rfqs-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, SdPageHeader, SdSegmented, SdCard, SdTable, SdSkeleton, SdEmptyState, SdButton, SdStatusBadge, SdDatePipe, LucideScale],
+  imports: [SdHelp, RouterLink, SdPageHeader, SdSegmented, SdCard, SdTable, SdSkeleton, SdEmptyState, SdButton, SdStatusBadge, SdDatePipe, LucideScale],
   template: `
-    <sd-page-header title="Cotizaciones" description="Solicitudes de cotización enviadas a proveedores. Abre una para comparar propuestas." />
+    <sd-page-header title="Cotizaciones" description="Solicitudes de cotización enviadas a proveedores. Abre una para comparar propuestas."><sd-help topic="rfqs" /></sd-page-header>
     <sd-segmented class="mb-4" [options]="filters" [value]="estado() ?? ''" (valueChange)="router.navigate([], { queryParams: { estado: $event || null } })" />
 
     <sd-card [padded]="false">

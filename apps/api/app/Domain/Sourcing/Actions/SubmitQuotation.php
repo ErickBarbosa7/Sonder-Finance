@@ -3,24 +3,38 @@
 namespace App\Domain\Sourcing\Actions;
 
 use App\Domain\Sourcing\Enums\InviteStatus;
+use App\Domain\Sourcing\Enums\QuotationSource;
 use App\Domain\Sourcing\Enums\QuotationStatus;
+use App\Domain\Sourcing\Enums\RfqStatus;
 use App\Domain\Sourcing\Models\Quotation;
 use App\Domain\Sourcing\Models\Rfq;
 use App\Domain\Suppliers\Models\Supplier;
 use App\Models\User;
 use App\Support\Notifications\AppNotification;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class SubmitQuotation
 {
     /**
+     * Portal del proveedor (005) o captura por compras (012). Con `$capture`, quien registra es el comprador.
+     * Si compras ya la capturó, el proveedor puede corregirla desde su portal mientras la RFQ siga abierta (012 · CA-5).
+     *
      * @param  array{tax_rate: numeric, delivery_days: int, payment_terms: string, valid_until: string, notes?: string|null, items: list<array{purchase_request_item_id: int, unit_price: numeric, notes?: string|null}>}  $data
+     * @param  array{source: QuotationSource, file?: UploadedFile|null}|null  $capture
      */
-    public function handle(Rfq $rfq, Supplier $supplier, User $by, array $data): Quotation
+    public function handle(Rfq $rfq, Supplier $supplier, User $by, array $data, ?array $capture = null): Quotation
     {
-        abort_unless($rfq->isAcceptingQuotes(), 409, 'La fecha límite para cotizar ya pasó.');
-        abort_if($rfq->quotations()->where('supplier_id', $supplier->id)->exists(), 409, 'Ya enviaste una cotización para esta solicitud.');
+        $existing = $rfq->quotations()->where('supplier_id', $supplier->id)->first();
+        if ($capture !== null) {
+            abort_unless($rfq->status === RfqStatus::Open, 409, 'Esta solicitud de cotización ya no está abierta.'); // CA-6
+            abort_if($existing !== null, 409, 'Este proveedor ya tiene una cotización en esta solicitud.');     // CA-5, RN-1
+        } else {
+            $correcting = $existing?->captured_by_id !== null && $rfq->status === RfqStatus::Open;
+            abort_unless($correcting || $rfq->isAcceptingQuotes(), 409, 'La fecha límite para cotizar ya pasó.');
+            abort_if($existing !== null && ! $correcting, 409, 'Ya enviaste una cotización para esta solicitud.');
+        }
 
         $requestItems = $rfq->purchaseRequest()->firstOrFail()->items()->get()->keyBy('id');
         $prices = collect($data['items'])->keyBy('purchase_request_item_id');
@@ -34,10 +48,21 @@ class SubmitQuotation
         $taxRate = (float) $data['tax_rate'];
         $tax = round($subtotal * $taxRate / 100, 2);
 
-        $quotation = DB::transaction(function () use ($rfq, $supplier, $by, $data, $requestItems, $prices, $subtotal, $taxRate, $tax) {
+        $quotation = DB::transaction(function () use ($rfq, $supplier, $by, $data, $requestItems, $prices, $subtotal, $taxRate, $tax, $existing, $capture) {
+            if ($existing !== null) { // corrección del proveedor sobre una captura
+                $existing->items()->delete();
+                $existing->delete();
+            }
+            $file = $capture['file'] ?? null;
+            $attachment = $file !== null
+                ? ['attachment_path' => $file->store("quotations/{$rfq->company_id}", 'local'), 'attachment_name' => $file->getClientOriginalName()]
+                : [];
             $q = $rfq->quotations()->create([
+                ...$attachment,
                 'supplier_id' => $supplier->id,
                 'submitted_by' => $by->id,
+                'captured_by_id' => $capture !== null ? $by->id : null,
+                'source' => $capture['source'] ?? null,
                 'status' => QuotationStatus::Submitted,
                 'subtotal' => round($subtotal, 2),
                 'tax_rate' => $taxRate,
@@ -58,9 +83,20 @@ class SubmitQuotation
             }
             $rfq->suppliers()->updateExistingPivot($supplier->id, ['status' => InviteStatus::Quoted->value, 'responded_at' => now()]);
 
+            // CA-8: historial de la RFQ.
+            if ($capture !== null) {
+                $rfq->recordStatus(RfqStatus::Open, RfqStatus::Open, $by, "Capturó la cotización de {$supplier->name} · {$capture['source']->label()}"
+                    .($rfq->isAcceptingQuotes() ? '.' : ' (después de la fecha límite).'));
+            } elseif ($existing !== null) {
+                $rfq->recordStatus(RfqStatus::Open, RfqStatus::Open, $by, "{$supplier->name} corrigió la cotización que capturó compras.");
+            }
+
             return $q;
         });
 
+        if ($capture !== null) {
+            return $quotation;
+        }
         $creator = $rfq->creator()->first();
         $creator?->notify((new AppNotification(
             'quotation_received',

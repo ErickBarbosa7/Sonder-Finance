@@ -21,19 +21,30 @@ it('invites a user with roles and department (CA-4)', function () {
         'name' => 'Juan Pérez',
         'email' => 'juan@test.mx',
         'department_id' => $this->department->id,
-        'roles' => ['requester', 'approver'],
+        'roles' => ['requester', 'buyer'],
     ])->assertCreated()
         ->assertJsonPath('data.department.name', 'Obra')
-        ->assertJsonPath('data.roles', ['approver', 'requester']);
+        ->assertJsonPath('data.roles', ['buyer', 'requester']);
 
     $juan = User::firstWhere('email', 'juan@test.mx');
     Notification::assertSentTo($juan, InvitedToCompany::class);
 });
 
-it('rejects assigning owner role', function () {
+it('rejects legacy owner and approver roles (CA-1 of 009)', function (string $role) {
     actingInCompany($this->admin, $this->company)->postJson('/api/v1/users', [
-        'name' => 'X', 'email' => 'x@test.mx', 'roles' => ['owner'],
+        'name' => 'X', 'email' => 'x@test.mx', 'roles' => [$role],
     ])->assertUnprocessable()->assertJsonValidationErrors('roles.0');
+})->with(['owner', 'approver']);
+
+it('keeps at least one active admin (CA-5 of 009)', function () {
+    actingInCompany($this->admin, $this->company)->patchJson("/api/v1/users/{$this->admin->id}", ['roles' => ['buyer']])
+        ->assertUnprocessable()->assertJsonPath('errors.roles.0', 'La empresa necesita al menos un administrador.');
+    actingInCompany($this->admin, $this->company)->patchJson("/api/v1/users/{$this->admin->id}", ['is_active' => false])
+        ->assertUnprocessable();
+
+    $second = User::factory()->memberOf($this->company, ['admin'])->create();
+    actingInCompany($this->admin, $this->company)->patchJson("/api/v1/users/{$second->id}", ['roles' => ['buyer']])
+        ->assertOk()->assertJsonPath('data.roles', ['buyer']);
 });
 
 it('forbids non managers from managing users (RN-3)', function () {

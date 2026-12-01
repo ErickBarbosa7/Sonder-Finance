@@ -3,15 +3,16 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { LucideNetwork, LucidePlus } from '@lucide/angular';
-import { SdButton, SdCard, SdEmptyState, SdField, SdInput, SdModal, SdPageHeader, SdSkeleton, ToastService, toApiError } from 'ui';
+import { SdButton, SdCard, SdEmptyState, SdField, SdInput, SdModal, SdPageHeader, SdSkeleton, ToastService, toApiError, SdHelp } from 'ui';
 import { Department, SettingsApi } from './settings.api';
 
 @Component({
   selector: 'app-departments-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, SdPageHeader, SdCard, SdButton, SdSkeleton, SdEmptyState, SdModal, SdField, SdInput, LucideNetwork, LucidePlus],
+  imports: [SdHelp, FormsModule, SdPageHeader, SdCard, SdButton, SdSkeleton, SdEmptyState, SdModal, SdField, SdInput, LucideNetwork, LucidePlus],
   template: `
     <sd-page-header title="Departamentos" description="Áreas de tu empresa. Cada solicitud de compra pertenece a un departamento.">
+      <sd-help topic="departments" />
       <button sdButton (click)="edit(null)"><svg lucidePlus size="16" aria-hidden="true"></svg> Nuevo departamento</button>
     </sd-page-header>
 
@@ -47,7 +48,7 @@ import { Department, SettingsApi } from './settings.api';
     <sd-modal [title]="editing() ? 'Renombrar departamento' : 'Nuevo departamento'" [(open)]="formOpen">
       <form id="dep-form" (ngSubmit)="save()">
         <sd-field label="Nombre" for="dep-name" [error]="error()" [required]="true">
-          <input sdInput id="dep-name" name="name" [(ngModel)]="name" placeholder="Ej. Construcción" />
+          <input sdInput id="dep-name" name="name" [(ngModel)]="name" placeholder="Ej. Operaciones" />
         </sd-field>
       </form>
       <ng-container modalActions>

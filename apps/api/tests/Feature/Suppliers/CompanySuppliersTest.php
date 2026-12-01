@@ -57,10 +57,10 @@ it('allows re-inviting after rejection (RN-3)', function () {
     expect($this->company->suppliers()->first()->getRelation('link')->status->value)->toBe('invited');
 });
 
-it('only owner, admin or buyer can invite (RN-2)', function () {
-    $approver = User::factory()->memberOf($this->company, ['approver'])->create();
+it('only admin or buyer can invite (RN-2, CA-6 of 009)', function () {
+    $requester = User::factory()->memberOf($this->company, ['requester'])->create();
 
-    actingInCompany($approver, $this->company)->postJson("/api/v1/suppliers/{$this->aceros->id}/invite")->assertForbidden();
+    actingInCompany($requester, $this->company)->postJson("/api/v1/suppliers/{$this->aceros->id}/invite")->assertForbidden();
 });
 
 it('links are isolated per company', function () {

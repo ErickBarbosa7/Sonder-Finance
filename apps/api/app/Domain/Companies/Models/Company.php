@@ -38,7 +38,7 @@ class Company extends Model
         return $this->belongsToMany(Supplier::class)
             ->using(CompanySupplier::class)
             ->as('link')
-            ->withPivot(['id', 'status', 'invited_by', 'invited_at', 'responded_at'])
+            ->withPivot(['id', 'status', 'invited_by', 'invited_at', 'responded_at', 'removed_by', 'removed_at'])
             ->withTimestamps();
     }
 

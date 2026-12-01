@@ -16,6 +16,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class CompanyUserController extends Controller
 {
@@ -35,6 +36,21 @@ class CompanyUserController extends Controller
         return CompanyUserResource::collection($users);
     }
 
+    /** Spec 015 · CA-2: personas activas para "¿Quién lo pidió?" (admin y buyer). */
+    public function options(Request $request): JsonResponse
+    {
+        abort_unless($request->user()?->hasAnyRole(['admin', 'buyer']), 403);
+
+        $users = $this->members()->wherePivot('is_active', true)->orderBy('users.name')->get()
+            ->map(function (User $u) {
+                $membership = $u->getRelation('membership')->load('department');
+
+                return ['id' => $u->id, 'name' => $u->name, 'department' => $membership->department?->name];
+            })->values();
+
+        return response()->json(['data' => $users]);
+    }
+
     public function store(CompanyUserRequest $request, InviteUserToCompany $invite): JsonResponse
     {
         /** @var array{name: string, email: string, phone?: string|null, department_id?: int|null, roles: list<string>} $data */
@@ -49,6 +65,8 @@ class CompanyUserController extends Controller
         $member = $this->find($user);
         $data = $request->validated();
 
+        $this->guardLastAdmin($member, $data);
+
         DB::transaction(function () use ($member, $data) {
             $member->fill(array_intersect_key($data, array_flip(['name', 'phone'])))->save();
             $pivot = array_intersect_key($data, array_flip(['department_id', 'is_active']));
@@ -56,12 +74,30 @@ class CompanyUserController extends Controller
                 $member->getRelation('membership')->fill($pivot)->save();
             }
             if (isset($data['roles'])) {
-                $keepOwner = $member->hasRole(CompanyRole::Owner->value) ? [CompanyRole::Owner->value] : [];
-                $member->syncRoles([...$keepOwner, ...$data['roles']]);
+                $member->syncRoles($data['roles']);
             }
         });
 
         return new CompanyUserResource($this->find($user));
+    }
+
+    /**
+     * CA-5 (009): la empresa nunca se queda sin un admin activo.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    private function guardLastAdmin(User $member, array $data): void
+    {
+        $losesAdmin = (isset($data['roles']) && ! in_array(CompanyRole::Admin->value, $data['roles'], true))
+            || (array_key_exists('is_active', $data) && ! $data['is_active']);
+        if (! $losesAdmin || ! $member->hasRole(CompanyRole::Admin->value) || ! $member->getRelation('membership')->is_active) {
+            return;
+        }
+        $others = $this->members()->wherePivot('is_active', true)->whereKeyNot($member->id)->get()
+            ->filter(fn (User $u) => $u->hasRole(CompanyRole::Admin->value))->count();
+        if ($others === 0) {
+            throw ValidationException::withMessages(['roles' => 'La empresa necesita al menos un administrador.']);
+        }
     }
 
     /** @return BelongsToMany<User, Company, Membership, 'membership'> */

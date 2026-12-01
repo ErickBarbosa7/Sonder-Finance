@@ -16,11 +16,24 @@ export interface PurchaseRequest {
   total_estimated: string;
   created_at: string;
   requester?: { id: number; name: string };
+  created_by?: { id: number; name: string } | null;
   department?: { id: number; name: string } | null;
   items_count?: number;
   items?: { id: number; description: string; quantity: string; unit: string; estimated_unit_price: string | null }[];
   timeline?: TimelineEntry[];
   can: { decide: boolean; cancel: boolean } | null;
+}
+
+export interface Person { id: number; name: string; department: string | null; }
+
+export interface NewRequest {
+  title: string;
+  justification: string | null;
+  priority: Priority;
+  needed_by: string;
+  items: { description: string; quantity: number; unit: string; estimated_unit_price: number | null }[];
+  requester_id?: number | null;
+  requester_name?: string | null;
 }
 
 export interface Paginated<T> {
@@ -31,6 +44,8 @@ export interface Paginated<T> {
 export interface Dashboard {
   requests: { pending: number; approved: number; in_sourcing: number; rejected: number; pending_amount: string };
   attention: PurchaseRequest[];
+  /** Spec 019 · CA-5 (solo admin). */
+  setup: { departments: boolean; team: boolean; suppliers: boolean; first_request: boolean } | null;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -45,5 +60,7 @@ export class RequestsApi {
   get(id: number) { return this.http.get<{ data: PurchaseRequest }>(`${this.base}/purchase-requests/${id}`); }
   approve(id: number, comment?: string) { return this.http.post<{ data: PurchaseRequest }>(`${this.base}/purchase-requests/${id}/approve`, { comment }); }
   reject(id: number, comment: string) { return this.http.post<{ data: PurchaseRequest }>(`${this.base}/purchase-requests/${id}/reject`, { comment }); }
+  create(body: NewRequest) { return this.http.post<{ data: PurchaseRequest }>(`${this.base}/purchase-requests`, body); }
+  people() { return this.http.get<{ data: Person[] }>(`${this.base}/users/options`); }
   dashboard() { return this.http.get<{ data: Dashboard }>(`${this.base}/dashboard`); }
 }

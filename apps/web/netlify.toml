@@ -1,0 +1,14 @@
+# Spec 018: despliegue de la landing en Netlify.
+# En Netlify: Base directory = apps/web. Las URLs de Business y Suppliers se cambian en
+# projects/landing/src/environments/environment.ts antes de desplegar.
+[build]
+  command = "npx ng build landing"
+  publish = "dist/landing/browser"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
