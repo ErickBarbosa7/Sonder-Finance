@@ -221,3 +221,12 @@ it('isolates orders between companies', function () {
     actingInCompany($admin, $other)->getJson('/api/v1/purchase-orders')->assertJsonCount(0, 'data');
     actingInCompany($admin, $other)->postJson("/api/v1/purchase-orders/{$id}/receipts", ['items' => [['purchase_order_item_id' => 1, 'quantity' => 1]]])->assertNotFound();
 });
+
+it('links request and RFQ to their order', function () {
+    $quotation = awardedQuotation();
+    $orderId = actingInCompany($this->buyer, $this->company)->postJson('/api/v1/purchase-orders', ['quotation_id' => $quotation])->json('data.id');
+
+    actingInCompany($this->buyer, $this->company)->getJson("/api/v1/purchase-requests/{$this->pr['id']}")->assertJsonPath('data.purchase_order_id', $orderId);
+    $rfq = actingInCompany($this->buyer, $this->company)->getJson('/api/v1/rfqs')->json('data.0.id');
+    actingInCompany($this->buyer, $this->company)->getJson("/api/v1/rfqs/{$rfq}")->assertJsonPath('data.purchase_request.purchase_order_id', $orderId);
+});

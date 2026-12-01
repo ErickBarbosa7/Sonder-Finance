@@ -107,6 +107,6 @@ class RfqController extends Controller
 
     private function loadDetail(Rfq $rfq): Rfq
     {
-        return $rfq->load(['purchaseRequest', 'creator', 'suppliers', 'statusHistory.user'])->loadCount(['suppliers', 'quotations']);
+        return $rfq->load(['purchaseRequest.purchaseOrder', 'creator', 'suppliers', 'statusHistory.user'])->loadCount(['suppliers', 'quotations']);
     }
 }

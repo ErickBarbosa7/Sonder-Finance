@@ -93,6 +93,6 @@ class PurchaseRequestController extends Controller
 
     private function loadDetail(PurchaseRequest $pr): PurchaseRequest
     {
-        return $pr->load(['items', 'requester', 'department', 'statusHistory.user']);
+        return $pr->load(['items', 'requester', 'department', 'statusHistory.user', 'purchaseOrder']);
     }
 }

@@ -24,7 +24,7 @@ class RegisterReceipt
 
         $receipt = DB::transaction(function () use ($order, $by, $lines, $notes) {
             $items = $order->items()->lockForUpdate()->get()->keyBy('id');
-            $lines = array_values(array_filter($lines, fn ($l) => (float) $l['quantity'] > 0));
+            $lines = array_filter($lines, fn ($l) => (float) $l['quantity'] > 0); // Conserva índices para los errores por campo.
             if ($lines === []) {
                 throw ValidationException::withMessages(['items' => 'Registra al menos una cantidad recibida.']);
             }

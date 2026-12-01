@@ -29,6 +29,7 @@ class RfqResource extends JsonResource
                 'priority' => $this->purchaseRequest->priority->value,
                 'needed_by' => $this->purchaseRequest->needed_by->toDateString(),
                 'total_estimated' => $this->purchaseRequest->total_estimated,
+                'purchase_order_id' => $this->purchaseRequest->relationLoaded('purchaseOrder') ? $this->purchaseRequest->purchaseOrder?->id : null,
             ]),
             'creator' => $this->whenLoaded('creator', fn () => ['id' => $this->creator->id, 'name' => $this->creator->name]),
             'suppliers' => $this->whenLoaded('suppliers', fn () => $this->suppliers->map(fn (Supplier $s) => [

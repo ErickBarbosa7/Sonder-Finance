@@ -1,0 +1,80 @@
+import { HttpClient } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
+import { API_URL, TimelineEntry } from 'ui';
+
+export type OrderStatus = 'issued' | 'accepted' | 'in_progress' | 'delivered' | 'closed';
+
+export interface OrderItem {
+  id: number;
+  description: string;
+  quantity: string;
+  unit: string;
+  unit_price: string;
+  amount: string;
+  received_quantity: string;
+  pending_quantity: string;
+}
+
+export interface PurchaseOrder {
+  id: number;
+  folio: string;
+  status: OrderStatus;
+  subtotal: string;
+  tax_rate: string;
+  tax: string;
+  total: string;
+  delivery_days: number | null;
+  payment_terms: string;
+  notes: string | null;
+  quotation_id: number | null;
+  created_at: string;
+  supplier?: { id: number; name: string };
+  purchase_request?: { id: number; folio: string; title: string; needed_by: string };
+  creator?: { id: number; name: string };
+  items?: OrderItem[];
+  receipts?: { id: number; status: 'partial' | 'complete'; notes: string | null; by: string | null; at: string; items: { purchase_order_item_id: number; quantity: string }[] }[];
+  timeline?: TimelineEntry[];
+}
+
+export interface DirectOrderPayload {
+  purchase_request_id: number;
+  supplier_id: number;
+  tax_rate: number;
+  delivery_days?: number | null;
+  payment_terms: string;
+  notes?: string;
+  items: { purchase_request_item_id: number; unit_price: number }[];
+}
+
+@Injectable({ providedIn: 'root' })
+export class OrdersApi {
+  private readonly http = inject(HttpClient);
+  private readonly base = inject(API_URL);
+
+  list(status?: string) {
+    return this.http.get<{ data: PurchaseOrder[] }>(`${this.base}/purchase-orders`, { params: status ? { status } : {} });
+  }
+  get(id: number) { return this.http.get<{ data: PurchaseOrder }>(`${this.base}/purchase-orders/${id}`); }
+  fromQuotation(quotation_id: number) { return this.http.post<{ data: PurchaseOrder }>(`${this.base}/purchase-orders`, { quotation_id }); }
+  direct(payload: DirectOrderPayload) { return this.http.post<{ data: PurchaseOrder }>(`${this.base}/purchase-orders`, payload); }
+  receive(id: number, items: { purchase_order_item_id: number; quantity: number }[], notes?: string) {
+    return this.http.post<{ data: PurchaseOrder }>(`${this.base}/purchase-orders/${id}/receipts`, { items, notes });
+  }
+
+  /** Descarga el PDF con el token de sesión (no basta un enlace directo). */
+  async downloadPdf(id: number, folio: string) {
+    const blob = await firstValueFrom(this.http.get(`${this.base}/purchase-orders/${id}/pdf`, { responseType: 'blob' }));
+    const url = URL.createObjectURL(blob);
+    const a = Object.assign(document.createElement('a'), { href: url, download: `${folio}.pdf` });
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+}
+
+/** Avance de recepción en porcentaje (0-100). */
+export function receivedPct(items: Pick<OrderItem, 'quantity' | 'received_quantity'>[]): number {
+  const ordered = items.reduce((s, i) => s + +i.quantity, 0);
+  if (!ordered) return 0;
+  return Math.round((items.reduce((s, i) => s + +i.received_quantity, 0) / ordered) * 100);
+}

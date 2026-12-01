@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import {
   LucideArrowLeft, LucideBadgeCheck, LucideCalendarClock, LucideClock, LucideCreditCard, LucideTrophy, LucideTruck, LucideTrendingDown,
@@ -11,6 +11,7 @@ import {
   MoneyPipe, RelativePipe, SdButton, SdCard, SdDatePipe, SdEmptyState, SdField, SdInput, SdModal, SdPriorityBadge, SdSkeleton, SdStatusBadge,
   SdTimeline, ToastService, formatMoney, toApiError,
 } from 'ui';
+import { OrdersApi } from '../orders/orders.api';
 import { QuoteCard, SourcingApi } from './sourcing.api';
 
 const INVITE_LABEL: Record<string, string> = { invited: 'Sin abrir', viewed: 'La vio, sin cotizar', declined: 'Declinó', quoted: 'Cotizó' };
@@ -56,6 +57,13 @@ const INVITE_LABEL: Record<string, string> = { invited: 'Sin abrir', viewed: 'La
         </div>
         @if (rfq.status === 'open') {
           <button sdButton variant="ghost" class="!text-danger-600" (click)="cancelOpen.set(true)">Cancelar solicitud de cotización</button>
+        }
+        @if (rfq.status === 'awarded') {
+          @if (rfq.purchase_request?.purchase_order_id; as poId) {
+            <a sdButton variant="secondary" [routerLink]="['/ordenes', poId]">Ver orden de compra</a>
+          } @else {
+            <button sdButton [loading]="busy()" (click)="issueOrder()">Generar orden de compra</button>
+          }
         }
       </header>
 
@@ -263,6 +271,8 @@ export class ComparisonPage {
   readonly id = input.required<string>();
   private readonly api = inject(SourcingApi);
   private readonly toast = inject(ToastService);
+  private readonly orders = inject(OrdersApi);
+  private readonly router = inject(Router);
 
   protected readonly res = rxResource({ params: () => Number(this.id()), stream: ({ params }) => this.api.comparison(params) });
   protected readonly c = computed(() => this.res.value()?.data);
@@ -301,6 +311,21 @@ export class ComparisonPage {
       this.choosing.set(null);
       this.toast.success(`Elegiste a ${q.supplier.name}. Notificamos a todos los proveedores.`);
       this.res.reload();
+    } catch (e) {
+      this.toast.error(toApiError(e).message);
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
+  protected async issueOrder() {
+    const rfq = this.c()?.rfq;
+    if (!rfq?.awarded_quotation_id) return;
+    this.busy.set(true);
+    try {
+      const res = await firstValueFrom(this.orders.fromQuotation(rfq.awarded_quotation_id));
+      this.toast.success(`${res.data.folio} emitida y enviada al proveedor.`);
+      await this.router.navigate(['/ordenes', res.data.id]);
     } catch (e) {
       this.toast.error(toApiError(e).message);
     } finally {
