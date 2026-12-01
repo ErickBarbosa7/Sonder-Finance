@@ -10,4 +10,4 @@
 - [x] T8 Web: auth en la librería ui (store, interceptor, guards, páginas)
 - [x] T9 Business: shell con usuario, Usuarios, Departamentos
 - [x] T10 Suppliers: login
-- [ ] T11 Mobile: login, sesión segura, shell de pestañas
+- [x] T11 Mobile: login, sesión segura, shell de pestañas

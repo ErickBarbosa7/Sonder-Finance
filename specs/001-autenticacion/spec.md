@@ -1,6 +1,6 @@
 # 001 · Autenticación, empresas y usuarios
 
-**Estado:** En progreso · **Apps:** todas · **Depende de:** 000
+**Estado:** Hecha · **Apps:** todas · **Depende de:** 000
 
 ## Objetivo
 Que cada tipo de usuario entre a su app y opere solo dentro de su empresa (o su perfil de proveedor).

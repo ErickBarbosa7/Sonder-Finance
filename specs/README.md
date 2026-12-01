@@ -22,7 +22,7 @@ Entonces <resultado observable>
 | # | Spec | Apps | Estado |
 |---|------|------|-------|
 | 000 | [Fundación del proyecto](000-fundacion/spec.md) | todas | Hecha |
-| 001 | [Autenticación y empresas](001-autenticacion/spec.md) | todas | En progreso |
+| 001 | [Autenticación y empresas](001-autenticacion/spec.md) | todas | Hecha |
 | 002 | [Solicitudes de compra](002-solicitudes/spec.md) | Mobile, Business | Borrador |
 | 003 | [Aprobaciones](003-aprobaciones/spec.md) | Business, Mobile | Borrador |
 | 004 | [Proveedores y vinculación](004-proveedores/spec.md) | Suppliers, Business | Borrador |
