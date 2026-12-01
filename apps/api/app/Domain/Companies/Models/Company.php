@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['name', 'legal_name', 'rfc', 'address', 'phone'])]
+#[Fillable(['name', 'legal_name', 'rfc', 'address', 'city', 'phone', 'directory_visible', 'directory_description', 'directory_categories'])]
 class Company extends Model
 {
     /** @use HasFactory<CompanyFactory> */
@@ -21,6 +21,12 @@ class Company extends Model
     protected static function newFactory(): CompanyFactory
     {
         return CompanyFactory::new();
+    }
+
+    /** @return array<string, string> */
+    protected function casts(): array
+    {
+        return ['directory_visible' => 'boolean', 'directory_categories' => 'array'];
     }
 
     /** @return BelongsToMany<User, $this, Membership> */
@@ -38,7 +44,7 @@ class Company extends Model
         return $this->belongsToMany(Supplier::class)
             ->using(CompanySupplier::class)
             ->as('link')
-            ->withPivot(['id', 'status', 'invited_by', 'invited_at', 'responded_at', 'removed_by', 'removed_at'])
+            ->withPivot(['id', 'status', 'initiated_by', 'request_message', 'invited_by', 'invited_at', 'responded_at', 'removed_by', 'removed_at'])
             ->withTimestamps();
     }
 

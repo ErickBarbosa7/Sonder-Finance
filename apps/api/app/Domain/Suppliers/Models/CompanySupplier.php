@@ -15,6 +15,8 @@ use Illuminate\Support\Carbon;
  * @property int $company_id
  * @property int $supplier_id
  * @property LinkStatus $status
+ * @property string $initiated_by company|supplier
+ * @property string|null $request_message
  * @property Carbon|null $invited_at
  * @property Carbon|null $responded_at
  * @property Carbon|null $removed_at
