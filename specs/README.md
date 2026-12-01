@@ -33,5 +33,7 @@ Entonces <resultado observable>
 | 009 | [Roles simplificados](009-roles-simplificados/spec.md) | todas | Hecha |
 | 010 | [Alta de proveedores por la empresa](010-alta-proveedores/spec.md) | Business, Suppliers | Hecha |
 | 011 | [Pantallas de acceso](011-login/spec.md) | Business, Suppliers | Hecha |
+| 012 | [Cotización capturada por compras](012-cotizacion-capturada/spec.md) | Business, Suppliers | Aprobada |
+| 013 | [Comparador visual](013-comparador-visual/spec.md) | Business | Hecha |
 
 Plantilla: [`_template/spec.md`](_template/spec.md).
