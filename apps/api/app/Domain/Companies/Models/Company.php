@@ -2,6 +2,8 @@
 
 namespace App\Domain\Companies\Models;
 
+use App\Domain\Suppliers\Models\CompanySupplier;
+use App\Domain\Suppliers\Models\Supplier;
 use App\Models\User;
 use Database\Factories\CompanyFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -27,6 +29,16 @@ class Company extends Model
         return $this->belongsToMany(User::class)
             ->using(Membership::class)
             ->withPivot(['id', 'department_id', 'is_active'])
+            ->withTimestamps();
+    }
+
+    /** @return BelongsToMany<Supplier, $this, CompanySupplier, 'link'> */
+    public function suppliers(): BelongsToMany
+    {
+        return $this->belongsToMany(Supplier::class)
+            ->using(CompanySupplier::class)
+            ->as('link')
+            ->withPivot(['id', 'status', 'invited_by', 'invited_at', 'responded_at'])
             ->withTimestamps();
     }
 

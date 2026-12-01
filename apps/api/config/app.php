@@ -56,6 +56,8 @@ return [
 
     'frontend_url' => env('FRONTEND_URL', 'http://localhost:4200'),
 
+    'suppliers_url' => env('SUPPLIERS_URL', 'http://localhost:4300'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone
