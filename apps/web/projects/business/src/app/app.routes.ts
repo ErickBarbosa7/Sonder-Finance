@@ -17,6 +17,9 @@ export const routes: Routes = [
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'inicio' },
       { path: 'inicio', title: 'Inicio · Sonder', loadComponent: () => import('./features/home/home').then((m) => m.Home) },
+      { path: 'solicitudes', title: 'Solicitudes · Sonder', loadComponent: () => import('./features/requests/requests-page').then((m) => m.RequestsPage) },
+      { path: 'solicitudes/:id', title: 'Solicitud · Sonder', loadComponent: () => import('./features/requests/request-detail-page').then((m) => m.RequestDetailPage) },
+      { path: 'aprobaciones', title: 'Aprobaciones · Sonder', loadComponent: () => import('./features/requests/approvals-page').then((m) => m.ApprovalsPage) },
       { path: 'usuarios', title: 'Usuarios · Sonder', loadComponent: () => import('./features/settings/users-page').then((m) => m.UsersPage) },
       { path: 'departamentos', title: 'Departamentos · Sonder', loadComponent: () => import('./features/settings/departments-page').then((m) => m.DepartmentsPage) },
     ],

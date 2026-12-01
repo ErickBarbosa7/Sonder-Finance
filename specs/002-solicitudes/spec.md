@@ -1,31 +1,32 @@
-# 002 · Solicitudes de compra
+# 002 · Solicitudes de compra (recortada)
 
-**Estado:** Borrador · **Apps:** Mobile (crear), Business (consultar) · **Depende de:** 001
+**Estado:** Hecha · **Apps:** Mobile (crear), Business (consultar) · **Depende de:** 001
+
+> Recorte acordado el 2026-11-30: llegar antes a cotizaciones (005). Quitados: borradores, edición, adjuntos y comentarios.
 
 ## Objetivo
 Que un empleado pida lo que necesita desde su celular en menos de 1 minuto y vea su avance.
 
 ## Historias de usuario
 - Como empleado, quiero crear una solicitud con uno o varios artículos, prioridad y fecha requerida.
-- Como empleado, quiero adjuntar fotos o documentos.
 - Como empleado, quiero ver el estado y la línea de tiempo de mis solicitudes.
-- Como comprador/admin, quiero ver y filtrar todas las solicitudes de la empresa.
+- Como comprador o admin, quiero ver y filtrar todas las solicitudes de la empresa.
 
 ## Criterios de aceptación
-**CA-1** Dado el flujo de nueva solicitud, Cuando completo ítems (descripción, cantidad, unidad), prioridad, fecha y envío, Entonces se crea con folio `SOL-#####` y estado `pending`.
-**CA-2** Dado salgo del flujo sin enviar, Entonces queda guardada como `draft` y puedo continuarla.
-**CA-3** Dado una cantidad ≤ 0 o sin ítems, Cuando intento enviar, Entonces veo el error en el campo y no se envía.
-**CA-4** Dado adjunto foto de cámara, Entonces se comprime y sube (máx. 10 MB, jpg/png/pdf).
-**CA-5** Dado mis solicitudes, Entonces veo lista con folio, título, estado (badge), fecha; filtro por estado; pull-to-refresh.
-**CA-6** Dado el detalle, Entonces veo ítems, adjuntos, comentarios y línea de tiempo de estados con quién y cuándo.
-**CA-7** Dado solicitud en `draft` o `pending`, Cuando la cancelo, Entonces pasa a `cancelled` con motivo.
-**CA-8** Dado Business, Entonces lista todas las solicitudes con filtros (estado, departamento, prioridad, fecha, búsqueda) persistidos en URL.
+**CA-1** Dado el formulario, Cuando capturo título, ítems (descripción, cantidad, unidad, precio estimado opcional), prioridad y fecha, y envío, Entonces se crea con folio `SOL-00001` (consecutivo por empresa) en estado `pending`.
+**CA-2** Dado una solicitud sin ítems, con cantidad ≤ 0 o con fecha pasada, Cuando envío, Entonces recibo el error por campo y no se crea.
+**CA-3** Dado Mobile, Entonces veo solo mis solicitudes con folio, título, estado, total estimado y fecha, con filtro por estado y pull-to-refresh.
+**CA-4** Dado el detalle, Entonces veo los ítems y la línea de tiempo de estados (quién, cuándo, comentario).
+**CA-5** Dado una solicitud `pending` propia, Cuando la cancelo, Entonces pasa a `cancelled`.
+**CA-6** Dado Business, Entonces veo todas las solicitudes con filtro por estado y búsqueda por folio o título.
+**CA-7** Dado una solicitud de otra empresa, Entonces la API responde 404.
+**CA-8** Dado un usuario con solo el rol `requester`, Entonces no ve solicitudes de otras personas.
 
 ## Reglas de negocio
-- RN-1 Departamento se toma del perfil del solicitante.
-- RN-2 Fecha requerida ≥ hoy.
-- RN-3 Prioridad: baja, normal, alta, urgente.
-- RN-4 Solo el solicitante edita en `draft` o `changes_requested`.
+- RN-1 El departamento se toma del perfil del solicitante.
+- RN-2 Prioridad: `low`, `normal`, `high`, `urgent`.
+- RN-3 Total estimado = Σ cantidad × precio estimado.
+- RN-4 Cada cambio de estado se guarda en `status_histories`.
 
-## UX
-Flujo de 4 pasos con barra de progreso (ver `docs/04-ux-ui.md`). Unidades sugeridas: pieza, saco, caja, metro, kg, litro, servicio. Pantalla de éxito: "Solicitud SOL-00025 enviada. Te avisaremos cuando sea revisada."
+## Fuera de alcance (por ahora)
+Borradores, edición, adjuntos, comentarios.

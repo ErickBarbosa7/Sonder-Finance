@@ -4,7 +4,10 @@ namespace Database\Seeders;
 
 use App\Domain\Companies\Models\Company;
 use App\Domain\Companies\Models\Department;
+use App\Domain\Requests\Actions\CreatePurchaseRequest;
+use App\Domain\Requests\Enums\RequestStatus;
 use App\Models\User;
+use App\Support\Tenancy\CurrentCompany;
 use Illuminate\Database\Seeder;
 
 /** Datos de demostración. Contraseña de todas las cuentas: password */
@@ -25,8 +28,11 @@ class DemoSeeder extends Seeder
 
         $this->user($bajio, 'Erick Barbosa', 'owner@sonder.test', ['owner', 'admin'], $admin);
         $this->user($bajio, 'Laura Méndez', 'compras@sonder.test', ['buyer'], $admin);
-        $this->user($bajio, 'Roberto Salas', 'aprobador@sonder.test', ['approver'], $obra);
-        $this->user($bajio, 'Juan Pérez', 'empleado@sonder.test', ['requester'], $obra);
+        $approver = $this->user($bajio, 'Roberto Salas', 'aprobador@sonder.test', ['approver'], $obra);
+        $juan = $this->user($bajio, 'Juan Pérez', 'empleado@sonder.test', ['requester'], $obra);
+        $maria = $this->user($bajio, 'María López', 'maria@sonder.test', ['requester'], $obra);
+
+        $this->requests($bajio, $juan, $maria, $approver);
 
         $hotel = Company::create(['name' => 'Hotel Sierra Azul', 'rfc' => 'HSA180101XY2']);
         $this->user($hotel, 'Ana Torres', 'hotel@sonder.test', ['owner', 'admin'], $this->department($hotel, 'Gerencia'));
@@ -37,10 +43,48 @@ class DemoSeeder extends Seeder
         return Department::withoutGlobalScopes()->forceCreate(['company_id' => $company->id, 'name' => $name]);
     }
 
-    /** @param  list<string>  $roles */
-    private function user(Company $company, string $name, string $email, array $roles, Department $department): void
+    private function requests(Company $company, User $juan, User $maria, User $approver): void
     {
-        User::factory()->memberOf($company, $roles, $department->id)->create([
+        app(CurrentCompany::class)->set($company);
+        $create = app(CreatePurchaseRequest::class);
+        $day = fn (int $d) => now()->addDays($d)->toDateString();
+
+        $cemento = $create->handle($juan, [
+            'title' => 'Cemento y varilla para losa nivel 2', 'priority' => 'high', 'needed_by' => $day(5),
+            'justification' => 'Colado programado para el lunes.',
+            'items' => [
+                ['description' => 'Cemento gris 50 kg', 'quantity' => 100, 'unit' => 'saco', 'estimated_unit_price' => 220],
+                ['description' => 'Varilla corrugada 3/8"', 'quantity' => 80, 'unit' => 'pieza', 'estimated_unit_price' => 145],
+            ],
+        ]);
+        $cemento->transitionTo(RequestStatus::Approved, $approver, 'Adelante, prioridad para la losa.');
+
+        $create->handle($maria, [
+            'title' => 'Equipo de protección personal', 'priority' => 'urgent', 'needed_by' => $day(2),
+            'justification' => 'Ingresan 6 trabajadores nuevos.',
+            'items' => [
+                ['description' => 'Casco de seguridad', 'quantity' => 6, 'unit' => 'pieza', 'estimated_unit_price' => 180],
+                ['description' => 'Chaleco reflejante', 'quantity' => 6, 'unit' => 'pieza', 'estimated_unit_price' => 95],
+                ['description' => 'Botas con casquillo', 'quantity' => 6, 'unit' => 'par', 'estimated_unit_price' => 650],
+            ],
+        ]);
+
+        $create->handle($juan, [
+            'title' => 'Renta de revolvedora', 'priority' => 'normal', 'needed_by' => $day(10),
+            'items' => [['description' => 'Revolvedora 1 saco (renta semanal)', 'quantity' => 2, 'unit' => 'servicio', 'estimated_unit_price' => 1800]],
+        ]);
+
+        $pintura = $create->handle($maria, [
+            'title' => 'Pintura para fachada', 'priority' => 'low', 'needed_by' => $day(15),
+            'items' => [['description' => 'Pintura vinílica blanca 19 L', 'quantity' => 12, 'unit' => 'cubeta', 'estimated_unit_price' => 1350]],
+        ]);
+        $pintura->transitionTo(RequestStatus::Rejected, $approver, 'Hay 8 cubetas en almacén, solicita solo la diferencia.');
+    }
+
+    /** @param  list<string>  $roles */
+    private function user(Company $company, string $name, string $email, array $roles, Department $department): User
+    {
+        return User::factory()->memberOf($company, $roles, $department->id)->create([
             'name' => $name,
             'email' => $email,
             'password' => 'password',

@@ -54,7 +54,7 @@ Convenciones: tablas en inglés, plural, snake_case. PK `id` (bigint). `created_
 
 | Entidad | Estados | Transiciones permitidas |
 |--------|---------|------------------------|
-| PurchaseRequest | `draft`, `pending`, `approved`, `rejected`, `changes_requested`, `cancelled`, `in_sourcing`, `ordered`, `completed` | draft→pending; pending→approved/rejected/changes_requested; changes_requested→pending; approved→in_sourcing→ordered→completed; draft/pending→cancelled |
+| PurchaseRequest | `pending`, `approved`, `rejected`, `cancelled`, `in_sourcing`, `ordered`, `completed` | pending→approved/rejected/cancelled; approved→in_sourcing→ordered→completed (MVP recortado: sin borrador ni cambios) |
 | Rfq | `open`, `closed`, `awarded`, `cancelled` | open→closed→awarded |
 | Quotation | `draft`, `submitted`, `selected`, `discarded`, `expired` | draft→submitted→selected/discarded |
 | PurchaseOrder | `issued`, `accepted`, `in_progress`, `delivered`, `closed`, `cancelled` | issued→accepted→in_progress→delivered→closed |

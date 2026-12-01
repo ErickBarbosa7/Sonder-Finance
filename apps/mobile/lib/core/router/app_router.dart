@@ -8,6 +8,8 @@ import 'package:sonder_mobile/features/auth/presentation/splash_screen.dart';
 import 'package:sonder_mobile/features/home/presentation/home_screen.dart';
 import 'package:sonder_mobile/features/notifications/presentation/notifications_screen.dart';
 import 'package:sonder_mobile/features/profile/presentation/profile_screen.dart';
+import 'package:sonder_mobile/features/requests/presentation/new_request_screen.dart';
+import 'package:sonder_mobile/features/requests/presentation/request_detail_screen.dart';
 import 'package:sonder_mobile/features/requests/presentation/requests_screen.dart';
 import 'package:sonder_mobile/features/shell/app_shell.dart';
 
@@ -34,6 +36,15 @@ final routerProvider = Provider<GoRouter>((ref) {
     routes: [
       GoRoute(path: '/splash', builder: (_, _) => const SplashScreen()),
       GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
+      GoRoute(
+        path: '/solicitudes/nueva',
+        builder: (_, _) => const NewRequestScreen(),
+      ),
+      GoRoute(
+        path: '/solicitudes/:id',
+        builder: (_, state) =>
+            RequestDetailScreen(id: int.parse(state.pathParameters['id']!)),
+      ),
       GoRoute(
         path: '/recuperar',
         builder: (_, _) => const ForgotPasswordScreen(),

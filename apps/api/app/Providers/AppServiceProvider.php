@@ -2,12 +2,15 @@
 
 namespace App\Providers;
 
+use App\Domain\Requests\Models\PurchaseRequest;
+use App\Domain\Requests\Policies\PurchaseRequestPolicy;
 use App\Models\User;
 use App\Support\Tenancy\CurrentCompany;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
@@ -22,6 +25,8 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Model::preventLazyLoading(! $this->app->isProduction());
+
+        Gate::policy(PurchaseRequest::class, PurchaseRequestPolicy::class);
 
         Password::defaults(fn () => Password::min(8)->letters()->numbers());
 
