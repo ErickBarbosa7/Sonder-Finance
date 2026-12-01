@@ -23,6 +23,7 @@ class HomeScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const SonderLogo()),
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'fab-home',
         onPressed: () => context.push('/solicitudes/nueva'),
         icon: const Icon(Icons.add),
         label: const Text('Nueva solicitud'),
@@ -39,7 +40,7 @@ class HomeScreen extends ConsumerWidget {
           children: [
             Text(
               'Hola, ${session?.firstName ?? ''}',
-              style: text.headlineSmall,
+              style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: SonderSpacing.xs),
             Text(
@@ -67,7 +68,7 @@ class HomeScreen extends ConsumerWidget {
 // ── Dashboard con datos ───────────────────────────────────────────────────────
 
 class _HomeContent extends ConsumerWidget {
-  const new({required this.requests, super.key});
+  const new({required this.requests});
 
   final List<PurchaseRequest> requests;
 
@@ -99,6 +100,8 @@ class _HomeContent extends ConsumerWidget {
               label: 'Pendientes',
               count: pending,
               color: SonderColors.warning500,
+              tint: SonderColors.warning50,
+              icon: Icons.hourglass_top_rounded,
               filter: 'pending',
             ),
             const SizedBox(width: SonderSpacing.sm),
@@ -106,6 +109,8 @@ class _HomeContent extends ConsumerWidget {
               label: 'Aprobadas',
               count: approved,
               color: SonderColors.success600,
+              tint: SonderColors.success50,
+              icon: Icons.check_circle_outline_rounded,
               filter: 'approved',
             ),
             const SizedBox(width: SonderSpacing.sm),
@@ -113,19 +118,40 @@ class _HomeContent extends ConsumerWidget {
               label: 'Rechazadas',
               count: rejected,
               color: SonderColors.danger600,
+              tint: SonderColors.danger50,
+              icon: Icons.highlight_off_rounded,
               filter: 'rejected',
             ),
           ],
         ),
         const SizedBox(height: SonderSpacing.xl),
-        Text(
-          'Recientes',
-          style: Theme.of(context).textTheme.titleMedium,
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                'Recientes',
+                style: Theme.of(context).textTheme.titleMedium
+                    ?.copyWith(fontWeight: FontWeight.w700),
+              ),
+            ),
+            TextButton(
+              onPressed: () => context.go('/solicitudes'),
+              child: const Text('Ver todas'),
+            ),
+          ],
         ),
         const SizedBox(height: SonderSpacing.xs),
-        const Divider(height: 1),
-        for (final r in recent)
-          _RecentTile(request: r),
+        Card(
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            children: [
+              for (var i = 0; i < recent.length; i++) ...[
+                if (i > 0) const Divider(height: 1),
+                _RecentTile(request: recent[i]),
+              ],
+            ],
+          ),
+        ),
       ],
     );
   }
@@ -136,13 +162,16 @@ class _CounterCard extends ConsumerWidget {
     required this.label,
     required this.count,
     required this.color,
+    required this.tint,
+    required this.icon,
     required this.filter,
-    super.key,
   });
 
   final String label;
   final int count;
   final Color color;
+  final Color tint;
+  final IconData icon;
   final String filter;
 
   @override
@@ -157,24 +186,33 @@ class _CounterCard extends ConsumerWidget {
             context.go('/solicitudes');
           },
           child: Padding(
-            padding: const EdgeInsets.symmetric(
-              vertical: SonderSpacing.md,
-              horizontal: SonderSpacing.sm,
-            ),
+            padding: const EdgeInsets.all(SonderSpacing.md),
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: tint,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(icon, size: 18, color: color),
+                ),
+                const SizedBox(height: SonderSpacing.md),
                 Text(
                   '$count',
-                  style: text.headlineSmall?.copyWith(
-                    color: color,
-                    fontWeight: FontWeight.bold,
+                  style: text.headlineMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: SonderColors.navy900,
+                    height: 1,
                   ),
                 ),
                 const SizedBox(height: SonderSpacing.xs),
                 Text(
                   label,
-                  style: text.labelSmall?.copyWith(color: SonderColors.gray500),
-                  textAlign: TextAlign.center,
+                  style: text.labelMedium?.copyWith(
+                    color: SonderColors.gray500,
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -188,33 +226,50 @@ class _CounterCard extends ConsumerWidget {
 }
 
 class _RecentTile extends StatelessWidget {
-  const new({required this.request, super.key});
+  const new({required this.request});
 
   final PurchaseRequest request;
 
   @override
   Widget build(BuildContext context) {
     final r = request;
-    return Column(
-      children: [
-        ListTile(
-          contentPadding: EdgeInsets.zero,
-          title: Text(
-            r.title,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          subtitle: Text(
-            '${r.folio} · ${formatRelative(r.createdAt)}',
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: SonderColors.gray500,
-            ),
-          ),
-          trailing: StatusBadge(status: r.status),
-          onTap: () => context.push('/solicitudes/${r.id}'),
+    final text = Theme.of(context).textTheme;
+    return InkWell(
+      onTap: () => context.push('/solicitudes/${r.id}'),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: SonderSpacing.lg,
+          vertical: SonderSpacing.md,
         ),
-        const Divider(height: 1),
-      ],
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    r.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: text.bodyLarge?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    '${r.folio} · ${formatRelative(r.createdAt)}',
+                    style: text.bodySmall?.copyWith(
+                      color: SonderColors.gray500,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: SonderSpacing.md),
+            StatusBadge(status: r.status),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -222,7 +277,7 @@ class _RecentTile extends StatelessWidget {
 // ── Estado vacío ──────────────────────────────────────────────────────────────
 
 class _EmptyHome extends StatelessWidget {
-  const new({super.key});
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -239,7 +294,7 @@ class _EmptyHome extends StatelessWidget {
 // ── Skeleton de carga ─────────────────────────────────────────────────────────
 
 class _HomeSkeleton extends StatefulWidget {
-  const new({super.key});
+  const new();
 
   @override
   State<_HomeSkeleton> createState() => _HomeSkeletonState();
