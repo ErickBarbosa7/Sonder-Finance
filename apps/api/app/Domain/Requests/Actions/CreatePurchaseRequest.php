@@ -47,18 +47,17 @@ class CreatePurchaseRequest
             return $request;
         });
 
-        $this->notifyApprovers($request, $requester, $membership?->department_id);
+        $this->notifyApprovers($request, $requester);
 
         return $request;
     }
 
-    /** RN-3 (007): aprobadores del departamento, más owner y admin; nunca el solicitante. */
-    private function notifyApprovers(PurchaseRequest $request, User $requester, ?int $departmentId): void
+    /** RN-2 (009): todos los admin activos; nunca el solicitante. */
+    private function notifyApprovers(PurchaseRequest $request, User $requester): void
     {
         $company = $this->current->require();
         $recipients = $company->users()->wherePivot('is_active', true)->whereKeyNot($requester->id)->get()
-            ->filter(fn (User $u) => $u->hasAnyRole(['owner', 'admin'])
-                || ($u->hasRole('approver') && $departmentId !== null && $u->getRelation('pivot')->department_id === $departmentId));
+            ->filter(fn (User $u) => $u->hasRole('admin'));
 
         Notification::send($recipients, new AppNotification(
             'request_submitted',

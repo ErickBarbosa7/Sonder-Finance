@@ -5,7 +5,7 @@ use App\Models\User;
 
 it('creates, renames and deletes departments', function () {
     $company = Company::factory()->create();
-    $admin = User::factory()->memberOf($company, ['owner'])->create();
+    $admin = User::factory()->memberOf($company, ['admin'])->create();
 
     $id = actingInCompany($admin, $company)->postJson('/api/v1/departments', ['name' => 'Compras'])
         ->assertCreated()->json('data.id');

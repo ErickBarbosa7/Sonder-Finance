@@ -11,14 +11,14 @@ class PurchaseRequestPolicy
     public function view(User $user, PurchaseRequest $request): bool
     {
         return $request->requester_id === $user->id
-            || $user->hasAnyRole(['owner', 'admin', 'buyer', 'approver']);
+            || $user->hasAnyRole(['admin', 'buyer']);
     }
 
-    /** Aprobar o rechazar: aprobador/admin/owner que no sea el solicitante (CA-3). */
+    /** Aprobar o rechazar: admin que no sea el solicitante (CA-3). */
     public function decide(User $user, PurchaseRequest $request): bool
     {
         return $request->requester_id !== $user->id
-            && $user->hasAnyRole(['owner', 'admin', 'approver']);
+            && $user->hasRole('admin');
     }
 
     public function cancel(User $user, PurchaseRequest $request): bool

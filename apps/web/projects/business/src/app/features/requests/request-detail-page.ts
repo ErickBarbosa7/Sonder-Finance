@@ -41,7 +41,7 @@ import { RequestsApi } from './requests.api';
             {{ r.requester?.name }} · {{ r.department?.name ?? 'Sin departamento' }} · creada el {{ r.created_at | sdDate }}
           </p>
         </div>
-        @if (r.status === 'approved' && auth.hasAnyRole('owner', 'admin', 'buyer')) {
+        @if (r.status === 'approved' && auth.hasAnyRole('admin', 'buyer')) {
           <div class="flex gap-2">
             <button sdButton variant="secondary" (click)="directOpen.set(true)">Compra directa</button>
             <button sdButton (click)="rfqOpen.set(true)"><svg lucideScale size="16" aria-hidden="true"></svg> Solicitar cotizaciones</button>

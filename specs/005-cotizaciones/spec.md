@@ -23,7 +23,7 @@
 ## Reglas de negocio
 - RN-1 IVA por defecto 16%, editable (0, 8 o 16).
 - RN-2 Una cotización enviada no se edita.
-- RN-3 Solo owner, admin o buyer crean RFQ y adjudican.
+- RN-3 Solo admin o buyer crean RFQ y adjudican.
 - RN-4 La cotización debe incluir precio para todos los artículos de la solicitud.
 - RN-5 Cada proveedor envía una sola cotización por RFQ.
 - RN-6 En el comparador, "Mejor precio" = menor total; "Entrega más rápida" = menos días. Se muestra la diferencia de cada cotización contra el mejor total.

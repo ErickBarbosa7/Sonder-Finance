@@ -12,7 +12,7 @@ _Push FCM en Mobile: fuera de alcance de esta spec._
 
 | Evento | Destinatario |
 |-------|-------------|
-| Solicitud enviada | Aprobadores del departamento / admins |
+| Solicitud enviada | Admins |
 | Solicitud aprobada / rechazada | Solicitante |
 | Invitación de empresa | Proveedor |
 | RFQ recibida | Proveedor |
@@ -28,5 +28,5 @@ Web: campana en la barra superior con contador; panel con no leídas primero; po
 ## Reglas de negocio
 - RN-1 Los correos ya existentes (invitaciones, recuperación, RFQ, cotizaciones, OC, compra completada) se mantienen; todos los eventos de la tabla crean además notificación in-app.
 - RN-2 Eventos nuevos (solicitud enviada, aprobada/rechazada, OC aceptada/entregada) solo in-app.
-- RN-3 "Aprobadores del departamento" = usuarios con rol approver del mismo departamento de la solicitud, más owner y admin; nunca el solicitante.
+- RN-3 "Solicitud enviada" llega a todos los admin activos; nunca al solicitante (spec 009).
 - RN-4 Se muestran las 30 más recientes.

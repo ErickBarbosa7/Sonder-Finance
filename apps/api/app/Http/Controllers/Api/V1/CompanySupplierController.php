@@ -61,7 +61,7 @@ class CompanySupplierController extends Controller
 
     public function invite(Request $request, Supplier $supplier, InviteSupplier $invite): JsonResponse
     {
-        abort_unless($request->user()?->hasAnyRole(['owner', 'admin', 'buyer']), 403);
+        abort_unless($request->user()?->hasAnyRole(['admin', 'buyer']), 403);
 
         $invite->handle($this->current->require(), $supplier, $request->user());
 

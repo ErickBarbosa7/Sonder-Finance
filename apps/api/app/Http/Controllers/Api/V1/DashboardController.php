@@ -21,7 +21,7 @@ class DashboardController extends Controller
         $byStatus = (clone $base)->selectRaw('status, count(*) as total, coalesce(sum(total_estimated), 0) as amount')
             ->groupBy('status')->get()->keyBy(fn (PurchaseRequest $r): string => (string) $r->getRawOriginal('status'));
 
-        $attention = $user->hasAnyRole(['owner', 'admin', 'approver'])
+        $attention = $user->hasAnyRole(['admin'])
             ? (clone $base)->where('status', RequestStatus::Pending)->where('requester_id', '!=', $user->id)
                 ->with(['requester', 'department'])->withCount('items')->oldest('id')->limit(5)->get()
             : collect();

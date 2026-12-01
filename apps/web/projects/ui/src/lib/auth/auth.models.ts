@@ -1,5 +1,5 @@
 export type ClientApp = 'business' | 'suppliers' | 'mobile';
-export type CompanyRole = 'owner' | 'admin' | 'buyer' | 'approver' | 'requester';
+export type CompanyRole = 'admin' | 'buyer' | 'requester';
 
 export interface CompanyMembership {
   id: number;
@@ -21,9 +21,7 @@ export interface Me {
 export interface LoginResponse { token: string; user: Me; }
 
 export const ROLE_LABELS: Record<CompanyRole, string> = {
-  owner: 'Propietario',
   admin: 'Administrador',
   buyer: 'Comprador',
-  approver: 'Aprobador',
   requester: 'Solicitante',
 };

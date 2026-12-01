@@ -33,19 +33,18 @@ class DemoSeeder extends Seeder
         $admin = $this->department($bajio, 'Administración');
         $this->department($bajio, 'Mantenimiento');
 
-        $this->user($bajio, 'Erick Barbosa', 'owner@sonder.test', ['owner', 'admin'], $admin);
+        // Spec 009: un usuario por rol.
+        $approver = $this->user($bajio, 'Erick Barbosa', 'admin@sonder.test', ['admin'], $admin);
         $this->user($bajio, 'Laura Méndez', 'compras@sonder.test', ['buyer'], $admin);
-        $approver = $this->user($bajio, 'Roberto Salas', 'aprobador@sonder.test', ['approver'], $obra);
         $juan = $this->user($bajio, 'Juan Pérez', 'empleado@sonder.test', ['requester'], $obra);
-        $maria = $this->user($bajio, 'María López', 'maria@sonder.test', ['requester'], $obra);
 
-        $this->requests($bajio, $juan, $maria, $approver);
+        $this->requests($bajio, $juan, $juan, $approver);
         $this->suppliers($bajio);
         $this->sourcing($bajio, $approver);
         $this->orders($bajio, $juan, $approver);
 
         $hotel = Company::create(['name' => 'Hotel Sierra Azul', 'rfc' => 'HSA180101XY2']);
-        $this->user($hotel, 'Ana Torres', 'hotel@sonder.test', ['owner', 'admin'], $this->department($hotel, 'Gerencia'));
+        $this->user($hotel, 'Ana Torres', 'hotel@sonder.test', ['admin'], $this->department($hotel, 'Gerencia'));
     }
 
     private function department(Company $company, string $name): Department

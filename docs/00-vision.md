@@ -14,9 +14,8 @@ El núcleo diferenciador es **cotizaciones y comparación de proveedores**. Soli
 | Persona | App | Objetivo principal | Frustración actual |
 |---------|-----|--------------------|--------------------|
 | Empleado solicitante (ej. residente de obra) | Mobile | Pedir material rápido desde campo y saber cuándo llega | No sabe si su pedido avanzó |
-| Aprobador (jefe de área) | Business | Autorizar sin perder tiempo | Solicitudes dispersas en chats |
 | Comprador | Business | Conseguir mejor precio y cerrar órdenes | Comparar cotizaciones en Excel |
-| Administrador / propietario | Business | Control de usuarios, proveedores y gasto | Sin visibilidad del gasto |
+| Administrador | Business | Configurar la empresa y autorizar compras sin perder tiempo | Sin visibilidad del gasto; solicitudes dispersas en chats |
 | Proveedor | Suppliers | Recibir solicitudes y vender | Cotizaciones por correo sin seguimiento |
 
 ## Alcance MVP (entrega)
@@ -35,7 +34,7 @@ El núcleo diferenciador es **cotizaciones y comparación de proveedores**. Soli
 | Notificaciones | in-app | in-app | in-app (+ push opcional) |
 
 ### Roles MVP
-`owner`, `admin`, `buyer`, `approver`, `requester`. Un usuario puede tener varios roles. Proveedores tienen su propio tipo de cuenta.
+`admin` (configura y aprueba), `buyer` (cotiza, compara, emite OC y recibe), `requester` (pide). Un usuario puede tener varios roles (spec 009). Proveedores tienen su propio tipo de cuenta.
 
 ## Fuera de alcance (no implementar)
 Suscripciones y cobro, presupuestos por departamento, evaluación de proveedores, catálogo de productos del proveedor, verificación documental de proveedores, reportes avanzados, aprobaciones multinivel configurables, multi-sucursal, usuario en varias empresas desde móvil, facturación electrónica (CFDI), integración bancaria, firma electrónica, RLS en PostgreSQL.

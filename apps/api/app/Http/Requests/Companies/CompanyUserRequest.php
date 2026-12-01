@@ -25,7 +25,7 @@ class CompanyUserRequest extends FormRequest
                 Rule::exists('departments', 'id')->where('company_id', app(CurrentCompany::class)->id()),
             ],
             'roles' => [$creating ? 'required' : 'sometimes', 'array', 'min:1'],
-            'roles.*' => [Rule::in(CompanyRole::values()), Rule::notIn([CompanyRole::Owner->value])],
+            'roles.*' => [Rule::in(CompanyRole::values())],
             'is_active' => ['sometimes', 'boolean'],
         ];
     }

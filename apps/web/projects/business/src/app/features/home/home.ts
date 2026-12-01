@@ -27,7 +27,7 @@ import { RequestsApi } from '../requests/requests.api';
         <sd-stat label="En cotización" [value]="d.requests.in_sourcing" [icon]="icons.scale" tone="blue" />
       </div>
 
-      @if (auth.hasAnyRole('owner', 'admin', 'approver')) {
+      @if (auth.hasAnyRole('admin')) {
         <section class="mt-8" aria-labelledby="attention">
           <div class="mb-4 flex items-center justify-between">
             <h2 id="attention" class="text-lg font-semibold text-navy-900">Requiere tu atención</h2>

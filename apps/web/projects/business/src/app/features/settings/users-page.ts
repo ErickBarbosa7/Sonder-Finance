@@ -4,16 +4,15 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { LucideUserPlus, LucideUsers, LucideSearch } from '@lucide/angular';
 import {
-  CompanyRole, ROLE_LABELS, SdButton, SdCard, SdEmptyState, SdField, SdInput, SdModal, SdPageHeader, SdSkeleton, SdTable,
+  AuthStore, CompanyRole, ROLE_LABELS, SdButton, SdCard, SdEmptyState, SdField, SdInput, SdModal, SdPageHeader, SdSkeleton, SdTable,
   ToastService, toApiError,
 } from 'ui';
 import { CompanyUser, SettingsApi } from './settings.api';
 
-const ASSIGNABLE: CompanyRole[] = ['admin', 'buyer', 'approver', 'requester'];
+const ASSIGNABLE: CompanyRole[] = ['admin', 'buyer', 'requester'];
 const ROLE_HINT: Record<string, string> = {
-  admin: 'Gestiona usuarios, departamentos y configuración.',
-  buyer: 'Crea solicitudes de cotización, compara y genera órdenes.',
-  approver: 'Aprueba o rechaza solicitudes de compra.',
+  admin: 'Configura la empresa y aprueba solicitudes de compra.',
+  buyer: 'Cotiza, compara, genera órdenes y registra recepciones.',
   requester: 'Crea solicitudes desde la app móvil.',
 };
 
@@ -79,7 +78,7 @@ const ROLE_HINT: Record<string, string> = {
                     }
                   </td>
                   <td class="text-right">
-                    @if (!u.roles.includes('owner')) {
+                    @if (u.id !== auth.user()?.id) {
                       <button sdButton variant="ghost" size="sm" (click)="toggleActive(u)">{{ u.is_active ? 'Desactivar' : 'Activar' }}</button>
                     }
                   </td>
@@ -129,6 +128,7 @@ const ROLE_HINT: Record<string, string> = {
   `,
 })
 export class UsersPage {
+  protected readonly auth = inject(AuthStore);
   private readonly api = inject(SettingsApi);
   private readonly toast = inject(ToastService);
 

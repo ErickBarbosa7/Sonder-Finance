@@ -68,7 +68,7 @@ export class SuppliersPage {
   private readonly auth = inject(AuthStore);
 
   protected readonly tab = computed(() => (this.vista() === 'directory' ? 'directory' : 'mine'));
-  protected readonly canInvite = computed(() => this.auth.hasAnyRole('owner', 'admin', 'buyer'));
+  protected readonly canInvite = computed(() => this.auth.hasAnyRole('admin', 'buyer'));
   protected readonly categories = rxResource({ stream: () => this.api.categories() });
   protected readonly mine = rxResource({ stream: () => this.api.mine() });
   protected readonly directory = rxResource({
