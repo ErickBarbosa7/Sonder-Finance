@@ -61,3 +61,16 @@ it('logs out revoking the token', function () {
     $this->withToken($token)->postJson('/api/v1/auth/logout')->assertNoContent();
     expect($user->tokens()->count())->toBe(0);
 });
+
+it('lets the landing log in any account and returns its type (spec 018 · CA-8)', function () {
+    $company = \App\Domain\Companies\Models\Company::factory()->create();
+    $employee = User::factory()->memberOf($company, ['buyer'])->create(['email' => 'laura@test.mx']);
+    $supplier = \App\Domain\Suppliers\Models\Supplier::factory()->withUser(['email' => 'prov@test.mx'])->create();
+
+    $this->postJson('/api/v1/auth/login', ['email' => 'laura@test.mx', 'password' => 'password', 'client' => 'web'])
+        ->assertOk()->assertJsonPath('user.type', 'company');
+    $this->postJson('/api/v1/auth/login', ['email' => 'prov@test.mx', 'password' => 'password', 'client' => 'web'])
+        ->assertOk()->assertJsonPath('user.type', 'supplier');
+    expect($employee->tokens()->value('name'))->toBe('business')
+        ->and($supplier->users->first()->tokens()->value('name'))->toBe('suppliers');
+});

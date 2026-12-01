@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { SdForgotPage, SdLoginPage, SdResetPage } from 'ui';
+import { SdForgotPage, SdLoginPage, SdResetPage, LANDING_URL, SdHandoffPage, goToLanding } from 'ui';
 
 @Component({
   selector: 'app-login-page',
@@ -12,7 +12,13 @@ import { SdForgotPage, SdLoginPage, SdResetPage } from 'ui';
     </p>
   </sd-login-page>`,
 })
-export class LoginPage {
+export class LoginPage implements OnInit {
+  // Spec 018 · CA-8: el login vive en la landing; aquí solo se redirige.
+  private readonly landing = inject(LANDING_URL);
+  ngOnInit(): void {
+    if (this.landing) goToLanding(this.landing, 'suppliers', { volver: this.volver(), expirada: this.expirada() });
+  }
+
   readonly volver = input<string>();
   readonly expirada = input<string>();
 }
@@ -37,3 +43,12 @@ export class ResetPage {
   readonly invite = input<string>();
   readonly volver = input<string>();
 }
+
+/** Spec 018: recibe la sesión abierta en la landing (`/entrar#token=…`). */
+@Component({
+  selector: 'app-handoff-page',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [SdHandoffPage],
+  template: `<sd-handoff-page />`,
+})
+export class HandoffPage {}

@@ -39,5 +39,6 @@ Entonces <resultado observable>
 | 015 | [Solicitud creada desde Business](015-solicitud-desde-business/spec.md) | Business | Hecha |
 | 016 | [Editar y quitar proveedores](016-gestion-proveedores/spec.md) | Business | Hecha |
 | 017 | [Configuración y accesibilidad](017-configuracion/spec.md) | Business, Suppliers | En progreso |
+| 018 | [Landing pública](018-landing/spec.md) | Landing | Hecha |
 
 Plantilla: [`_template/spec.md`](_template/spec.md).

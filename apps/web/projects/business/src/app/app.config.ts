@@ -4,7 +4,7 @@ import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { registerLocaleData } from '@angular/common';
 import localeEsMx from '@angular/common/locales/es-MX';
-import { API_URL, CLIENT_APP, authInterceptor, HELP_CONTENT, PreferencesStore } from 'ui';
+import { API_URL, CLIENT_APP, authInterceptor, HELP_CONTENT, PreferencesStore, LANDING_URL } from 'ui';
 import { routes } from './app.routes';
 import { environment } from '../environments/environment';
 
@@ -20,5 +20,6 @@ export const appConfig: ApplicationConfig = {
     { provide: LOCALE_ID, useValue: 'es-MX' },
     { provide: HELP_CONTENT, useValue: BUSINESS_HELP },
     { provide: API_URL, useValue: environment.apiUrl },
+    { provide: LANDING_URL, useValue: environment.landingUrl }, // spec 018
   ],
 };

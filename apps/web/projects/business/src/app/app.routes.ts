@@ -4,6 +4,7 @@ import { authGuard, guestGuard } from 'ui';
 const PRODUCT = { product: 'Business' };
 
 export const routes: Routes = [
+  { path: 'entrar', title: 'Entrando · Sonder', loadComponent: () => import('./core/auth-pages').then((m) => m.HandoffPage) },
   { path: 'login', title: 'Iniciar sesión · Sonder', canActivate: [guestGuard], data: PRODUCT,
     loadComponent: () => import('./core/auth-pages').then((m) => m.LoginPage) },
   { path: 'recuperar', title: 'Recuperar acceso · Sonder', canActivate: [guestGuard],

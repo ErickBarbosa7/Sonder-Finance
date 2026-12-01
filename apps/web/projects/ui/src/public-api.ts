@@ -30,3 +30,4 @@ export * from './lib/help/help';
 export * from './lib/components/select';
 export * from './lib/settings/preferences';
 export * from './lib/settings/settings-page';
+export * from './lib/auth/handoff';

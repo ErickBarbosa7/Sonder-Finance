@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Domain\Auth\Enums\UserType;
 use App\Domain\Auth\Enums\ClientApp;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
@@ -28,7 +29,8 @@ class AuthController extends Controller
 
         abort_unless($client->allows($user->type), 403, $client->rejectionMessage());
 
-        $token = $user->createToken($request->input('device_name') ?? $client->value)->plainTextToken;
+        $device = $client === ClientApp::Web ? ($user->type === UserType::Supplier ? 'suppliers' : 'business') : $client->value;
+        $token = $user->createToken($request->input('device_name') ?? $device)->plainTextToken;
 
         return response()->json(['token' => $token, 'user' => new MeResource($user)]);
     }
