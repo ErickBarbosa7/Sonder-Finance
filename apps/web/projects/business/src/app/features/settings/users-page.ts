@@ -1,0 +1,204 @@
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { firstValueFrom } from 'rxjs';
+import { LucideUserPlus, LucideUsers, LucideSearch } from '@lucide/angular';
+import {
+  CompanyRole, ROLE_LABELS, SdButton, SdCard, SdEmptyState, SdField, SdInput, SdModal, SdPageHeader, SdSkeleton, SdTable,
+  ToastService, toApiError,
+} from 'ui';
+import { CompanyUser, SettingsApi } from './settings.api';
+
+const ASSIGNABLE: CompanyRole[] = ['admin', 'buyer', 'approver', 'requester'];
+const ROLE_HINT: Record<string, string> = {
+  admin: 'Gestiona usuarios, departamentos y configuración.',
+  buyer: 'Crea solicitudes de cotización, compara y genera órdenes.',
+  approver: 'Aprueba o rechaza solicitudes de compra.',
+  requester: 'Crea solicitudes desde la app móvil.',
+};
+
+@Component({
+  selector: 'app-users-page',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [ReactiveFormsModule, SdPageHeader, SdCard, SdButton, SdTable, SdSkeleton, SdEmptyState, SdModal, SdField, SdInput,
+    LucideUserPlus, LucideUsers, LucideSearch],
+  template: `
+    <sd-page-header title="Usuarios" description="Personas de tu empresa, sus roles y departamento.">
+      <button sdButton (click)="openInvite()"><svg lucideUserPlus size="16" aria-hidden="true"></svg> Invitar usuario</button>
+    </sd-page-header>
+
+    <sd-card [padded]="false">
+      <div class="flex items-center gap-3 border-b border-slate-200 p-4">
+        <label class="relative w-full max-w-xs">
+          <span class="sr-only">Buscar usuario</span>
+          <svg lucideSearch size="16" class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true"></svg>
+          <input sdInput type="search" class="pl-9" placeholder="Buscar por nombre o correo" (input)="search.set($any($event.target).value)" />
+        </label>
+        <p class="ml-auto text-sm text-slate-500 tabular">{{ filtered().length }} usuarios</p>
+      </div>
+
+      @if (users.isLoading() && !users.hasValue()) {
+        <div class="space-y-3 p-5">@for (i of [1,2,3,4]; track i) { <sd-skeleton class="h-10" /> }</div>
+      } @else if (users.error()) {
+        <sd-empty-state title="No pudimos cargar los usuarios" description="Revisa tu conexión e inténtalo de nuevo.">
+          <button sdButton variant="secondary" (click)="users.reload()">Reintentar</button>
+        </sd-empty-state>
+      } @else if (filtered().length === 0) {
+        <sd-empty-state title="Sin resultados" description="No hay usuarios que coincidan con tu búsqueda.">
+          <svg emptyIcon lucideUsers size="22"></svg>
+        </sd-empty-state>
+      } @else {
+        <div class="overflow-x-auto">
+          <table sdTable>
+            <thead><tr><th scope="col">Nombre</th><th scope="col">Departamento</th><th scope="col">Roles</th><th scope="col">Estado</th><th scope="col"><span class="sr-only">Acciones</span></th></tr></thead>
+            <tbody>
+              @for (u of filtered(); track u.id) {
+                <tr>
+                  <td>
+                    <div class="flex items-center gap-3">
+                      <span class="grid size-9 shrink-0 place-items-center rounded-full bg-primary-50 text-xs font-semibold text-primary-700" aria-hidden="true">{{ initials(u.name) }}</span>
+                      <div class="min-w-0">
+                        <p class="truncate font-medium text-navy-900">{{ u.name }}</p>
+                        <p class="truncate text-xs text-slate-500">{{ u.email }}</p>
+                      </div>
+                    </div>
+                  </td>
+                  <td>{{ u.department?.name ?? '—' }}</td>
+                  <td>
+                    <div class="flex flex-wrap gap-1">
+                      @for (r of u.roles; track r) {
+                        <span class="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700">{{ roleLabel(r) }}</span>
+                      }
+                    </div>
+                  </td>
+                  <td>
+                    @if (u.is_active) {
+                      <span class="inline-flex items-center gap-1.5 text-xs font-medium text-success-800"><span class="size-1.5 rounded-full bg-success-600"></span>Activo</span>
+                    } @else {
+                      <span class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500"><span class="size-1.5 rounded-full bg-slate-400"></span>Inactivo</span>
+                    }
+                  </td>
+                  <td class="text-right">
+                    @if (!u.roles.includes('owner')) {
+                      <button sdButton variant="ghost" size="sm" (click)="toggleActive(u)">{{ u.is_active ? 'Desactivar' : 'Activar' }}</button>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </sd-card>
+
+    <sd-modal title="Invitar usuario" description="Recibirá un correo para crear su contraseña." [(open)]="inviteOpen">
+      <form id="invite-form" [formGroup]="form" (ngSubmit)="invite()" class="space-y-4" novalidate>
+        <sd-field label="Nombre completo" for="name" [required]="true" [error]="err('name')">
+          <input sdInput id="name" formControlName="name" autocomplete="off" />
+        </sd-field>
+        <sd-field label="Correo" for="email" [required]="true" [error]="err('email')">
+          <input sdInput id="email" type="email" formControlName="email" autocomplete="off" />
+        </sd-field>
+        <sd-field label="Departamento" for="department" [error]="err('department_id')">
+          <select sdInput id="department" formControlName="department_id">
+            <option [ngValue]="null">Sin departamento</option>
+            @for (d of departments.value()?.data ?? []; track d.id) { <option [ngValue]="d.id">{{ d.name }}</option> }
+          </select>
+        </sd-field>
+        <fieldset>
+          <legend class="mb-1.5 text-sm font-medium text-slate-800">Roles <span class="text-danger-600" aria-hidden="true">*</span></legend>
+          <div class="space-y-2">
+            @for (r of assignable; track r) {
+              <label class="flex cursor-pointer gap-3 rounded-lg border border-slate-200 p-3 has-checked:border-primary-600 has-checked:bg-primary-50">
+                <input type="checkbox" class="mt-0.5 size-4 accent-primary-600" [checked]="selectedRoles().includes(r)" (change)="toggleRole(r)" />
+                <span>
+                  <span class="block text-sm font-medium text-navy-900">{{ roleLabel(r) }}</span>
+                  <span class="block text-xs text-slate-500">{{ roleHint[r] }}</span>
+                </span>
+              </label>
+            }
+          </div>
+          @if (err('roles')) { <p class="mt-1.5 text-sm text-danger-600" role="alert">{{ err('roles') }}</p> }
+        </fieldset>
+      </form>
+      <ng-container modalActions>
+        <button sdButton variant="secondary" type="button" (click)="inviteOpen.set(false)">Cancelar</button>
+        <button sdButton type="submit" form="invite-form" [loading]="saving()">Enviar invitación</button>
+      </ng-container>
+    </sd-modal>
+  `,
+})
+export class UsersPage {
+  private readonly api = inject(SettingsApi);
+  private readonly toast = inject(ToastService);
+
+  protected readonly users = rxResource({ stream: () => this.api.users() });
+  protected readonly departments = rxResource({ stream: () => this.api.departments() });
+  protected readonly search = signal('');
+  protected readonly filtered = computed(() => {
+    const q = this.search().trim().toLowerCase();
+    const list = this.users.value()?.data ?? [];
+    return q ? list.filter((u) => u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q)) : list;
+  });
+
+  protected readonly assignable = ASSIGNABLE;
+  protected readonly roleHint = ROLE_HINT;
+  protected readonly inviteOpen = signal(false);
+  protected readonly saving = signal(false);
+  protected readonly selectedRoles = signal<CompanyRole[]>(['requester']);
+  protected readonly errors = signal<Record<string, string>>({});
+  protected readonly form = inject(FormBuilder).group({
+    name: ['', Validators.required],
+    email: ['', [Validators.required, Validators.email]],
+    department_id: [null as number | null],
+  });
+
+  protected roleLabel(r: CompanyRole) { return ROLE_LABELS[r]; }
+  protected initials(name: string) { return name.split(' ').slice(0, 2).map((p) => p[0]).join('').toUpperCase(); }
+  protected err(field: string) { return this.errors()[field] ?? this.errors()[field + '.0'] ?? null; }
+
+  protected openInvite() {
+    this.form.reset({ name: '', email: '', department_id: null });
+    this.selectedRoles.set(['requester']);
+    this.errors.set({});
+    this.inviteOpen.set(true);
+  }
+
+  protected toggleRole(r: CompanyRole) {
+    this.selectedRoles.update((list) => (list.includes(r) ? list.filter((x) => x !== r) : [...list, r]));
+  }
+
+  protected async invite() {
+    const v = this.form.getRawValue();
+    const local: Record<string, string> = {};
+    if (!v.name?.trim()) local['name'] = 'Escribe el nombre.';
+    if (this.form.controls.email.invalid) local['email'] = 'Escribe un correo válido.';
+    if (this.selectedRoles().length === 0) local['roles'] = 'Elige al menos un rol.';
+    this.errors.set(local);
+    if (Object.keys(local).length) return;
+
+    this.saving.set(true);
+    try {
+      await firstValueFrom(this.api.inviteUser({ name: v.name!, email: v.email!, department_id: v.department_id ?? null, roles: this.selectedRoles() }));
+      this.inviteOpen.set(false);
+      this.toast.success(`Invitación enviada a ${v.email}.`);
+      this.users.reload();
+    } catch (e) {
+      const err = toApiError(e);
+      this.errors.set(err.fields);
+      if (!Object.keys(err.fields).length) this.toast.error(err.message);
+    } finally {
+      this.saving.set(false);
+    }
+  }
+
+  protected async toggleActive(u: CompanyUser) {
+    try {
+      await firstValueFrom(this.api.updateUser(u.id, { is_active: !u.is_active }));
+      this.toast.success(u.is_active ? `${u.name} ya no tiene acceso.` : `${u.name} tiene acceso de nuevo.`);
+      this.users.reload();
+    } catch (e) {
+      this.toast.error(toApiError(e).message);
+    }
+  }
+}

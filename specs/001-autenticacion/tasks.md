@@ -7,7 +7,7 @@
 - [x] T5 Endpoints de empresa, departamentos y usuarios (invitar)
 - [x] T6 DemoSeeder (Constructora del Bajío, Hotel Sierra Azul)
 - [x] T7 Pruebas de los CA en PostgreSQL
-- [ ] T8 Web: auth en la librería ui (store, interceptor, guards, páginas)
-- [ ] T9 Business: shell con usuario, Usuarios, Departamentos
-- [ ] T10 Suppliers: login
+- [x] T8 Web: auth en la librería ui (store, interceptor, guards, páginas)
+- [x] T9 Business: shell con usuario, Usuarios, Departamentos
+- [x] T10 Suppliers: login
 - [ ] T11 Mobile: login, sesión segura, shell de pestañas
