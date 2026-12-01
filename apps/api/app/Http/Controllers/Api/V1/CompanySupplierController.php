@@ -29,6 +29,7 @@ class CompanySupplierController extends Controller
         $companyId = $this->current->id();
 
         $suppliers = Supplier::query()
+            ->where(fn ($q) => $q->where('has_portal', true)->orWhereHas('companies', fn ($c) => $c->where('companies.id', $companyId))) // 012 · RN-2
             ->with(['companies' => fn ($q) => $q->where('companies.id', $companyId)])
             ->when($request->input('search'), fn (Builder $q, string $s) => $q->where(fn ($w) => $w
                 ->where('name', 'ilike', "%{$s}%")->orWhere('legal_name', 'ilike', "%{$s}%")->orWhere('city', 'ilike', "%{$s}%")))
@@ -67,19 +68,22 @@ class CompanySupplierController extends Controller
     public function store(OnboardSupplierRequest $request, OnboardSupplier $onboard): JsonResponse
     {
         /** @var array{contact_name: string, email: string, name: string, legal_name: string, rfc: string, phone?: string|null, city?: string|null, categories: list<string>} $data */
+        /** @var array{no_access?: bool, contact_name: string, email?: string|null, name: string, legal_name: string, rfc: string, phone?: string|null, city?: string|null, categories: list<string>} $data */
         $data = $request->validated();
         $supplier = $onboard->handle($this->current->require(), $request->user(), $data);
 
         return response()->json([
             'data' => new SupplierResource($supplier),
-            'message' => "Agregamos a {$supplier->name} y le enviamos la invitación a {$supplier->email}.",
+            'message' => $supplier->has_portal
+                ? "Agregamos a {$supplier->name} y le enviamos la invitación a {$supplier->email}."
+                : "Agregamos a {$supplier->name}. Captura sus cotizaciones desde cada solicitud de cotización.",
         ], 201);
     }
 
     /** Spec 016 · CA-1, CA-2. */
     public function update(OnboardSupplierRequest $request, Supplier $supplier, ManageCompanySupplier $manage): JsonResponse
     {
-        /** @var array{name: string, legal_name: string, rfc: string, contact_name: string, email: string, phone?: string|null, city?: string|null, categories: list<string>} $data */
+        /** @var array{name: string, legal_name: string, rfc: string, contact_name?: string|null, email?: string|null, phone?: string|null, city?: string|null, categories: list<string>} $data */
         $data = $request->validated();
         $supplier = $manage->update($this->current->require(), $supplier, $data);
 

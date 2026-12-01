@@ -16,6 +16,7 @@ export const routes: Routes = [
     loadComponent: () => import('./core/app-layout').then((m) => m.AppLayout),
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'inicio' },
+      { path: 'configuracion', title: 'Configuración · Sonder', loadComponent: () => import('./features/settings/configuration-page').then((m) => m.ConfigurationPage) },
       { path: 'inicio', title: 'Inicio · Sonder', loadComponent: () => import('./features/home/home').then((m) => m.Home) },
       { path: 'solicitudes', title: 'Solicitudes · Sonder', loadComponent: () => import('./features/requests/requests-page').then((m) => m.RequestsPage) },
       { path: 'solicitudes/nueva', title: 'Nueva solicitud · Sonder', loadComponent: () => import('./features/requests/new-request-page').then((m) => m.NewRequestPage) },

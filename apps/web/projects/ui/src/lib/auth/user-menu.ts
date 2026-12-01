@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { LucideChevronsUpDown, LucideLogOut, LucideCheck, LucideCircleHelp } from '@lucide/angular';
+import { LucideChevronsUpDown, LucideLogOut, LucideCheck, LucideCircleHelp, LucideSettings } from '@lucide/angular';
+import { RouterLink } from '@angular/router';
 import { HelpStore } from '../help/help';
 import { AuthStore } from './auth.store';
 import { ROLE_LABELS } from './auth.models';
@@ -8,7 +9,7 @@ import { ROLE_LABELS } from './auth.models';
 @Component({
   selector: 'sd-user-menu',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [LucideChevronsUpDown, LucideLogOut, LucideCheck, LucideCircleHelp],
+  imports: [RouterLink, LucideChevronsUpDown, LucideLogOut, LucideCheck, LucideCircleHelp, LucideSettings],
   host: { class: 'relative block' },
   template: `
     <button type="button" (click)="open.set(!open())" [attr.aria-expanded]="open()" aria-haspopup="menu"
@@ -34,6 +35,10 @@ import { ROLE_LABELS } from './auth.models';
           }
           <hr class="my-1 border-slate-100" />
         }
+        <a role="menuitem" routerLink="/configuracion" (click)="open.set(false)"
+          class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-slate-50">
+          <svg lucideSettings size="16" aria-hidden="true"></svg> Configuración
+        </a>
         <button type="button" role="menuitem" (click)="resetHelp()"
           class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-slate-50">
           <svg lucideCircleHelp size="16" aria-hidden="true"></svg> Volver a ver las ayudas

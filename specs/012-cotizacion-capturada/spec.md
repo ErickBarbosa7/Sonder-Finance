@@ -1,6 +1,6 @@
 # 012 · Cotización capturada por compras
 
-**Estado:** Aprobada · **Apps:** Business, Suppliers · **Depende de:** 005, 010
+**Estado:** Hecha · **Apps:** Business, Suppliers · **Depende de:** 005, 010
 
 ## Objetivo
 Permitir que el comprador registre cotizaciones que recibió por fuera de Sonder (teléfono, WhatsApp, correo, PDF) y dar de alta proveedores que no usarán el portal, para que toda cotización real entre al comparador.
@@ -19,6 +19,7 @@ Permitir que el comprador registre cotizaciones que recibió por fuera de Sonder
 **CA-6** Dado la fecha límite vencida, Entonces el comprador aún puede capturar mientras la RFQ siga `open` (se registró por fuera a tiempo), con aviso "La fecha límite ya pasó".
 **CA-7** Dado un `requester`, Entonces no puede capturar cotizaciones (403).
 **CA-8** Toda captura queda en el historial de la RFQ con quién, cuándo y origen.
+**CA-9** Dado un proveedor dado de alta que aún no activa su cuenta (010), Cuando se le invita a una solicitud de cotización, Entonces su correo dice "Crear mi contraseña y cotizar" y, al crear la contraseña, entra directo a esa solicitud. (Agregado por Erick el 2026-11-30.)
 
 ## Reglas de negocio
 - RN-1 Una sola cotización vigente por proveedor y RFQ, sin importar quién la capture.

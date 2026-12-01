@@ -13,7 +13,8 @@ class SupplierOnboarded extends Notification
 {
     use Queueable;
 
-    public function __construct(public Company $company, public string $token) {}
+    /** @param  array{path: string, folio: string, title: string}|null  $rfq  012 · CA-9: invitación que lleva directo a cotizar. */
+    public function __construct(public Company $company, public string $token, public ?array $rfq = null) {}
 
     /** @return list<string> */
     public function via(User $notifiable): array
@@ -27,7 +28,18 @@ class SupplierOnboarded extends Notification
             'token' => $this->token,
             'email' => $notifiable->email,
             'invite' => 1,
+            ...($this->rfq ? ['volver' => $this->rfq['path']] : []),
         ]);
+
+        if ($this->rfq) {
+            return (new MailMessage)
+                ->subject("{$this->company->name} te solicita una cotización ({$this->rfq['folio']})")
+                ->greeting("Hola, {$notifiable->name}")
+                ->line("{$this->company->name} quiere cotizar: {$this->rfq['title']}.")
+                ->line('Para responder, primero crea tu contraseña de Sonder. Al terminar entrarás directo a la solicitud.')
+                ->action('Crear mi contraseña y cotizar', $url)
+                ->line('El enlace vence en 60 minutos. Si vence, usa "¿Olvidaste tu contraseña?" para recibir otro.');
+        }
 
         return (new MailMessage)
             ->subject("{$this->company->name} te invitó a cotizar en Sonder")

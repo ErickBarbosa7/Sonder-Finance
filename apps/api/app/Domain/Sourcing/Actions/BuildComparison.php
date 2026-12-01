@@ -40,6 +40,11 @@ class BuildComparison
                 'valid_until' => $q->valid_until->toDateString(),
                 'notes' => $q->notes,
                 'submitted_at' => $q->created_at->toIso8601String(),
+                // 012 · CA-4
+                'captured' => $q->captured_by_id !== null ? [
+                    'by' => $q->capturedBy?->name, 'source' => $q->source?->value, 'source_label' => $q->source?->label(),
+                    'attachment' => $q->attachment_path ? ['name' => $q->attachment_name] : null,
+                ] : null,
                 'badges' => array_values(array_filter([
                     abs($total - (float) $bestTotal) < 0.005 ? 'best_price' : null,
                     $q->delivery_days === $fastest ? 'fastest' : null,
@@ -69,7 +74,7 @@ class BuildComparison
         });
 
         $pending = $rfq->suppliers->filter(fn (Supplier $s) => ! $quotes->contains('supplier_id', $s->id))
-            ->map(fn (Supplier $s) => ['id' => $s->id, 'name' => $s->name, 'status' => $s->getRelation('invite')->status->value])
+            ->map(fn (Supplier $s) => ['id' => $s->id, 'name' => $s->name, 'status' => $s->getRelation('invite')->status->value, 'has_portal' => $s->has_portal])
             ->values();
 
         $estimated = (float) $rfq->purchaseRequest->total_estimated;

@@ -91,6 +91,8 @@ Route::prefix('v1')->group(function () {
         Route::get('/rfqs/{rfq}', [RfqController::class, 'show']);
         Route::get('/rfqs/{rfq}/comparison', [RfqController::class, 'comparison']);
         Route::post('/rfqs/{rfq}/award', [RfqController::class, 'award']);
+        Route::post('/rfqs/{rfq}/suppliers/{supplier}/quotation', [RfqController::class, 'capture']);
+        Route::get('/rfqs/{rfq}/quotations/{quotation}/attachment', [RfqController::class, 'attachment']);
         Route::post('/rfqs/{rfq}/cancel', [RfqController::class, 'cancel']);
 
         Route::get('/purchase-orders', [PurchaseOrderController::class, 'index']);

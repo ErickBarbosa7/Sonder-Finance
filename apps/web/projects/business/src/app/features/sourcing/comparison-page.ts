@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal, viewChild } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -6,13 +6,14 @@ import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import {
   LucideArrowLeft, LucideBadgeCheck, LucideCalendarClock, LucideTrophy, LucideTruck,
-  LucideHourglass, LucideChevronRight, LucideSearch,
+  LucideHourglass, LucideChevronRight, LucideSearch, LucidePaperclip,
 } from '@lucide/angular';
 import {
   MoneyPipe, RelativePipe, SdButton, SdCard, SdDatePipe, SdEmptyState, SdField, SdInput, SdModal, SdPriorityBadge, SdSkeleton, SdStatusBadge,
   SdTimeline, ToastService, formatMoney, toApiError, SdHelp, SdTerm } from 'ui';
 import { OrdersApi } from '../orders/orders.api';
 import { QuoteCard, SourcingApi } from './sourcing.api';
+import { CaptureQuoteModal } from './capture-quote-modal';
 import { QuoteFilter, countByFilter, filterQuotes, initials } from './comparison-filters';
 import { buildBars, buildVerdict, diffVsBest, estimatePct } from './comparison-insights';
 
@@ -23,7 +24,7 @@ import { buildBars, buildVerdict, diffVsBest, estimatePct } from './comparison-i
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [SdTerm, SdHelp, FormsModule, RouterLink, SdCard, SdButton, SdSkeleton, SdEmptyState, SdStatusBadge, SdPriorityBadge, SdModal, SdField, SdInput, SdTimeline,
     MoneyPipe, SdDatePipe, RelativePipe, LucideArrowLeft, LucideTrophy, LucideTruck, LucideCalendarClock, 
-    LucideBadgeCheck, LucideHourglass, LucideChevronRight, LucideSearch, DecimalPipe],
+    LucideBadgeCheck, LucideHourglass, LucideChevronRight, LucideSearch, LucidePaperclip, DecimalPipe, CaptureQuoteModal],
   template: `
     <a routerLink="/cotizaciones" class="mb-4 inline-flex items-center gap-1 text-sm font-medium text-slate-500 hover:text-slate-800">
       <svg lucideArrowLeft size="16" aria-hidden="true"></svg> Cotizaciones
@@ -100,6 +101,28 @@ import { buildBars, buildVerdict, diffVsBest, estimatePct } from './comparison-i
           <p class="mt-1 truncate text-xs text-slate-500" [title]="pendingNames()">{{ c.pending_suppliers.length ? pendingNames() : 'Todos respondieron' }}</p>
         </div>
       </section>
+
+      <!-- Esperando respuesta + captura por compras (spec 012) -->
+      @if (c.pending_suppliers.length && rfq.status === 'open') {
+        <section aria-labelledby="pending-title" class="mb-6 rounded-[var(--radius-card)] border border-slate-200 bg-white">
+          <div class="border-b border-slate-200 px-5 py-3">
+            <h2 id="pending-title" class="text-sm font-semibold text-navy-900">Esperando respuesta</h2>
+            <p class="text-xs text-slate-500">Si un proveedor te dio su precio por teléfono, correo o en persona, captúralo aquí.</p>
+          </div>
+          <ul class="divide-y divide-slate-100">
+            @for (p of c.pending_suppliers; track p.id) {
+              <li class="flex flex-wrap items-center gap-3 px-5 py-3">
+                <span class="grid size-8 shrink-0 place-items-center rounded-full bg-slate-100 text-xs font-semibold text-slate-600" aria-hidden="true">{{ initials(p.name) }}</span>
+                <div class="min-w-0 flex-1">
+                  <p class="truncate text-sm font-medium text-slate-800">{{ p.name }}</p>
+                  <p class="text-xs text-slate-500">{{ p.has_portal === false ? 'Sin acceso a Sonder: captura su cotización' : pendingLabel(p.status) }}</p>
+                </div>
+                <button sdButton size="sm" variant="secondary" type="button" (click)="openCapture(p)">Capturar cotización</button>
+              </li>
+            }
+          </ul>
+        </section>
+      }
 
       @if (c.quotations.length === 0) {
         <sd-card>
@@ -224,6 +247,14 @@ import { buildBars, buildVerdict, diffVsBest, estimatePct } from './comparison-i
                       @if (q.badges.includes('best_price')) { <span class="chip border-emerald-300 text-emerald-700"><svg lucideTrophy size="12" aria-hidden="true"></svg> Mejor precio</span> }
                       @if (q.badges.includes('fastest')) { <span class="chip border-primary-300 text-primary-700"><svg lucideTruck size="12" aria-hidden="true"></svg> Más rápida</span> }
                       @if (q.status === 'discarded') { <span class="chip border-slate-200 bg-slate-50 text-slate-500">Descartada</span> }
+                      @if (q.captured; as cap) {
+                        <span class="chip border-slate-300 bg-slate-50 text-slate-600" [title]="'Capturada por ' + cap.by">Capturada · {{ cap.source_label }}</span>
+                        @if (cap.attachment) {
+                          <button type="button" (click)="download(q.quotation_id, cap.attachment.name)" class="chip border-primary-200 text-primary-700 hover:bg-primary-50">
+                            <svg lucidePaperclip size="12" aria-hidden="true"></svg> Ver archivo
+                          </button>
+                        }
+                      }
                       @if (!q.badges.length && q.status === 'submitted') { <span class="text-slate-300">—</span> }
                     </div>
                   </td>
@@ -356,6 +387,8 @@ import { buildBars, buildVerdict, diffVsBest, estimatePct } from './comparison-i
         </ng-container>
       </sd-modal>
 
+      <app-capture-quote-modal [(open)]="captureOpen" [rfqId]="rfq.id" [supplier]="capturing()" [rows]="c.rows" [late]="!rfq.accepting_quotes" (saved)="res.reload()" />
+
       <sd-modal title="¿Cancelar la solicitud de cotización?" description="Los proveedores ya no podrán cotizar y la solicitud volverá a estar aprobada." [(open)]="cancelOpen">
         <ng-container modalActions>
           <button sdButton variant="secondary" type="button" (click)="cancelOpen.set(false)">No</button>
@@ -388,6 +421,28 @@ export class ComparisonPage {
   protected abs(n: number) { return Math.abs(n); }
   protected money(v: string) { return formatMoney(v); }
   protected readonly initials = initials;
+  protected readonly captureOpen = signal(false);
+  protected readonly capturing = signal<{ id: number; name: string } | null>(null);
+  private readonly captureModal = viewChild.required(CaptureQuoteModal);
+  protected pendingLabel(s: string) { return ({ invited: 'No ha abierto la solicitud', viewed: 'La vio, aún no cotiza', declined: 'Dijo que no participa' } as Record<string, string>)[s] ?? s; }
+  protected openCapture(p: { id: number; name: string }) {
+    this.captureModal().reset();
+    this.capturing.set(p);
+    this.captureOpen.set(true);
+  }
+  protected async download(quotationId: number, name: string) {
+    const rfq = this.c()?.rfq;
+    if (!rfq) return;
+    try {
+      const blob = await firstValueFrom(this.api.attachment(rfq.id, quotationId));
+      const url = URL.createObjectURL(blob);
+      const a = Object.assign(document.createElement('a'), { href: url, download: name });
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (e) {
+      this.toast.error(toApiError(e).message);
+    }
+  }
   private readonly estimated = computed(() => +(this.c()?.summary.estimated_total ?? 0));
   private readonly awardReason = computed(() => {
     const t = this.c()?.rfq.timeline ?? [];

@@ -46,6 +46,13 @@ function inDays(n: number) {
         <sd-help topic="quote" />
       </header>
 
+      @if (r.quotation?.captured && canQuote()) {
+        <div class="mb-6 rounded-[var(--radius-card)] border border-primary-200 bg-primary-50 px-5 py-4 text-sm text-primary-900">
+          <strong>{{ r.company.name }} anotó tu cotización por ti</strong> con lo que les diste por teléfono o correo.
+          Revisa que los precios sean correctos. Si cambias algo, envíala de nuevo y se actualizará.
+        </div>
+      }
+
       @if (r.quotation?.status === 'selected') {
         <div class="mb-6 flex items-center gap-3 rounded-[var(--radius-card)] bg-success-600 px-5 py-4 text-white">
           <svg lucidePartyPopper size="22" aria-hidden="true"></svg>
@@ -202,6 +209,12 @@ export class RfqPage {
     effect(() => {
       const q = this.r()?.quotation;
       if (q) this.taxRate.set(+q.tax_rate);
+      if (q?.captured) { // 012 · CA-5: precarga lo que capturó el cliente para que solo corrija.
+        this.prices.set(Object.fromEntries(q.items.map((i) => [i.purchase_request_item_id, +i.unit_price])));
+        this.deliveryDays = q.delivery_days;
+        this.paymentTerms = q.payment_terms;
+        this.validUntil = q.valid_until;
+      }
     });
   }
 

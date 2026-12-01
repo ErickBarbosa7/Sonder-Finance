@@ -78,7 +78,12 @@ class DemoSeeder extends Seeder
             ]);
             $supplier->users()->attach(User::factory()->supplier()->create(['name' => $contact, 'email' => $email, 'password' => 'password'])->id);
         }
-        $linked = Supplier::whereIn('rfc', ['BDC160404TT1', 'APR190707AM2', 'TBA170303TX3', 'PLU200101AA1'])->get()->keyBy('rfc');
+        // Proveedor sin acceso a Sonder (spec 012): compras captura su cotización.
+        Supplier::create([
+            'name' => 'Lavandería Don Pepe', 'legal_name' => 'José Pérez Luna', 'rfc' => 'PELJ700101AB1', 'city' => 'Guanajuato',
+            'email' => null, 'phone' => '4731234567', 'categories' => ['services', 'cleaning'], 'onboarded_by_company_id' => $hotel->id, 'has_portal' => false,
+        ]);
+        $linked = Supplier::whereIn('rfc', ['BDC160404TT1', 'APR190707AM2', 'TBA170303TX3', 'PLU200101AA1', 'PELJ700101AB1'])->get()->keyBy('rfc');
         foreach ($linked as $supplier) {
             $hotel->suppliers()->attach($supplier->id, ['status' => 'active', 'invited_at' => now()->subDays(20), 'responded_at' => now()->subDays(19)]);
         }
@@ -109,7 +114,7 @@ class DemoSeeder extends Seeder
             'purchase_request_id' => $toallas->id,
             'due_at' => now()->addDays(3)->setTime(17, 0)->toDateTimeString(),
             'notes' => 'Entregar en almacén del hotel, puerta de servicio.',
-            'supplier_ids' => $linked->only(['BDC160404TT1', 'APR190707AM2', 'TBA170303TX3'])->pluck('id')->values()->all(),
+            'supplier_ids' => $linked->only(['BDC160404TT1', 'APR190707AM2', 'TBA170303TX3', 'PELJ700101AB1'])->pluck('id')->values()->all(),
         ]);
         $items = $toallas->items()->get()->values();
         foreach ([

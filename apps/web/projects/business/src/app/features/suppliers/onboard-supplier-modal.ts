@@ -22,11 +22,20 @@ import { SuppliersApi } from './suppliers.api';
         <sd-field label="RFC" for="s-rfc" [required]="true" [error]="err('rfc')" hint="12 o 13 caracteres.">
           <input sdInput id="s-rfc" formControlName="rfc" autocomplete="off" class="uppercase" maxlength="13" />
         </sd-field>
+        @if (!editing()) {
+          <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 p-3.5 hover:bg-slate-50 has-checked:border-primary-600 has-checked:bg-primary-50/60">
+            <input type="checkbox" class="mt-0.5" [checked]="noAccess()" (change)="noAccess.set(!noAccess())" />
+            <span>
+              <span class="block text-sm font-medium text-navy-900">Sin acceso a Sonder</span>
+              <span class="block text-xs text-slate-500">Para proveedores que solo te pasan precios por teléfono, WhatsApp o correo. No se le envía correo; tú capturas sus cotizaciones.</span>
+            </span>
+          </label>
+        }
         <div class="grid gap-4 sm:grid-cols-2">
-          <sd-field label="Nombre del contacto" for="s-contact" [required]="true" [error]="err('contact_name')">
+          <sd-field label="Nombre del contacto" for="s-contact" [required]="!noAccess()" [error]="err('contact_name')">
             <input sdInput id="s-contact" formControlName="contact_name" autocomplete="off" />
           </sd-field>
-          <sd-field label="Correo del contacto" for="s-email" [required]="true" [error]="err('email')">
+          <sd-field label="Correo del contacto" for="s-email" [required]="!noAccess()" [error]="err('email')">
             <input sdInput id="s-email" type="email" formControlName="email" autocomplete="off" />
           </sd-field>
           <sd-field label="Teléfono" for="s-phone" [error]="err('phone')">
@@ -50,7 +59,7 @@ import { SuppliersApi } from './suppliers.api';
       </form>
       <ng-container modalActions>
         <button sdButton variant="secondary" type="button" (click)="open.set(false)">Cancelar</button>
-        <button sdButton type="submit" form="onboard-form" [loading]="saving()">{{ editing() ? 'Guardar cambios' : 'Agregar e invitar' }}</button>
+        <button sdButton type="submit" form="onboard-form" [loading]="saving()">{{ editing() ? 'Guardar cambios' : noAccess() ? 'Agregar proveedor' : 'Agregar e invitar' }}</button>
       </ng-container>
     </sd-modal>
   `,
@@ -76,9 +85,11 @@ export class OnboardSupplierModal {
   });
 
   protected readonly editing = signal<SupplierProfile | null>(null);
+  protected readonly noAccess = signal(false);
 
   reset() {
     this.editing.set(null);
+    this.noAccess.set(false);
     this.form.reset();
     this.selected.set([]);
     this.errors.set({});
@@ -105,15 +116,19 @@ export class OnboardSupplierModal {
     if (!v.name.trim()) local['name'] = 'Escribe el nombre comercial.';
     if (!v.legal_name.trim()) local['legal_name'] = 'Escribe la razón social.';
     if (c.rfc.invalid) local['rfc'] = 'El RFC no tiene un formato válido.';
-    if (!v.contact_name.trim()) local['contact_name'] = 'Escribe el nombre del contacto.';
-    if (c.email.invalid) local['email'] = 'Escribe un correo válido.';
+    const offline = this.noAccess() || this.editing()?.has_portal === false;
+    if (!offline && !v.contact_name.trim()) local['contact_name'] = 'Escribe el nombre del contacto.';
+    if ((!offline || v.email) && c.email.invalid) local['email'] = 'Escribe un correo válido.';
     if (this.selected().length === 0) local['categories'] = 'Elige al menos una categoría.';
     this.errors.set(local);
     if (Object.keys(local).length) return;
 
     this.saving.set(true);
     try {
-      const body = { ...v, rfc: v.rfc.toUpperCase(), phone: v.phone || null, city: v.city || null, categories: this.selected() };
+      const body = {
+        ...v, rfc: v.rfc.toUpperCase(), phone: v.phone || null, city: v.city || null, categories: this.selected(),
+        email: v.email || null, contact_name: v.contact_name || null, no_access: this.noAccess(),
+      };
       const current = this.editing();
       const res = await firstValueFrom(current ? this.api.update(current.id, body) : this.api.onboard(body));
       this.open.set(false);

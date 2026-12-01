@@ -29,10 +29,11 @@ export class ForgotPage {}
   selector: 'app-reset-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [SdResetPage],
-  template: `<sd-reset-page product="Suppliers" [token]="token()" [email]="email()" [invite]="invite()" />`,
+  template: `<sd-reset-page product="Suppliers" [token]="token()" [email]="email()" [invite]="invite()" [volver]="volver()" />`,
 })
 export class ResetPage {
   readonly token = input('');
   readonly email = input('');
   readonly invite = input<string>();
+  readonly volver = input<string>();
 }

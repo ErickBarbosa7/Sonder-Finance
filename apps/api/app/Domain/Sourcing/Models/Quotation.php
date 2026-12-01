@@ -2,6 +2,7 @@
 
 namespace App\Domain\Sourcing\Models;
 
+use App\Domain\Sourcing\Enums\QuotationSource;
 use App\Domain\Sourcing\Enums\QuotationStatus;
 use App\Domain\Suppliers\Models\Supplier;
 use Illuminate\Database\Eloquent\Model;
@@ -22,6 +23,10 @@ use Illuminate\Support\Carbon;
  * @property string $payment_terms
  * @property Carbon $valid_until
  * @property string|null $notes
+ * @property int|null $captured_by_id
+ * @property QuotationSource|null $source
+ * @property string|null $attachment_path
+ * @property string|null $attachment_name
  * @property Carbon $created_at
  */
 class Quotation extends Model
@@ -30,7 +35,7 @@ class Quotation extends Model
 
     protected function casts(): array
     {
-        return [
+        return [ 'source' => QuotationSource::class,
             'status' => QuotationStatus::class,
             'subtotal' => 'decimal:2',
             'tax_rate' => 'decimal:2',
@@ -56,5 +61,11 @@ class Quotation extends Model
     public function items(): HasMany
     {
         return $this->hasMany(QuotationItem::class);
+    }
+
+    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\User, $this> */
+    public function capturedBy(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(\App\Models\User::class, 'captured_by_id');
     }
 }

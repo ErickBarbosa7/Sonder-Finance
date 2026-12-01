@@ -18,6 +18,7 @@ export const routes: Routes = [
     loadComponent: () => import('./core/app-layout').then((m) => m.AppLayout),
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'inicio' },
+      { path: 'configuracion', title: 'Configuración · Sonder', loadComponent: () => import('./features/settings/configuration-page').then((m) => m.ConfigurationPage) },
       { path: 'inicio', title: 'Inicio · Sonder', loadComponent: () => import('./features/home/home').then((m) => m.Home) },
       { path: 'rfqs', title: 'Solicitudes de cotización · Sonder', loadComponent: () => import('./features/rfqs/rfqs-page').then((m) => m.RfqsPage) },
       { path: 'rfqs/:id', title: 'Cotizar · Sonder', loadComponent: () => import('./features/rfqs/rfq-page').then((m) => m.RfqPage) },

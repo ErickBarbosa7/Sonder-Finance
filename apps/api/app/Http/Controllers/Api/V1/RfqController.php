@@ -6,6 +6,11 @@ use App\Domain\Requests\Enums\RequestStatus;
 use App\Domain\Sourcing\Actions\AwardRfq;
 use App\Domain\Sourcing\Actions\BuildComparison;
 use App\Domain\Sourcing\Actions\CreateRfq;
+use App\Domain\Sourcing\Actions\SubmitQuotation;
+use App\Domain\Sourcing\Enums\QuotationSource;
+use App\Domain\Suppliers\Models\Supplier;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use App\Domain\Sourcing\Enums\RfqStatus;
 use App\Domain\Sourcing\Models\Quotation;
 use App\Domain\Sourcing\Models\Rfq;
@@ -75,6 +80,49 @@ class RfqController extends Controller
             'rfq' => new RfqResource($this->loadDetail($rfq)),
             ...$build->handle($rfq),
         ]]);
+    }
+
+    /** Spec 012 · CA-2, CA-3, CA-6, CA-7: compras captura la cotización que recibió por fuera. */
+    public function capture(Request $request, Rfq $rfq, Supplier $supplier, SubmitQuotation $submit): JsonResponse
+    {
+        $this->authorizeBuyer($request);
+        abort_unless($rfq->suppliers()->whereKey($supplier->id)->exists(), 404, 'Este proveedor no está invitado a esta solicitud de cotización.');
+
+        $data = $request->validate([
+            'source' => ['required', Rule::enum(QuotationSource::class)],
+            'file' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png,webp', 'max:10240'],
+            'tax_rate' => ['required', 'numeric', 'in:0,8,16'],
+            'delivery_days' => ['required', 'integer', 'between:0,365'],
+            'payment_terms' => ['required', 'string', 'max:120'],
+            'valid_until' => ['required', 'date', 'after_or_equal:today'],
+            'notes' => ['nullable', 'string', 'max:1000'],
+            'items' => ['required', 'array', 'min:1'],
+            'items.*.purchase_request_item_id' => ['required', 'integer', 'distinct'],
+            'items.*.unit_price' => ['required', 'numeric', 'gt:0', 'max:99999999'],
+        ], [
+            'items.*.unit_price.gt' => 'El precio debe ser mayor a 0.',
+            'items.*.unit_price.required' => 'Escribe el precio.',
+            'file.max' => 'El archivo no puede pesar más de 10 MB.',
+            'file.mimes' => 'Adjunta un PDF o una imagen (JPG, PNG).',
+            'valid_until.after_or_equal' => 'La vigencia no puede ser anterior a hoy.',
+        ]);
+
+        /** @var array{tax_rate: numeric, delivery_days: int, payment_terms: string, valid_until: string, notes?: string|null, items: list<array{purchase_request_item_id: int, unit_price: numeric}>} $data */
+        $quotation = $submit->handle($rfq, $supplier, $request->user(), $data, [
+            'source' => QuotationSource::from($request->string('source')->toString()),
+            'file' => $request->file('file'),
+        ]);
+
+        return response()->json(['data' => ['id' => $quotation->id, 'total' => $quotation->total], 'message' => "Capturamos la cotización de {$supplier->name}."], 201);
+    }
+
+    /** Spec 012 · CA-4, RN-3: archivo privado, solo usuarios de la empresa. */
+    public function attachment(Request $request, Rfq $rfq, Quotation $quotation): StreamedResponse
+    {
+        $this->authorizeBuyer($request);
+        abort_unless($quotation->rfq_id === $rfq->id && $quotation->attachment_path, 404);
+
+        return Storage::disk('local')->download($quotation->attachment_path, $quotation->attachment_name ?? 'cotizacion');
     }
 
     public function award(Request $request, Rfq $rfq, AwardRfq $award): RfqResource

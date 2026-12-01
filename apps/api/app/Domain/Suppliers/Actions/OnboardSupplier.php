@@ -18,7 +18,7 @@ use Illuminate\Validation\ValidationException;
 class OnboardSupplier
 {
     /**
-     * @param  array{contact_name: string, email: string, name: string, legal_name: string, rfc: string, phone?: string|null, city?: string|null, categories: list<string>}  $data
+     * @param  array{no_access?: bool, contact_name: string, email?: string|null, name: string, legal_name: string, rfc: string, phone?: string|null, city?: string|null, categories: list<string>}  $data
      */
     public function handle(Company $company, User $by, array $data): Supplier
     {
@@ -26,14 +26,15 @@ class OnboardSupplier
         if (Supplier::where('rfc', $rfc)->exists()) {
             throw ValidationException::withMessages(['rfc' => 'Este proveedor ya está en Sonder. Invítalo desde el directorio.']);
         }
-        if (User::where('email', $data['email'])->exists()) {
+        $noAccess = (bool) ($data['no_access'] ?? false); // 012 · CA-1
+        if (! empty($data['email']) && ! $noAccess && User::where('email', $data['email'])->exists()) {
             throw ValidationException::withMessages(['email' => 'Este correo ya tiene una cuenta en Sonder. Busca al proveedor en el directorio.']);
         }
 
-        [$supplier, $user] = DB::transaction(function () use ($company, $by, $data, $rfc) {
-            $user = User::create([
+        [$supplier, $user] = DB::transaction(function () use ($company, $by, $data, $rfc, $noAccess) {
+            $user = $noAccess ? null : User::create([
                 'name' => $data['contact_name'],
-                'email' => $data['email'],
+                'email' => (string) $data['email'],
                 'phone' => $data['phone'] ?? null,
                 'type' => UserType::Supplier,
                 'password' => Str::random(40),
@@ -42,13 +43,16 @@ class OnboardSupplier
                 'name' => $data['name'],
                 'legal_name' => $data['legal_name'],
                 'rfc' => $rfc,
-                'email' => $data['email'],
+                'email' => $data['email'] ?? null,
                 'phone' => $data['phone'] ?? null,
+                'has_portal' => ! $noAccess,
                 'city' => $data['city'] ?? null,
                 'categories' => $data['categories'],
                 'onboarded_by_company_id' => $company->id,
             ]);
-            $supplier->users()->attach($user->id);
+            if ($user !== null) {
+                $supplier->users()->attach($user->id);
+            }
             $company->suppliers()->attach($supplier->id, [
                 'status' => LinkStatus::Active->value, 'invited_by' => $by->id, 'invited_at' => now(), 'responded_at' => now(),
             ]);
@@ -56,7 +60,9 @@ class OnboardSupplier
             return [$supplier, $user];
         });
 
-        $this->sendInvite($company, $user);
+        if ($user !== null) {
+            $this->sendInvite($company, $user);
+        }
 
         return $supplier;
     }

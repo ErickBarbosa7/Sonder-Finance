@@ -32,7 +32,7 @@ const LINK: Record<string, { label: string; cls: string }> = {
         </button>
         @if (menu()) {
           <div role="menu" class="absolute right-0 z-30 mt-1 w-56 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg">
-            @if (s.onboarded_by_us && s.pending_activation) {
+            @if (s.onboarded_by_us && (s.pending_activation || s.has_portal === false)) {
               <button type="button" role="menuitem" (click)="menu.set(false); edit.emit(s)" class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-slate-50">
                 <svg lucidePencil size="15" aria-hidden="true"></svg> Editar datos
               </button>
@@ -62,7 +62,9 @@ const LINK: Record<string, { label: string; cls: string }> = {
     }
 
     <div class="mt-auto flex items-center justify-between gap-2 pt-4">
-      @if (s.pending_activation) {
+      @if (s.has_portal === false) {
+        <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600 ring-1 ring-inset ring-slate-300">Sin acceso · capturas tú</span>
+      } @else if (s.pending_activation) {
         <span class="rounded-full bg-warning-50 px-2.5 py-0.5 text-xs font-medium text-warning-800 ring-1 ring-inset ring-warning-500/40">Invitación pendiente</span>
       } @else if (link(); as l) {
         <span [class]="'rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset ' + l.cls">{{ l.label }}</span>

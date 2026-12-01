@@ -16,6 +16,7 @@ export interface SupplierProfile {
   /** Spec 010: alta hecha por una empresa y el contacto aún no crea su contraseña. */
   pending_activation?: boolean;
   contact_name?: string | null;
+  has_portal?: boolean;
   onboarded_by_us?: boolean;
   link: { status: LinkStatus; invited_at: string | null; responded_at: string | null; removed_at?: string | null } | null;
 }

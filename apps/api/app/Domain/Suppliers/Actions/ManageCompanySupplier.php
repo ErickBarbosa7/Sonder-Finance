@@ -22,33 +22,34 @@ class ManageCompanySupplier
     /**
      * CA-1, CA-2: solo proveedores dados de alta por la empresa que aún no activan su cuenta.
      *
-     * @param  array{name: string, legal_name: string, rfc: string, contact_name: string, email: string, phone?: string|null, city?: string|null, categories: list<string>}  $data
+     * @param  array{name: string, legal_name: string, rfc: string, contact_name?: string|null, email?: string|null, phone?: string|null, city?: string|null, categories: list<string>}  $data
      */
     public function update(Company $company, Supplier $supplier, array $data): Supplier
     {
-        abort_unless($supplier->onboarded_by_company_id === $company->id && $supplier->pendingActivation(), 403,
+        abort_unless($supplier->onboarded_by_company_id === $company->id && ($supplier->pendingActivation() || ! $supplier->has_portal), 403,
             'Estos datos los actualiza el proveedor desde su portal.');
 
-        /** @var User $contact */
-        $contact = $supplier->users()->firstOrFail();
+        /** @var User|null $contact */
+        $contact = $supplier->users()->first();
         $rfc = strtoupper($data['rfc']);
         if (Supplier::where('rfc', $rfc)->whereKeyNot($supplier->id)->exists()) {
             throw ValidationException::withMessages(['rfc' => 'Este RFC ya pertenece a otro proveedor en Sonder.']);
         }
-        if (User::where('email', $data['email'])->whereKeyNot($contact->id)->exists()) {
+        if (! empty($data['email']) && User::where('email', $data['email'])->when($contact, fn ($q) => $q->whereKeyNot($contact->id))->exists() && $contact !== null) {
             throw ValidationException::withMessages(['email' => 'Este correo ya tiene una cuenta en Sonder.']);
         }
-        $emailChanged = $contact->email !== $data['email'];
+        $emailChanged = $contact instanceof User && ! empty($data['email']) && $contact->email !== $data['email'];
 
         DB::transaction(function () use ($supplier, $contact, $data, $rfc) {
             $supplier->update([
-                'name' => $data['name'], 'legal_name' => $data['legal_name'], 'rfc' => $rfc, 'email' => $data['email'],
+                'name' => $data['name'], 'legal_name' => $data['legal_name'], 'rfc' => $rfc, 'email' => $data['email'] ?? null,
                 'phone' => $data['phone'] ?? null, 'city' => $data['city'] ?? null, 'categories' => $data['categories'],
             ]);
-            $contact->update(['name' => $data['contact_name'], 'email' => $data['email'], 'phone' => $data['phone'] ?? null]);
+            $contact?->update(['name' => $data['contact_name'] ?? $contact->name, 'email' => $data['email'] ?? $contact->email, 'phone' => $data['phone'] ?? null]);
         });
 
         if ($emailChanged) {
+            /** @var User $contact */
             $contact->refresh()->notify(new SupplierOnboarded($company, Password::broker()->createToken($contact)));
         }
 
@@ -116,7 +117,7 @@ class ManageCompanySupplier
     private function isCaptureMistake(Company $company, Supplier $supplier): bool
     {
         return $supplier->onboarded_by_company_id === $company->id
-            && $supplier->pendingActivation()
+            && ($supplier->pendingActivation() || ! $supplier->has_portal)
             && DB::table('company_supplier')->where('supplier_id', $supplier->id)->where('company_id', '!=', $company->id)->doesntExist()
             && DB::table('rfq_supplier')->where('supplier_id', $supplier->id)->doesntExist()
             && PurchaseOrder::withoutGlobalScopes()->where('supplier_id', $supplier->id)->doesntExist();
