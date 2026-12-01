@@ -45,9 +45,10 @@ final dioProvider = Provider<Dio>((ref) {
   return dio;
 });
 
-final FutureProvider<String> healthProvider = FutureProvider.autoDispose<String>((ref) async {
-  final res = await ref
-      .watch(rawDioProvider)
-      .get<Map<String, dynamic>>('/health');
-  return res.data?['status'] as String? ?? 'unknown';
-});
+final FutureProvider<String> healthProvider =
+    FutureProvider.autoDispose<String>((ref) async {
+      final res = await ref
+          .watch(rawDioProvider)
+          .get<Map<String, dynamic>>('/health');
+      return res.data?['status'] as String? ?? 'unknown';
+    });

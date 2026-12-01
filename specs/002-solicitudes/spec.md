@@ -1,6 +1,6 @@
 # 002 · Solicitudes de compra (recortada)
 
-**Estado:** Aprobada · **Apps:** Mobile (crear), Business (consultar) · **Depende de:** 001
+**Estado:** Hecha · **Apps:** Mobile (crear), Business (consultar) · **Depende de:** 001
 
 > Recorte acordado el 2026-11-30: llegar antes a cotizaciones (005). Quitados: borradores, edición, adjuntos y comentarios.
 

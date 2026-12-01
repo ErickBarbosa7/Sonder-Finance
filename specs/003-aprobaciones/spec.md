@@ -1,6 +1,6 @@
 # 003 · Aprobaciones (recortada)
 
-**Estado:** Aprobada · **Apps:** Business (decidir), Mobile (ver resultado) · **Depende de:** 002
+**Estado:** Hecha · **Apps:** Business (decidir), Mobile (ver resultado) · **Depende de:** 002
 
 > Recorte: sin "pedir cambios" ni aprobación multinivel.
 

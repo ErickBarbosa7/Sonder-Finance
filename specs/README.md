@@ -23,8 +23,8 @@ Entonces <resultado observable>
 |---|------|------|-------|
 | 000 | [Fundación del proyecto](000-fundacion/spec.md) | todas | Hecha |
 | 001 | [Autenticación y empresas](001-autenticacion/spec.md) | todas | Hecha |
-| 002 | [Solicitudes de compra](002-solicitudes/spec.md) (recortada) | Mobile, Business | En progreso |
-| 003 | [Aprobaciones](003-aprobaciones/spec.md) (recortada) | Business, Mobile | En progreso |
+| 002 | [Solicitudes de compra](002-solicitudes/spec.md) (recortada) | Mobile, Business | Hecha |
+| 003 | [Aprobaciones](003-aprobaciones/spec.md) (recortada) | Business, Mobile | Hecha |
 | 004 | [Proveedores y vinculación](004-proveedores/spec.md) | Suppliers, Business | Borrador |
 | 005 | [RFQ y cotizaciones](005-cotizaciones/spec.md) | Business, Suppliers | Borrador |
 | 006 | [Órdenes de compra y recepción](006-ordenes/spec.md) | Business, Suppliers | Borrador |
