@@ -27,6 +27,7 @@ use Illuminate\Support\Carbon;
  * @property QuotationSource|null $source
  * @property string|null $attachment_path
  * @property string|null $attachment_name
+ * @property Carbon|null $revised_at
  * @property Carbon $created_at
  */
 class Quotation extends Model
@@ -42,6 +43,7 @@ class Quotation extends Model
             'tax' => 'decimal:2',
             'total' => 'decimal:2',
             'valid_until' => 'date',
+            'revised_at' => 'datetime',
         ];
     }
 
