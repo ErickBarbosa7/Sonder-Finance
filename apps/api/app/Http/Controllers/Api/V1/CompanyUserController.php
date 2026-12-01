@@ -1,0 +1,81 @@
+<?php
+
+namespace App\Http\Controllers\Api\V1;
+
+use App\Domain\Companies\Actions\InviteUserToCompany;
+use App\Domain\Companies\Enums\CompanyRole;
+use App\Domain\Companies\Models\Company;
+use App\Domain\Companies\Models\Membership;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Companies\CompanyUserRequest;
+use App\Http\Resources\CompanyUserResource;
+use App\Models\User;
+use App\Support\Tenancy\CurrentCompany;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\DB;
+
+class CompanyUserController extends Controller
+{
+    public function __construct(private CurrentCompany $current) {}
+
+    public function index(Request $request): AnonymousResourceCollection
+    {
+        abort_unless($request->user()?->hasAnyRole(CompanyRole::managers()), 403);
+
+        $users = $this->members()
+            ->when($request->string('search')->toString(), fn ($q, $s) => $q->where(fn ($w) => $w
+                ->where('users.name', 'ilike', "%{$s}%")->orWhere('users.email', 'ilike', "%{$s}%")))
+            ->orderBy('users.name')
+            ->get();
+        $users->each(fn (User $u) => $u->getRelation('membership')->load('department'));
+
+        return CompanyUserResource::collection($users);
+    }
+
+    public function store(CompanyUserRequest $request, InviteUserToCompany $invite): JsonResponse
+    {
+        /** @var array{name: string, email: string, phone?: string|null, department_id?: int|null, roles: list<string>} $data */
+        $data = $request->validated();
+        $user = $invite->handle($this->current->require(), $data);
+
+        return (new CompanyUserResource($this->find($user->id)))->response()->setStatusCode(201);
+    }
+
+    public function update(CompanyUserRequest $request, int $user): CompanyUserResource
+    {
+        $member = $this->find($user);
+        $data = $request->validated();
+
+        DB::transaction(function () use ($member, $data) {
+            $member->fill(array_intersect_key($data, array_flip(['name', 'phone'])))->save();
+            $pivot = array_intersect_key($data, array_flip(['department_id', 'is_active']));
+            if ($pivot !== []) {
+                $member->getRelation('membership')->fill($pivot)->save();
+            }
+            if (isset($data['roles'])) {
+                $keepOwner = $member->hasRole(CompanyRole::Owner->value) ? [CompanyRole::Owner->value] : [];
+                $member->syncRoles([...$keepOwner, ...$data['roles']]);
+            }
+        });
+
+        return new CompanyUserResource($this->find($user));
+    }
+
+    /** @return BelongsToMany<User, Company, Membership, 'membership'> */
+    private function members(): BelongsToMany
+    {
+        return $this->current->require()->users()->as('membership');
+    }
+
+    private function find(int $id): User
+    {
+        /** @var User $user */
+        $user = $this->members()->whereKey($id)->firstOrFail();
+        $user->getRelation('membership')->load('department');
+
+        return $user;
+    }
+}

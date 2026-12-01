@@ -1,7 +1,25 @@
 import { Routes } from '@angular/router';
+import { authGuard, guestGuard } from 'ui';
+
+const PRODUCT = { product: 'Business' };
 
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'inicio' },
-  { path: 'inicio', title: 'Inicio · Sonder', loadComponent: () => import('./features/home/home').then((m) => m.Home) },
-  { path: '**', redirectTo: 'inicio' },
+  { path: 'login', title: 'Iniciar sesión · Sonder', canActivate: [guestGuard], data: PRODUCT,
+    loadComponent: () => import('./core/auth-pages').then((m) => m.LoginPage) },
+  { path: 'recuperar', title: 'Recuperar acceso · Sonder', canActivate: [guestGuard],
+    loadComponent: () => import('./core/auth-pages').then((m) => m.ForgotPage) },
+  { path: 'restablecer', title: 'Nueva contraseña · Sonder',
+    loadComponent: () => import('./core/auth-pages').then((m) => m.ResetPage) },
+  {
+    path: '',
+    canActivate: [authGuard],
+    loadComponent: () => import('./core/app-layout').then((m) => m.AppLayout),
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'inicio' },
+      { path: 'inicio', title: 'Inicio · Sonder', loadComponent: () => import('./features/home/home').then((m) => m.Home) },
+      { path: 'usuarios', title: 'Usuarios · Sonder', loadComponent: () => import('./features/settings/users-page').then((m) => m.UsersPage) },
+      { path: 'departamentos', title: 'Departamentos · Sonder', loadComponent: () => import('./features/settings/departments-page').then((m) => m.DepartmentsPage) },
+    ],
+  },
+  { path: '**', redirectTo: '' },
 ];

@@ -1,11 +1,14 @@
 services:
   api:
     build: ./apps/api/docker
+    # Mismo UID/GID que el usuario del host: los archivos generados no quedan como root.
+    user: "${UID:-1000}:${GID:-1000}"
     working_dir: /var/www/api
     volumes: [./apps/api:/var/www/api]
     environment:
       DB_HOST: postgres
       MAIL_HOST: mailpit
+      HOME: /tmp
     ports: ["8000:8000"]
     depends_on: [postgres, mailpit]
 
