@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\PurchaseOrderController;
 use App\Http\Controllers\Api\V1\PurchaseRequestController;
 use App\Http\Controllers\Api\V1\RfqController;
+use App\Http\Controllers\Api\V1\SupplierConnectionController;
 use App\Http\Controllers\Api\V1\SupplierOrderController;
 use App\Http\Controllers\Api\V1\SupplierPortalController;
 use App\Http\Controllers\Api\V1\SupplierRfqController;
@@ -43,6 +44,9 @@ Route::prefix('v1')->group(function () {
         Route::get('/invitations', [SupplierPortalController::class, 'invitations']);
         Route::post('/invitations/{link}/{decision}', [SupplierPortalController::class, 'respond'])
             ->whereNumber('link')->whereIn('decision', ['accept', 'reject']);
+        Route::get('/company-directory', [SupplierConnectionController::class, 'directory']);
+        Route::post('/companies/{company}/request', [SupplierConnectionController::class, 'request'])->whereNumber('company')->middleware('throttle:20,1');
+        Route::get('/requests', [SupplierConnectionController::class, 'sent']);
         Route::get('/rfqs', [SupplierRfqController::class, 'index']);
         Route::get('/rfqs/{rfq}', [SupplierRfqController::class, 'show'])->whereNumber('rfq');
         Route::post('/rfqs/{rfq}/quotation', [SupplierRfqController::class, 'submit'])->whereNumber('rfq');
