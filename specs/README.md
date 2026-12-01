@@ -42,4 +42,19 @@ Entonces <resultado observable>
 | 018 | [Landing pública](018-landing/spec.md) | Landing | Hecha |
 | 019 | [Registro de empresa y primeros pasos](019-registro-empresa/spec.md) | Landing, Business | Hecha |
 
+### Entregable 2 · Sonder Proveedores (web)
+Objetivo: llevar la app de proveedores al mismo nivel de UX que Business. Base ya lista: registro, invitaciones, cotizar, órdenes, ayuda (014), configuración (017), login único (018).
+
+| # | Spec | Apps | Estado |
+|---|------|------|-------|
+| 020 | [Inicio del proveedor](020-inicio-proveedor/spec.md) | Suppliers | Borrador |
+| 021 | [Cotizar más fácil](021-cotizar-mejor/spec.md) | Suppliers | Borrador |
+| 022 | [Órdenes y entregas del proveedor](022-ordenes-proveedor/spec.md) | Suppliers | Borrador |
+| 023 | [Equipo del proveedor](023-equipo-proveedor/spec.md) | Suppliers | Borrador |
+| 024 | [Clientes del proveedor](024-clientes-proveedor/spec.md) | Suppliers | Borrador |
+
+Prioridad sugerida: 021 → 020 → 022 → 024 → 023 (cotizar primero: alimenta el comparador de Business).
+
+Pendientes heredados que se cierran en este entregable: 014 · T6 (estados vacíos pantalla por pantalla) y 017 · T5 (revisión visual del modo oscuro).
+
 Plantilla: [`_template/spec.md`](_template/spec.md).
