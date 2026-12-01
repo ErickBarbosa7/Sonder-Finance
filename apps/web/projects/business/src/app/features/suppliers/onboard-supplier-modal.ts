@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, input, model, output, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
-import { Category, RFC_PATTERN, SdButton, SdField, SdInput, SdModal, ToastService, toApiError } from 'ui';
+import { Category, RFC_PATTERN, SupplierProfile, SdButton, SdField, SdInput, SdModal, ToastService, toApiError } from 'ui';
 import { SuppliersApi } from './suppliers.api';
 
 /** Spec 010 · CA-1: la empresa da de alta a un proveedor y lo invita por correo. */
@@ -10,7 +10,8 @@ import { SuppliersApi } from './suppliers.api';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ReactiveFormsModule, SdModal, SdField, SdInput, SdButton],
   template: `
-    <sd-modal title="Agregar proveedor" description="Le enviaremos un correo para que cree su contraseña. Podrás invitarlo a cotizar desde ahora." [(open)]="open">
+    <sd-modal [title]="editing() ? 'Editar proveedor' : 'Agregar proveedor'"
+      [description]="editing() ? 'Si cambias el correo, le reenviamos la invitación a la nueva dirección.' : 'Le enviaremos un correo para que cree su contraseña. Podrás invitarlo a cotizar desde ahora.'" [(open)]="open">
       <form id="onboard-form" [formGroup]="form" (ngSubmit)="save()" class="space-y-4" novalidate>
         <sd-field label="Nombre comercial" for="s-name" [required]="true" [error]="err('name')">
           <input sdInput id="s-name" formControlName="name" autocomplete="off" />
@@ -49,7 +50,7 @@ import { SuppliersApi } from './suppliers.api';
       </form>
       <ng-container modalActions>
         <button sdButton variant="secondary" type="button" (click)="open.set(false)">Cancelar</button>
-        <button sdButton type="submit" form="onboard-form" [loading]="saving()">Agregar e invitar</button>
+        <button sdButton type="submit" form="onboard-form" [loading]="saving()">{{ editing() ? 'Guardar cambios' : 'Agregar e invitar' }}</button>
       </ng-container>
     </sd-modal>
   `,
@@ -74,10 +75,24 @@ export class OnboardSupplierModal {
     city: [''],
   });
 
+  protected readonly editing = signal<SupplierProfile | null>(null);
+
   reset() {
+    this.editing.set(null);
     this.form.reset();
     this.selected.set([]);
     this.errors.set({});
+  }
+
+  /** Spec 016 · CA-1: abre el mismo formulario con los datos cargados. */
+  load(s: SupplierProfile) {
+    this.reset();
+    this.editing.set(s);
+    this.form.setValue({
+      name: s.name, legal_name: s.legal_name, rfc: s.rfc ?? '', contact_name: s.contact_name ?? '',
+      email: s.email ?? '', phone: s.phone ?? '', city: s.city ?? '',
+    });
+    this.selected.set(s.categories.map((c) => c.value));
   }
 
   protected err(field: string) { return this.errors()[field] ?? this.errors()[field + '.0'] ?? null; }
@@ -98,9 +113,9 @@ export class OnboardSupplierModal {
 
     this.saving.set(true);
     try {
-      const res = await firstValueFrom(this.api.onboard({
-        ...v, rfc: v.rfc.toUpperCase(), phone: v.phone || null, city: v.city || null, categories: this.selected(),
-      }));
+      const body = { ...v, rfc: v.rfc.toUpperCase(), phone: v.phone || null, city: v.city || null, categories: this.selected() };
+      const current = this.editing();
+      const res = await firstValueFrom(current ? this.api.update(current.id, body) : this.api.onboard(body));
       this.open.set(false);
       this.toast.success(res.message);
       this.saved.emit();

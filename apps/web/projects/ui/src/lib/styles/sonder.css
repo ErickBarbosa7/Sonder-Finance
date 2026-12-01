@@ -92,3 +92,52 @@ dialog.help-sheet[open] { animation: help-in 180ms ease-out; }
   select[sdinput] option:disabled { color: var(--color-slate-400); }
 }
 
+
+/* Casillas y opciones (spec 016): diseño propio, igual en todos los sistemas. */
+@layer base {
+  input[type='checkbox']:not(.sr-only), input[type='radio']:not(.sr-only) {
+    appearance: none;
+    flex-shrink: 0;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin: 0;
+    display: inline-grid;
+    place-content: center;
+    background-color: #fff;
+    border: 1.5px solid var(--color-slate-300);
+    transition: background-color 120ms, border-color 120ms, box-shadow 120ms;
+  }
+  input[type='checkbox']:not(.sr-only) { border-radius: 0.375rem; }
+  input[type='radio']:not(.sr-only) { border-radius: 9999px; }
+
+  input[type='checkbox']:not(.sr-only)::before {
+    content: '';
+    width: 0.75rem;
+    height: 0.75rem;
+    transform: scale(0);
+    transition: transform 120ms ease-out;
+    background-color: #fff;
+    clip-path: polygon(14% 52%, 0 66%, 38% 100%, 100% 22%, 86% 8%, 37% 70%);
+  }
+  input[type='radio']:not(.sr-only)::before {
+    content: '';
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 9999px;
+    transform: scale(0);
+    transition: transform 120ms ease-out;
+    background-color: #fff;
+  }
+  input[type='checkbox']:not(.sr-only):checked, input[type='radio']:not(.sr-only):checked {
+    background-color: var(--color-primary-600);
+    border-color: var(--color-primary-600);
+  }
+  input[type='checkbox']:not(.sr-only):checked::before, input[type='radio']:not(.sr-only):checked::before { transform: scale(1); }
+  input[type='checkbox']:not(.sr-only):hover:not(:disabled):not(:checked),
+  input[type='radio']:not(.sr-only):hover:not(:disabled):not(:checked) { border-color: var(--color-primary-500); }
+  input[type='checkbox']:not(.sr-only):focus-visible, input[type='radio']:not(.sr-only):focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary-600) 25%, transparent);
+  }
+  input[type='checkbox']:not(.sr-only):disabled, input[type='radio']:not(.sr-only):disabled { background-color: var(--color-slate-100); border-color: var(--color-slate-200); }
+}

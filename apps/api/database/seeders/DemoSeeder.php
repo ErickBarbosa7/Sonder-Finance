@@ -83,6 +83,14 @@ class DemoSeeder extends Seeder
             $hotel->suppliers()->attach($supplier->id, ['status' => 'active', 'invited_at' => now()->subDays(20), 'responded_at' => now()->subDays(19)]);
         }
 
+        // Proveedor dado de alta por el hotel que aún no activa su cuenta: se puede editar o quitar (spec 016).
+        $cafe = Supplier::create([
+            'name' => 'Café de Altura', 'legal_name' => 'Café de Altura S. de R.L.', 'rfc' => 'CAL200202CF1', 'city' => 'Guanajuato',
+            'email' => 'ventas@cafedealtura.test', 'phone' => null, 'categories' => ['food'], 'onboarded_by_company_id' => $hotel->id,
+        ]);
+        $cafe->users()->attach(User::factory()->supplier()->create(['name' => 'Tomás Ruiz', 'email' => 'ventas@cafedealtura.test', 'email_verified_at' => null])->id);
+        $hotel->suppliers()->attach($cafe->id, ['status' => 'active', 'invited_by' => $buyer->id, 'invited_at' => now()->subDay(), 'responded_at' => now()->subDay()]);
+
         app(CurrentCompany::class)->set($hotel);
         $create = app(CreatePurchaseRequest::class);
         $day = fn (int $d) => now()->addDays($d)->toDateString();

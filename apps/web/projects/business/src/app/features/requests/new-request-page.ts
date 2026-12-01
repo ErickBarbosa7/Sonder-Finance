@@ -29,10 +29,10 @@ const UNITS = ['pieza', 'caja', 'paquete', 'juego', 'kg', 'litro', 'metro', 'ser
       <sd-card title="¿Quién lo pidió?">
         <div class="space-y-3">
           <label class="flex items-center gap-3 text-sm text-slate-700">
-            <input type="radio" name="who" class="size-4 accent-primary-600" [checked]="who() === 'me'" (change)="who.set('me')" /> Yo
+            <input type="radio" name="who" [checked]="who() === 'me'" (change)="who.set('me')" /> Yo
           </label>
           <label class="flex items-center gap-3 text-sm text-slate-700">
-            <input type="radio" name="who" class="size-4 accent-primary-600" [checked]="who() === 'user'" (change)="who.set('user')" /> Alguien de la empresa
+            <input type="radio" name="who" [checked]="who() === 'user'" (change)="who.set('user')" /> Alguien de la empresa
           </label>
           @if (who() === 'user') {
             <sd-field class="ml-7 block" label="Persona" for="requester" [error]="err('requester_id')">
@@ -41,7 +41,7 @@ const UNITS = ['pieza', 'caja', 'paquete', 'juego', 'kg', 'litro', 'metro', 'ser
             </sd-field>
           }
           <label class="flex items-center gap-3 text-sm text-slate-700">
-            <input type="radio" name="who" class="size-4 accent-primary-600" [checked]="who() === 'other'" (change)="who.set('other')" /> Otra persona (escribir nombre)
+            <input type="radio" name="who" [checked]="who() === 'other'" (change)="who.set('other')" /> Otra persona (escribir nombre)
           </label>
           @if (who() === 'other') {
             <sd-field class="ml-7 block" label="Nombre y cómo te lo pidió" for="requester-name" [error]="err('requester_name')" hint="Ej. Gerente de cocina, por teléfono.">

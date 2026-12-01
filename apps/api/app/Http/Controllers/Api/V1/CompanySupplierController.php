@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Suppliers\Actions\InviteSupplier;
+use App\Domain\Suppliers\Actions\ManageCompanySupplier;
 use App\Domain\Suppliers\Actions\OnboardSupplier;
 use App\Http\Requests\Suppliers\OnboardSupplierRequest;
 use App\Domain\Suppliers\Enums\LinkStatus;
@@ -53,6 +54,7 @@ class CompanySupplierController extends Controller
         $request->validate(['status' => ['nullable', Rule::enum(LinkStatus::class)]]);
 
         $suppliers = $this->current->require()->suppliers()
+            ->where('company_supplier.status', '!=', LinkStatus::Removed->value) // 016 · CA-3
             ->when($request->input('status'), fn ($q, $s) => $q->where('company_supplier.status', $s))
             ->orderBy('name')
             ->get()
@@ -72,6 +74,28 @@ class CompanySupplierController extends Controller
             'data' => new SupplierResource($supplier),
             'message' => "Agregamos a {$supplier->name} y le enviamos la invitación a {$supplier->email}.",
         ], 201);
+    }
+
+    /** Spec 016 · CA-1, CA-2. */
+    public function update(OnboardSupplierRequest $request, Supplier $supplier, ManageCompanySupplier $manage): JsonResponse
+    {
+        /** @var array{name: string, legal_name: string, rfc: string, contact_name: string, email: string, phone?: string|null, city?: string|null, categories: list<string>} $data */
+        $data = $request->validated();
+        $supplier = $manage->update($this->current->require(), $supplier, $data);
+
+        return response()->json(['data' => new SupplierResource($supplier), 'message' => "Guardamos los cambios de {$supplier->name}."]);
+    }
+
+    /** Spec 016 · CA-3, CA-4, CA-7. */
+    public function destroy(Request $request, Supplier $supplier, ManageCompanySupplier $manage): JsonResponse
+    {
+        abort_unless($request->user()?->hasAnyRole(['admin', 'buyer']), 403);
+        $name = $supplier->name;
+        $deleted = $manage->remove($this->current->require(), $supplier, $request->user());
+
+        return response()->json(['message' => $deleted
+            ? "Eliminamos a {$name}: nunca activó su cuenta ni tenía historial."
+            : "Quitamos a {$name} de tus proveedores. Su historial se conserva."]);
     }
 
     /** Spec 010 · CA-6. */

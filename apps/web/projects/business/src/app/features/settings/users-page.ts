@@ -105,8 +105,8 @@ const ROLE_HINT: Record<string, string> = {
           <legend class="mb-1.5 text-sm font-medium text-slate-800">Roles <span class="text-danger-600" aria-hidden="true">*</span></legend>
           <div class="space-y-2">
             @for (r of assignable; track r) {
-              <label class="flex cursor-pointer gap-3 rounded-lg border border-slate-200 p-3 has-checked:border-primary-600 has-checked:bg-primary-50">
-                <input type="checkbox" class="mt-0.5 size-4 accent-primary-600" [checked]="selectedRoles().includes(r)" (change)="toggleRole(r)" />
+              <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 p-3.5 transition-colors hover:border-slate-300 hover:bg-slate-50 has-checked:border-primary-600 has-checked:bg-primary-50/60 has-checked:ring-1 has-checked:ring-primary-600">
+                <input type="checkbox" class="mt-0.5" [checked]="selectedRoles().includes(r)" (change)="toggleRole(r)" />
                 <span>
                   <span class="block text-sm font-medium text-navy-900">{{ roleLabel(r) }}</span>
                   <span class="block text-xs text-slate-500">{{ roleHint[r] }}</span>

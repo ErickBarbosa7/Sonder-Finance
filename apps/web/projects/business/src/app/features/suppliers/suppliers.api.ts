@@ -18,6 +18,10 @@ export class SuppliersApi {
   onboard(body: { name: string; legal_name: string; rfc: string; contact_name: string; email: string; phone: string | null; city: string | null; categories: string[] }) {
     return this.http.post<{ data: SupplierProfile; message: string }>(`${this.base}/suppliers`, body);
   }
+  update(id: number, body: Parameters<SuppliersApi['onboard']>[0]) {
+    return this.http.patch<{ data: SupplierProfile; message: string }>(`${this.base}/suppliers/${id}`, body);
+  }
+  remove(id: number) { return this.http.delete<{ message: string }>(`${this.base}/suppliers/${id}`); }
   resendInvite(id: number) { return this.http.post<{ message: string }>(`${this.base}/suppliers/${id}/resend-invite`, {}); }
   invite(id: number) { return this.http.post<{ message: string }>(`${this.base}/suppliers/${id}/invite`, {}); }
 }

@@ -82,6 +82,8 @@ Route::prefix('v1')->group(function () {
         Route::get('/suppliers', [CompanySupplierController::class, 'index']);
         Route::post('/suppliers', [CompanySupplierController::class, 'store']);
         Route::post('/suppliers/{supplier}/invite', [CompanySupplierController::class, 'invite']);
+        Route::patch('/suppliers/{supplier}', [CompanySupplierController::class, 'update']);
+        Route::delete('/suppliers/{supplier}', [CompanySupplierController::class, 'destroy']);
         Route::post('/suppliers/{supplier}/resend-invite', [CompanySupplierController::class, 'resendInvite']);
 
         Route::get('/rfqs', [RfqController::class, 'index']);

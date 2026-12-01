@@ -23,6 +23,12 @@ class InviteSupplier
             throw ValidationException::withMessages(['supplier' => 'Ya enviaste una invitación a este proveedor.']);
         }
 
+        if ($link?->status === LinkStatus::Removed) { // 016 · CA-6: ya trabajaban juntos, vuelve directo a activo.
+            app(ManageCompanySupplier::class)->restore($company, $supplier, $by);
+
+            return;
+        }
+
         $attrs = ['status' => LinkStatus::Invited->value, 'invited_by' => $by->id, 'invited_at' => now(), 'responded_at' => null];
         $link === null
             ? $company->suppliers()->attach($supplier->id, $attrs)

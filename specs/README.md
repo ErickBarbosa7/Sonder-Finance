@@ -37,5 +37,6 @@ Entonces <resultado observable>
 | 013 | [Comparador visual](013-comparador-visual/spec.md) | Business | Hecha |
 | 014 | [Ayuda en pantalla](014-ayuda/spec.md) | Business, Suppliers | En progreso |
 | 015 | [Solicitud creada desde Business](015-solicitud-desde-business/spec.md) | Business | Hecha |
+| 016 | [Editar y quitar proveedores](016-gestion-proveedores/spec.md) | Business | Hecha |
 
 Plantilla: [`_template/spec.md`](_template/spec.md).

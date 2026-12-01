@@ -5,7 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { LucideBuilding2, LucidePlus, LucideSearch } from '@lucide/angular';
 import {
-  AuthStore, SdButton, SdCard, SdEmptyState, SdInput, SdPageHeader, SdSegmented, SdSkeleton, SupplierProfile, ToastService, toApiError, SdHelp, SdSelect, SelectOption } from 'ui';
+  AuthStore, SdButton, SdCard, SdEmptyState, SdInput, SdPageHeader, SdSegmented, SdSkeleton, SupplierProfile, ToastService, toApiError, SdHelp, SdSelect, SelectOption, SdModal } from 'ui';
 import { OnboardSupplierModal } from './onboard-supplier-modal';
 import { SupplierCard } from './supplier-card';
 import { SuppliersApi } from './suppliers.api';
@@ -13,7 +13,7 @@ import { SuppliersApi } from './suppliers.api';
 @Component({
   selector: 'app-suppliers-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SdSelect, FormsModule, SdHelp, SdPageHeader, SdSegmented, SdCard, SdEmptyState, SdSkeleton, SdInput, SdButton, SupplierCard, OnboardSupplierModal, LucideSearch, LucideBuilding2, LucidePlus],
+  imports: [SdModal, SdSelect, FormsModule, SdHelp, SdPageHeader, SdSegmented, SdCard, SdEmptyState, SdSkeleton, SdInput, SdButton, SupplierCard, OnboardSupplierModal, LucideSearch, LucideBuilding2, LucidePlus],
   template: `
     <sd-page-header title="Proveedores" description="Tus proveedores y el directorio de Sonder para encontrar nuevos.">
       <sd-help topic="suppliers" />
@@ -55,10 +55,18 @@ import { SuppliersApi } from './suppliers.api';
     } @else {
       <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         @for (s of list(); track s.id) {
-          <app-supplier-card [supplier]="s" [canInvite]="canInvite()" [busy]="inviting() === s.id" (invite)="invite($event)" (resend)="resend($event)" />
+          <app-supplier-card [supplier]="s" [canInvite]="canInvite()" [busy]="inviting() === s.id" (invite)="invite($event)" (resend)="resend($event)" (edit)="openEdit($event)" (remove)="removing.set($event)" />
         }
       </div>
     }
+
+    <sd-modal title="¿Quitar de tus proveedores?" [open]="!!removing()" (openChange)="!$event && removing.set(null)"
+      [description]="'Ya no podrás pedirle cotizaciones a ' + (removing()?.name ?? '') + '. Su historial se conserva y puedes volver a agregarlo desde el directorio.'">
+      <ng-container modalActions>
+        <button sdButton variant="secondary" type="button" (click)="removing.set(null)">Cancelar</button>
+        <button sdButton variant="danger" type="button" [loading]="inviting() !== null" (click)="confirmRemove()">Quitar</button>
+      </ng-container>
+    </sd-modal>
 
     <app-onboard-supplier-modal [(open)]="onboardOpen" [categories]="categories.value()?.data ?? []" (saved)="mine.reload(); directory.reload()" />
   `,
@@ -112,6 +120,30 @@ export class SuppliersPage {
 
   protected go(params: Record<string, string | null>) {
     void this.router.navigate([], { queryParams: params, queryParamsHandling: 'merge' });
+  }
+
+  protected readonly removing = signal<SupplierProfile | null>(null);
+
+  protected openEdit(s: SupplierProfile) {
+    this.onboardModal().load(s);
+    this.onboardOpen.set(true);
+  }
+
+  protected async confirmRemove() {
+    const s = this.removing();
+    if (!s) return;
+    this.inviting.set(s.id);
+    try {
+      const res = await firstValueFrom(this.api.remove(s.id));
+      this.toast.success(res.message);
+      this.removing.set(null);
+      this.mine.reload();
+      this.directory.reload();
+    } catch (e) {
+      this.toast.error(toApiError(e).message);
+    } finally {
+      this.inviting.set(null);
+    }
   }
 
   protected openOnboard() {
