@@ -52,8 +52,17 @@ Objetivo: llevar la app de proveedores al mismo nivel de UX que Business. Base y
 | 022 | [Órdenes y entregas del proveedor](022-ordenes-proveedor/spec.md) | Suppliers | Aprobada |
 | 023 | [Equipo del proveedor](023-equipo-proveedor/spec.md) | Suppliers | Aprobada |
 | 024 | [Clientes del proveedor](024-clientes-proveedor/spec.md) | Suppliers | Aprobada |
+| 026 | [Plantilla visual de Supplier](026-plantilla-proveedores/spec.md) | Suppliers, UI | En progreso |
 
-Prioridad sugerida: 021 → 020 → 022 → 024 → 023 (cotizar primero: alimenta el comparador de Business).
+Prioridad sugerida: 026 → 021 → 020 → 022 → 024 → 023 (la plantilla primero; cotizar alimenta el comparador de Business).
+
+026 fija la plantilla visual de Supplier: menú, listas, detalle y estados. 020–024 se construyen encima.
+
+### Rediseño de acceso
+
+| # | Spec | Apps | Estado |
+|---|------|------|-------|
+| 025 | [Rediseño editorial de landing y acceso](025-rediseno-acceso-landing/spec.md) | Landing | En progreso |
 
 Pendientes heredados que se cierran en este entregable: 014 · T6 (estados vacíos pantalla por pantalla) y 017 · T5 (revisión visual del modo oscuro).
 

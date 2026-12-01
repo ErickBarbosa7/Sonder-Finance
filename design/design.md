@@ -86,5 +86,13 @@ Bloque de fecha (día grande y mes) + descripción + folio · proveedor + badge 
 | Suppliers · Inicio | KPIs (RFQ nuevas, cotizaciones enviadas, tasa de adjudicación, órdenes activas) + lista de RFQ con fecha límite resaltada |
 | Mobile | Lenguaje de tarjetas de la referencia A adaptado: tarjeta por solicitud con monto, badge y stepper vertical en el detalle |
 
+## Landing y acceso (spec 020)
+- Dirección editorial de producto: jerarquía tipográfica, reglas de 1 px y datos del comparador.
+- Prohibido en estas pantallas: orbes con `blur-3xl`, degradados vistosos, tarjetas rotadas, `shadow-2xl` y copys de marketing.
+- Hero: titular concreto sobre pedir, autorizar y comparar. Una sola maqueta del comparador, derivada de montos reales.
+- Cómo funciona: lista numerada con responsable. Empresas y proveedores: dos columnas con lista y regla.
+- Acceso y registro: panel `navy-900` con retícula sutil, etiqueta de app, “Sonder” a 48–56 px y frase de spec 011. Formulario en tarjeta blanca sobre `slate-50`.
+- Escala 14/16/20/28/40 con Inter. Números tabulares en montos.
+
 ## Qué NO copiar
 Marca, nombres, logotipos ni textos de las referencias. Solo patrones de layout y jerarquía.
