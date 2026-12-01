@@ -15,11 +15,21 @@ export const BUSINESS_HELP: Record<string, HelpTopic> = {
     title: 'Solicitudes',
     steps: [
       'Una solicitud es lo que alguien de tu empresa necesita comprar.',
-      'Los empleados las crean desde la app del celular.',
+      'Los empleados las crean desde la app del celular. Compras también puede capturarlas con "Nueva solicitud".',
       'Cada solicitud muestra su estado: pendiente, aprobada, en cotización, pedida o completada.',
       'Da clic en una para ver los artículos y su historial.',
     ],
     next: 'Usa los filtros de arriba para encontrar una solicitud por estado o por nombre.',
+  },
+  new_request: {
+    title: 'Nueva solicitud',
+    steps: [
+      'Úsala cuando alguien te pide algo en persona, por teléfono o por correo.',
+      'Indica quién lo pidió: tú, alguien de la empresa o escribe su nombre.',
+      'Agrega cada artículo con su cantidad. El precio estimado es opcional, pero ayuda a decidir.',
+      'Al enviarla, un administrador la aprueba. Después ya puedes pedir cotizaciones.',
+    ],
+    next: 'Llena el formulario y da clic en "Enviar a aprobación".',
   },
   approvals: {
     title: 'Aprobaciones',

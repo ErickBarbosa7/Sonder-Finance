@@ -65,7 +65,8 @@ class PurchaseRequestController extends Controller
         Gate::authorize('decide', $purchaseRequest);
         $data = $request->validate(['comment' => ['nullable', 'string', 'max:1000']]);
 
-        DB::transaction(fn () => $purchaseRequest->transitionTo(RequestStatus::Approved, $request->user(), $data['comment'] ?? null));
+        $comment = $this->ownDecisionNote($request, $purchaseRequest, 'Aprobada', $data['comment'] ?? null);
+        DB::transaction(fn () => $purchaseRequest->transitionTo(RequestStatus::Approved, $request->user(), $comment));
         $this->notifyRequester($purchaseRequest, 'request_approved', "Tu solicitud {$purchaseRequest->folio} fue aprobada", $data['comment'] ?? null);
 
         return new PurchaseRequestResource($this->loadDetail($purchaseRequest));
@@ -78,7 +79,8 @@ class PurchaseRequestController extends Controller
             'comment.required' => 'Escribe el motivo del rechazo.',
         ]);
 
-        DB::transaction(fn () => $purchaseRequest->transitionTo(RequestStatus::Rejected, $request->user(), $data['comment']));
+        $comment = $this->ownDecisionNote($request, $purchaseRequest, 'Rechazada', $data['comment']);
+        DB::transaction(fn () => $purchaseRequest->transitionTo(RequestStatus::Rejected, $request->user(), $comment));
         $this->notifyRequester($purchaseRequest, 'request_rejected', "Tu solicitud {$purchaseRequest->folio} fue rechazada", $data['comment']);
 
         return new PurchaseRequestResource($this->loadDetail($purchaseRequest));
@@ -94,6 +96,17 @@ class PurchaseRequestController extends Controller
         return new PurchaseRequestResource($this->loadDetail($purchaseRequest));
     }
 
+    /** 015 · CA-5: deja claro en el historial cuando el único admin decide lo que él pidió o capturó. */
+    private function ownDecisionNote(Request $request, PurchaseRequest $pr, string $verb, ?string $comment): ?string
+    {
+        if (! Gate::forUser($request->user())->check('decidesOwn', $pr)) {
+            return $comment;
+        }
+        $note = "{$verb} por el mismo admin que la capturó (único administrador).";
+
+        return $comment ? "{$note} {$comment}" : $note;
+    }
+
     private function notifyRequester(PurchaseRequest $pr, string $kind, string $title, ?string $comment): void
     {
         $pr->requester()->firstOrFail()->notify(new AppNotification(
@@ -104,6 +117,6 @@ class PurchaseRequestController extends Controller
 
     private function loadDetail(PurchaseRequest $pr): PurchaseRequest
     {
-        return $pr->load(['items', 'requester', 'department', 'statusHistory.user', 'purchaseOrder']);
+        return $pr->load(['items', 'requester', 'createdBy', 'department', 'statusHistory.user', 'purchaseOrder']);
     }
 }

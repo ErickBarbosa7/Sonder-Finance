@@ -1,10 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, viewChild } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
+import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { LucideBuilding2, LucidePlus, LucideSearch } from '@lucide/angular';
 import {
-  AuthStore, SdButton, SdCard, SdEmptyState, SdInput, SdPageHeader, SdSegmented, SdSkeleton, SupplierProfile, ToastService, toApiError, SdHelp } from 'ui';
+  AuthStore, SdButton, SdCard, SdEmptyState, SdInput, SdPageHeader, SdSegmented, SdSkeleton, SupplierProfile, ToastService, toApiError, SdHelp, SdSelect, SelectOption } from 'ui';
 import { OnboardSupplierModal } from './onboard-supplier-modal';
 import { SupplierCard } from './supplier-card';
 import { SuppliersApi } from './suppliers.api';
@@ -12,7 +13,7 @@ import { SuppliersApi } from './suppliers.api';
 @Component({
   selector: 'app-suppliers-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SdHelp, SdPageHeader, SdSegmented, SdCard, SdEmptyState, SdSkeleton, SdInput, SdButton, SupplierCard, OnboardSupplierModal, LucideSearch, LucideBuilding2, LucidePlus],
+  imports: [SdSelect, FormsModule, SdHelp, SdPageHeader, SdSegmented, SdCard, SdEmptyState, SdSkeleton, SdInput, SdButton, SupplierCard, OnboardSupplierModal, LucideSearch, LucideBuilding2, LucidePlus],
   template: `
     <sd-page-header title="Proveedores" description="Tus proveedores y el directorio de Sonder para encontrar nuevos.">
       <sd-help topic="suppliers" />
@@ -32,10 +33,7 @@ import { SuppliersApi } from './suppliers.api';
         </label>
         <label class="w-full max-w-xs">
           <span class="sr-only">Categoría</span>
-          <select sdInput [value]="categoria() ?? ''" (change)="go({ categoria: $any($event.target).value || null })">
-            <option value="">Todas las categorías</option>
-            @for (c of categories.value()?.data ?? []; track c.value) { <option [value]="c.value">{{ c.label }}</option> }
-          </select>
+          <sd-select inputId="category-filter" [ngModel]="categoria() ?? ''" (ngModelChange)="go({ categoria: $event || null })" [options]="categoryOptions()" />
         </label>
       </div>
     }
@@ -78,6 +76,10 @@ export class SuppliersPage {
   protected readonly tab = computed(() => (this.vista() === 'directory' ? 'directory' : 'mine'));
   protected readonly canInvite = computed(() => this.auth.hasAnyRole('admin', 'buyer'));
   protected readonly categories = rxResource({ stream: () => this.api.categories() });
+  protected readonly categoryOptions = computed<SelectOption<string>[]>(() => [
+    { value: '', label: 'Todas las categorías' },
+    ...(this.categories.value()?.data ?? []).map((c) => ({ value: c.value, label: c.label })),
+  ]);
   protected readonly mine = rxResource({ stream: () => this.api.mine() });
   protected readonly directory = rxResource({
     params: () => (this.tab() === 'directory' ? { q: this.q() ?? '', c: this.categoria() ?? '' } : undefined),

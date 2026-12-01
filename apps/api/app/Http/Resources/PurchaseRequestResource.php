@@ -27,7 +27,8 @@ class PurchaseRequestResource extends JsonResource
             'needed_by' => $this->needed_by->toDateString(),
             'total_estimated' => $this->total_estimated,
             'created_at' => $this->created_at->toIso8601String(),
-            'requester' => $this->whenLoaded('requester', fn () => ['id' => $this->requester->id, 'name' => $this->requester->name]),
+            'requester' => $this->whenLoaded('requester', fn () => ['id' => $this->requester->id, 'name' => $this->requester_name ?? $this->requester->name]),
+            'created_by' => $this->whenLoaded('createdBy', fn () => $this->createdBy ? ['id' => $this->createdBy->id, 'name' => $this->createdBy->name] : null),
             'department' => $this->whenLoaded('department', fn () => $this->department ? ['id' => $this->department->id, 'name' => $this->department->name] : null),
             'items_count' => $this->whenCounted('items'),
             'items' => $this->whenLoaded('items', fn () => $this->items->map(fn (PurchaseRequestItem $i) => [

@@ -5,7 +5,7 @@ import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { LucideArrowLeft, LucideCalendarClock, LucidePartyPopper, LucideSend } from '@lucide/angular';
 import {
-  MoneyPipe, RelativePipe, SdButton, SdCard, SdDatePipe, SdEmptyState, SdField, SdInput, SdModal, SdSkeleton, ToastService, toApiError, SdHelp, SdTerm } from 'ui';
+  MoneyPipe, RelativePipe, SdButton, SdCard, SdDatePipe, SdEmptyState, SdField, SdInput, SdModal, SdSkeleton, ToastService, toApiError, SdHelp, SdTerm, SdSelect, SelectOption } from 'ui';
 import { STATE_CLASS, SupplierRfqsApi, supplierRfqState } from './rfqs.api';
 
 const PAYMENT_PRESETS = ['Contado contra entrega', 'Anticipo 50% y resto contra entrega', 'Crédito 15 días', 'Crédito 30 días'];
@@ -19,7 +19,7 @@ function inDays(n: number) {
 @Component({
   selector: 'app-rfq-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SdTerm, SdHelp, FormsModule, RouterLink, SdCard, SdButton, SdSkeleton, SdEmptyState, SdField, SdInput, SdModal, MoneyPipe, SdDatePipe, RelativePipe,
+  imports: [SdSelect, SdTerm, SdHelp, FormsModule, RouterLink, SdCard, SdButton, SdSkeleton, SdEmptyState, SdField, SdInput, SdModal, MoneyPipe, SdDatePipe, RelativePipe,
     LucideArrowLeft, LucideCalendarClock, LucideSend, LucidePartyPopper],
   template: `
     <a routerLink="/rfqs" class="mb-4 inline-flex items-center gap-1 text-sm font-medium text-slate-500 hover:text-slate-800">
@@ -103,10 +103,8 @@ function inDays(n: number) {
         @if (canQuote()) {
           <sd-card class="mt-6" title="Condiciones">
             <div class="grid gap-5 sm:grid-cols-2">
-              <sd-field label="IVA" for="tax">
-                <select sdInput id="tax" name="tax" [ngModel]="taxRate()" (ngModelChange)="taxRate.set(+$event)">
-                  <option [ngValue]="16">16%</option><option [ngValue]="8">8% (zona fronteriza)</option><option [ngValue]="0">0%</option>
-                </select>
+              <sd-field label="IVA" for="tax" hint="Casi siempre es 16%.">
+                <sd-select inputId="tax" name="tax" [ngModel]="taxRate()" (ngModelChange)="taxRate.set(+$event)" [options]="ivaOptions" />
               </sd-field>
               <sd-field label="Tiempo de entrega (días)" for="days" [required]="true" [error]="fieldErr('delivery_days')">
                 <input sdInput id="days" name="days" type="number" min="0" max="365" [(ngModel)]="deliveryDays" />
@@ -165,6 +163,7 @@ function inDays(n: number) {
   `,
 })
 export class RfqPage {
+  protected readonly ivaOptions: SelectOption<number>[] = [{ value: 16, label: '16%', hint: 'Tasa general' }, { value: 8, label: '8%', hint: 'Zona fronteriza' }, { value: 0, label: '0%', hint: 'Exento o tasa cero' }];
   readonly id = input.required<string>();
   private readonly api = inject(SupplierRfqsApi);
   private readonly toast = inject(ToastService);

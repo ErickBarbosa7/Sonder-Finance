@@ -8,6 +8,17 @@ use Illuminate\Validation\Rule;
 
 class StorePurchaseRequestRequest extends FormRequest
 {
+    /** Spec 015 · CA-7: solo admin o buyer capturan a nombre de otra persona. */
+    public function authorize(): bool
+    {
+        $onBehalf = $this->filled('requester_id') && (int) $this->input('requester_id') !== $this->user()?->id;
+        if (! $onBehalf && ! $this->filled('requester_name')) {
+            return true;
+        }
+
+        return (bool) $this->user()?->hasAnyRole(['admin', 'buyer']);
+    }
+
     /** @return array<string, mixed> */
     public function rules(): array
     {
@@ -21,6 +32,9 @@ class StorePurchaseRequestRequest extends FormRequest
             'items.*.quantity' => ['required', 'numeric', 'gt:0', 'max:9999999'],
             'items.*.unit' => ['required', 'string', 'max:20'],
             'items.*.estimated_unit_price' => ['nullable', 'numeric', 'gte:0'],
+            // Spec 015: capturar a nombre de otra persona.
+            'requester_id' => ['nullable', 'integer', 'prohibits:requester_name'],
+            'requester_name' => ['nullable', 'string', 'max:120'],
         ];
     }
 

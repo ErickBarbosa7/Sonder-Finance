@@ -38,7 +38,7 @@ import { RequestsApi } from './requests.api';
           </div>
           <h1 class="mt-1 text-2xl font-semibold tracking-tight text-navy-900">{{ r.title }}</h1>
           <p class="mt-1 text-sm text-slate-500">
-            {{ r.requester?.name }} · {{ r.department?.name ?? 'Sin departamento' }} · creada el {{ r.created_at | sdDate }}
+            Pidió {{ r.requester?.name }} · {{ r.department?.name ?? 'Sin departamento' }} · creada el {{ r.created_at | sdDate }}@if (r.created_by) { · capturada por {{ r.created_by.name }} }
           </p>
         </div>
         @if (r.status === 'approved' && auth.hasAnyRole('admin', 'buyer')) {

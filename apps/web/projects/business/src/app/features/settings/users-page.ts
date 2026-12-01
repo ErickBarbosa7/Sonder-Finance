@@ -5,7 +5,7 @@ import { firstValueFrom } from 'rxjs';
 import { LucideUserPlus, LucideUsers, LucideSearch } from '@lucide/angular';
 import {
   AuthStore, CompanyRole, ROLE_LABELS, SdButton, SdCard, SdEmptyState, SdField, SdInput, SdModal, SdPageHeader, SdSkeleton, SdTable,
-  ToastService, toApiError, SdHelp } from 'ui';
+  ToastService, toApiError, SdHelp, SdSelect, SelectOption } from 'ui';
 import { CompanyUser, SettingsApi } from './settings.api';
 
 const ASSIGNABLE: CompanyRole[] = ['admin', 'buyer', 'requester'];
@@ -18,7 +18,7 @@ const ROLE_HINT: Record<string, string> = {
 @Component({
   selector: 'app-users-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SdHelp, ReactiveFormsModule, SdPageHeader, SdCard, SdButton, SdTable, SdSkeleton, SdEmptyState, SdModal, SdField, SdInput,
+  imports: [SdSelect, SdHelp, ReactiveFormsModule, SdPageHeader, SdCard, SdButton, SdTable, SdSkeleton, SdEmptyState, SdModal, SdField, SdInput,
     LucideUserPlus, LucideUsers, LucideSearch],
   template: `
     <sd-page-header title="Usuarios" description="Personas de tu empresa, sus roles y departamento.">
@@ -99,10 +99,7 @@ const ROLE_HINT: Record<string, string> = {
           <input sdInput id="email" type="email" formControlName="email" autocomplete="off" />
         </sd-field>
         <sd-field label="Departamento" for="department" [error]="err('department_id')">
-          <select sdInput id="department" formControlName="department_id">
-            <option [ngValue]="null">Sin departamento</option>
-            @for (d of departments.value()?.data ?? []; track d.id) { <option [ngValue]="d.id">{{ d.name }}</option> }
-          </select>
+          <sd-select inputId="department" formControlName="department_id" [options]="departmentOptions()" placeholder="Sin departamento" />
         </sd-field>
         <fieldset>
           <legend class="mb-1.5 text-sm font-medium text-slate-800">Roles <span class="text-danger-600" aria-hidden="true">*</span></legend>
@@ -134,6 +131,10 @@ export class UsersPage {
 
   protected readonly users = rxResource({ stream: () => this.api.users() });
   protected readonly departments = rxResource({ stream: () => this.api.departments() });
+  protected readonly departmentOptions = computed<SelectOption<number | null>[]>(() => [
+    { value: null, label: 'Sin departamento', hint: 'Puedes asignarlo después' },
+    ...(this.departments.value()?.data ?? []).map((d) => ({ value: d.id, label: d.name })),
+  ]);
   protected readonly search = signal('');
   protected readonly filtered = computed(() => {
     const q = this.search().trim().toLowerCase();

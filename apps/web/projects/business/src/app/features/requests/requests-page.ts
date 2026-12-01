@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { Router } from '@angular/router';
-import { LucideClipboardList, LucideSearch } from '@lucide/angular';
+import { Router, RouterLink } from '@angular/router';
+import { LucideClipboardList, LucidePlus, LucideSearch } from '@lucide/angular';
 import {
   MoneyPipe, RelativePipe, SdButton, SdCard, SdEmptyState, SdInput, SdPageHeader, SdPriorityBadge, SdSegmented, SdSkeleton,
-  SdStatusBadge, SdTable, SegmentOption, SdHelp } from 'ui';
+  SdStatusBadge, SdTable, SegmentOption, SdHelp, AuthStore } from 'ui';
 import { RequestsApi } from './requests.api';
 
 const FILTERS: SegmentOption[] = [
@@ -18,10 +18,12 @@ const FILTERS: SegmentOption[] = [
 @Component({
   selector: 'app-requests-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SdHelp, SdPageHeader, SdCard, SdTable, SdSkeleton, SdEmptyState, SdButton, SdInput, SdSegmented, SdStatusBadge, SdPriorityBadge,
+  imports: [RouterLink, LucidePlus, SdHelp, SdPageHeader, SdCard, SdTable, SdSkeleton, SdEmptyState, SdButton, SdInput, SdSegmented, SdStatusBadge, SdPriorityBadge,
     MoneyPipe, RelativePipe, LucideSearch, LucideClipboardList],
   template: `
-    <sd-page-header title="Solicitudes de compra" description="Todo lo que tu equipo ha pedido. Los empleados las crean desde la app móvil."><sd-help topic="requests" /></sd-page-header>
+    <sd-page-header title="Solicitudes de compra" description="Todo lo que tu equipo ha pedido, desde la app móvil o capturado por compras."><sd-help topic="requests" />
+      @if (canCreate()) { <a sdButton routerLink="/solicitudes/nueva"><svg lucidePlus size="16" aria-hidden="true"></svg> Nueva solicitud</a> }
+    </sd-page-header>
 
     <div class="mb-4 flex flex-wrap items-center gap-3">
       <sd-segmented [options]="filters" [value]="status()" (valueChange)="setQuery({ estado: $event || null, pagina: null })" />
@@ -90,6 +92,8 @@ const FILTERS: SegmentOption[] = [
   `,
 })
 export class RequestsPage {
+  private readonly auth = inject(AuthStore);
+  protected readonly canCreate = computed(() => this.auth.hasAnyRole('admin', 'buyer'));
   /** Filtros persistidos en la URL (docs/04-ux-ui.md). */
   readonly estado = input<string>();
   readonly q = input<string>();

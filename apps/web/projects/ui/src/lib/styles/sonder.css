@@ -70,3 +70,25 @@
 /* Panel de ayuda (spec 014): entra deslizándose suave. */
 @keyframes help-in { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
 dialog.help-sheet[open] { animation: help-in 180ms ease-out; }
+
+/* Dropdowns (spec 015). Sonder es de tema claro: forzamos esquema claro para que la lista nativa
+   no herede el tema oscuro del sistema (texto oscuro sobre fondo oscuro = invisible). */
+:root { color-scheme: light; }
+@layer components {
+  select[sdinput] {
+    appearance: none;
+    padding-right: 2.5rem;
+    background-color: #fff;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    background-size: 1rem;
+    color: var(--color-slate-900);
+  }
+  select[sdinput] option {
+    background-color: #fff;
+    color: var(--color-slate-900);
+  }
+  select[sdinput] option:disabled { color: var(--color-slate-400); }
+}
+

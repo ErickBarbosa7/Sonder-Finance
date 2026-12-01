@@ -61,6 +61,7 @@ Route::prefix('v1')->group(function () {
         Route::put('/company', [CompanyController::class, 'update']);
         Route::apiResource('departments', DepartmentController::class);
         Route::get('/users', [CompanyUserController::class, 'index']);
+        Route::get('/users/options', [CompanyUserController::class, 'options']);
         Route::post('/users', [CompanyUserController::class, 'store']);
         Route::patch('/users/{user}', [CompanyUserController::class, 'update'])->whereNumber('user');
 

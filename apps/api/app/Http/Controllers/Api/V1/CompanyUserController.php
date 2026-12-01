@@ -36,6 +36,21 @@ class CompanyUserController extends Controller
         return CompanyUserResource::collection($users);
     }
 
+    /** Spec 015 · CA-2: personas activas para "¿Quién lo pidió?" (admin y buyer). */
+    public function options(Request $request): JsonResponse
+    {
+        abort_unless($request->user()?->hasAnyRole(['admin', 'buyer']), 403);
+
+        $users = $this->members()->wherePivot('is_active', true)->orderBy('users.name')->get()
+            ->map(function (User $u) {
+                $membership = $u->getRelation('membership')->load('department');
+
+                return ['id' => $u->id, 'name' => $u->name, 'department' => $membership->department?->name];
+            })->values();
+
+        return response()->json(['data' => $users]);
+    }
+
     public function store(CompanyUserRequest $request, InviteUserToCompany $invite): JsonResponse
     {
         /** @var array{name: string, email: string, phone?: string|null, department_id?: int|null, roles: list<string>} $data */
