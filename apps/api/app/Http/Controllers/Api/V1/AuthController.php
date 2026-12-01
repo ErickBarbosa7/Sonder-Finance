@@ -7,6 +7,8 @@ use App\Domain\Auth\Enums\ClientApp;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Requests\Auth\ResetPasswordRequest;
+use App\Domain\Companies\Actions\RegisterCompany;
+use App\Http\Requests\Companies\RegisterCompanyRequest;
 use App\Http\Resources\MeResource;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -33,6 +35,16 @@ class AuthController extends Controller
         $token = $user->createToken($request->input('device_name') ?? $device)->plainTextToken;
 
         return response()->json(['token' => $token, 'user' => new MeResource($user)]);
+    }
+
+    /** Spec 019 · CA-2: registro público de empresa. */
+    public function registerCompany(RegisterCompanyRequest $request, RegisterCompany $register): JsonResponse
+    {
+        /** @var array{company: array{name: string, rfc?: string|null}, user: array{name: string, email: string, password: string}} $data */
+        $data = $request->validated();
+        $user = $register->handle($data);
+
+        return response()->json(['token' => $user->createToken('business')->plainTextToken, 'user' => new MeResource($user->fresh())], 201);
     }
 
     public function me(Request $request): MeResource

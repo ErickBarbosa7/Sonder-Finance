@@ -40,5 +40,6 @@ Entonces <resultado observable>
 | 016 | [Editar y quitar proveedores](016-gestion-proveedores/spec.md) | Business | Hecha |
 | 017 | [Configuración y accesibilidad](017-configuracion/spec.md) | Business, Suppliers | En progreso |
 | 018 | [Landing pública](018-landing/spec.md) | Landing | Hecha |
+| 019 | [Registro de empresa y primeros pasos](019-registro-empresa/spec.md) | Landing, Business | Hecha |
 
 Plantilla: [`_template/spec.md`](_template/spec.md).

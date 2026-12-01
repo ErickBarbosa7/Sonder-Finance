@@ -42,14 +42,14 @@ interface Faq { q: string; a: string; }
               Las compras de tu empresa en un solo lugar: alguien pide, se autoriza, se comparan cotizaciones y se hace el pedido.
             </p>
             <div class="mt-9 flex flex-wrap gap-3">
-              <a routerLink="/iniciar-sesion" class="inline-flex h-12 items-center gap-2 rounded-xl bg-white px-6 text-base font-semibold text-[#0b1b3a] hover:bg-slate-100">
+              <a routerLink="/crear-cuenta" class="inline-flex h-12 items-center gap-2 rounded-xl bg-white px-6 text-base font-semibold text-[#0b1b3a] hover:bg-slate-100">
                 Soy empresa <svg lucideArrowRight size="18" aria-hidden="true"></svg>
               </a>
               <a [href]="suppliersUrl + '/registro'" class="inline-flex h-12 items-center gap-2 rounded-xl border border-white/30 px-6 text-base font-semibold text-white hover:bg-white/10">
                 Soy proveedor
               </a>
             </div>
-            <p class="mt-4 text-sm text-slate-400">Para proveedores es gratis.</p>
+            <p class="mt-4 text-sm text-slate-400">¿Ya tienes cuenta? <a routerLink="/iniciar-sesion" class="font-medium text-white underline-offset-4 hover:underline">Inicia sesión</a> · Para proveedores es gratis.</p>
           </div>
 
           <!-- Maqueta del comparador (CA-3) -->
@@ -130,8 +130,8 @@ interface Faq { q: string; a: string; }
           <ul class="mt-5 flex-1 space-y-3 text-slate-700">
             @for (b of forCompanies; track b) { <li class="flex gap-2.5"><svg lucideBadgeCheck size="18" class="mt-0.5 shrink-0 text-success-600" aria-hidden="true"></svg>{{ b }}</li> }
           </ul>
-          <a routerLink="/iniciar-sesion" class="mt-8 inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-primary-600 px-5 font-semibold text-white hover:bg-primary-700">
-            Entrar como empresa <svg lucideArrowRight size="17" aria-hidden="true"></svg>
+          <a routerLink="/crear-cuenta" class="mt-8 inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-primary-600 px-5 font-semibold text-white hover:bg-primary-700">
+            Crear cuenta de empresa <svg lucideArrowRight size="17" aria-hidden="true"></svg>
           </a>
         </article>
         <article id="proveedores" class="flex flex-col rounded-2xl border border-slate-200 bg-white p-8">

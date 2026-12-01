@@ -7,6 +7,8 @@ use App\Domain\Requests\Models\PurchaseRequest;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\PurchaseRequestResource;
 use App\Models\User;
+use App\Domain\Companies\Models\Department;
+use App\Support\Tenancy\CurrentCompany;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -37,6 +39,24 @@ class DashboardController extends Controller
                 'pending_amount' => number_format((float) ($byStatus[RequestStatus::Pending->value]->amount ?? 0), 2, '.', ''),
             ],
             'attention' => PurchaseRequestResource::collection($attention)->resolve($request),
+            'setup' => $user->hasRole('admin') ? $this->setup() : null,
         ]]);
+    }
+
+    /**
+     * Spec 019 · CA-5: avance de los primeros pasos de la empresa.
+     *
+     * @return array{departments: bool, team: bool, suppliers: bool, first_request: bool}
+     */
+    private function setup(): array
+    {
+        $company = app(CurrentCompany::class)->require();
+
+        return [
+            'departments' => Department::count() > 1,
+            'team' => $company->users()->count() > 1,
+            'suppliers' => $company->suppliers()->where('company_supplier.status', 'active')->exists(),
+            'first_request' => PurchaseRequest::query()->exists(),
+        ];
     }
 }

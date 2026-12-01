@@ -44,6 +44,8 @@ export interface Paginated<T> {
 export interface Dashboard {
   requests: { pending: number; approved: number; in_sourcing: number; rejected: number; pending_amount: string };
   attention: PurchaseRequest[];
+  /** Spec 019 · CA-5 (solo admin). */
+  setup: { departments: boolean; team: boolean; suppliers: boolean; first_request: boolean } | null;
 }
 
 @Injectable({ providedIn: 'root' })

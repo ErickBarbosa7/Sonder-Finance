@@ -20,7 +20,7 @@ Que cada tipo de usuario entre a su app y opere solo dentro de su empresa (o su 
 **CA-6** Dado olvidé mi contraseña, Cuando solicito recuperación, Entonces recibo correo con enlace válido 60 min.
 
 ## Reglas de negocio
-- RN-1 Registro público de empresa crea al primer usuario como `admin`. (Para la demo puede ser vía seeder.)
+- RN-1 Registro público de empresa crea al primer usuario como `admin` (y `buyer`); ver spec 019.
 - RN-2 Roles: admin, buyer, requester (spec 009). Varios por usuario.
 - RN-3 Solo admin gestiona usuarios y departamentos.
 

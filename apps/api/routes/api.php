@@ -32,6 +32,7 @@ Route::prefix('v1')->group(function () {
     });
 
     Route::get('/supplier-categories', [SupplierPortalController::class, 'categories']);
+    Route::post('/company/register', [AuthController::class, 'registerCompany'])->middleware('throttle:login');
     Route::post('/supplier/register', [SupplierPortalController::class, 'register'])->middleware('throttle:login');
 
     // Portal de proveedores.
