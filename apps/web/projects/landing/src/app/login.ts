@@ -16,19 +16,8 @@ type Target = 'business' | 'suppliers';
 const BUSINESS_PHRASE = 'Solicitudes, cotizaciones y órdenes de compra en un solo lugar.';
 const SUPPLIER_PHRASE = 'Cotizaciones y órdenes de compra de tus clientes en un solo lugar.';
 
-/** Solo rutas internas de la app que pidió el acceso. Specs 018 y 020. */
-export function safeReturnPath(
-  back: string | undefined,
-  app: string | undefined,
-  target: Target,
-): string {
-  return back?.startsWith('/') && !back.startsWith('//') && (!app || app === target) ? back : '/';
-}
-
-/** El token viaja en el fragmento; ningún servidor lo recibe. */
-export function handoffUrl(base: string, token: string, volver: string): string {
-  return `${base}/entrar#${new URLSearchParams({ token, volver })}`;
-}
+export { handoffUrl, safeReturnPath } from './access/access-state';
+import { handoffUrl, safeReturnPath } from './access/access-state';
 
 /**
  * Spec 018 · CA-8 y spec 020 · CA-6: login único sobre panel editorial Alpine Sage.
