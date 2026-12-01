@@ -85,6 +85,12 @@ final FutureProvider<List<PurchaseRequest>> myRequestsProvider =
           .mine(status: ref.watch(requestsFilterProvider)),
     );
 
+/// Todas las solicitudes del usuario sin filtro de estado — usado por el home dashboard.
+final FutureProvider<List<PurchaseRequest>> allMyRequestsProvider =
+    FutureProvider.autoDispose<List<PurchaseRequest>>(
+      (ref) => ref.watch(requestsRepositoryProvider).mine(),
+    );
+
 final requestDetailProvider = FutureProvider.autoDispose
     .family<PurchaseRequest, int>(
       (ref, id) => ref.watch(requestsRepositoryProvider).get(id),
