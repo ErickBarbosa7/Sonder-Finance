@@ -1,0 +1,223 @@
+<?php
+
+// Spec 006 · Órdenes de compra y recepción
+
+use App\Domain\Companies\Models\Company;
+use App\Domain\Orders\Actions\RenderOrderPdf;
+use App\Domain\Orders\Models\PurchaseOrder;
+use App\Domain\Sourcing\Notifications\SourcingMail;
+use App\Domain\Suppliers\Models\Supplier;
+use App\Models\User;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Testing\TestResponse;
+use Laravel\Sanctum\Sanctum;
+
+beforeEach(function () {
+    Notification::fake();
+    $this->company = Company::factory()->create(['name' => 'Constructora', 'legal_name' => 'Constructora SA de CV', 'rfc' => 'CON010101AAA']);
+    $this->employee = User::factory()->memberOf($this->company, ['requester'])->create();
+    $this->approver = User::factory()->memberOf($this->company, ['approver'])->create();
+    $this->buyer = User::factory()->memberOf($this->company, ['buyer'])->create();
+
+    $this->aceros = Supplier::factory()->withUser()->create(['name' => 'Aceros', 'legal_name' => 'Aceros del Norte SA']);
+    $this->cementos = Supplier::factory()->withUser()->create(['name' => 'Cementos']);
+    $this->outsider = Supplier::factory()->withUser()->create(['name' => 'Sin vínculo']);
+    $this->company->suppliers()->attach([$this->aceros->id => ['status' => 'active'], $this->cementos->id => ['status' => 'active']]);
+
+    $this->pr = actingInCompany($this->employee, $this->company)->postJson('/api/v1/purchase-requests', [
+        'title' => 'Cemento y varilla', 'priority' => 'high', 'needed_by' => now()->addDays(7)->toDateString(),
+        'items' => [
+            ['description' => 'Cemento', 'quantity' => 100, 'unit' => 'saco', 'estimated_unit_price' => 220],
+            ['description' => 'Varilla', 'quantity' => 10, 'unit' => 'pieza', 'estimated_unit_price' => 150],
+        ],
+    ])->json('data');
+    actingInCompany($this->approver, $this->company)->postJson("/api/v1/purchase-requests/{$this->pr['id']}/approve")->assertOk();
+});
+
+/** Crea RFQ, cotiza Aceros y la adjudica. Devuelve el id de la cotización elegida. */
+function awardedQuotation(): int
+{
+    $t = test();
+    $rfq = actingInCompany($t->buyer, $t->company)->postJson('/api/v1/rfqs', [
+        'purchase_request_id' => $t->pr['id'], 'due_at' => now()->addDays(3)->toIso8601String(), 'supplier_ids' => [$t->aceros->id],
+    ])->json('data.id');
+
+    Sanctum::actingAs($t->aceros->users->first());
+    $quotation = $t->postJson("/api/v1/supplier/rfqs/{$rfq}/quotation", [
+        'tax_rate' => 16, 'delivery_days' => 5, 'payment_terms' => '30 días', 'valid_until' => now()->addDays(15)->toDateString(),
+        'items' => [
+            ['purchase_request_item_id' => $t->pr['items'][0]['id'], 'unit_price' => 210],
+            ['purchase_request_item_id' => $t->pr['items'][1]['id'], 'unit_price' => 150],
+        ],
+    ])->json('data.id');
+
+    actingInCompany($t->buyer, $t->company)->postJson("/api/v1/rfqs/{$rfq}/award", ['quotation_id' => $quotation])->assertOk();
+
+    return $quotation;
+}
+
+function directOrder(array $overrides = []): TestResponse
+{
+    $t = test();
+
+    return actingInCompany($t->buyer, $t->company)->postJson('/api/v1/purchase-orders', [
+        'purchase_request_id' => $t->pr['id'], 'supplier_id' => $t->cementos->id, 'tax_rate' => 16, 'payment_terms' => 'Contado',
+        'items' => [
+            ['purchase_request_item_id' => $t->pr['items'][0]['id'], 'unit_price' => 200],
+            ['purchase_request_item_id' => $t->pr['items'][1]['id'], 'unit_price' => 100],
+        ],
+        ...$overrides,
+    ]);
+}
+
+function receive(int $orderId, array $quantities): TestResponse
+{
+    $t = test();
+    $items = actingInCompany($t->buyer, $t->company)->getJson("/api/v1/purchase-orders/{$orderId}")->json('data.items');
+
+    return actingInCompany($t->buyer, $t->company)->postJson("/api/v1/purchase-orders/{$orderId}/receipts", [
+        'items' => collect($items)->values()->map(fn ($i, $k) => ['purchase_order_item_id' => $i['id'], 'quantity' => $quantities[$k]])->all(),
+    ]);
+}
+
+it('issues order from selected quotation copying prices (CA-1)', function () {
+    $quotation = awardedQuotation();
+
+    $res = actingInCompany($this->buyer, $this->company)->postJson('/api/v1/purchase-orders', ['quotation_id' => $quotation])
+        ->assertCreated()
+        ->assertJsonPath('data.folio', 'OC-00001')
+        ->assertJsonPath('data.status', 'issued')
+        ->assertJsonPath('data.supplier.name', 'Aceros')
+        ->assertJsonPath('data.quotation_id', $quotation)
+        ->assertJsonPath('data.items.0.unit_price', '210.00')
+        ->assertJsonPath('data.total', '26100.00')
+        ->assertJsonPath('data.delivery_days', 5);
+
+    actingInCompany($this->buyer, $this->company)->getJson("/api/v1/purchase-orders/{$res->json('data.id')}/pdf")
+        ->assertOk()->assertHeader('content-type', 'application/pdf');
+    actingInCompany($this->buyer, $this->company)->getJson("/api/v1/purchase-requests/{$this->pr['id']}")
+        ->assertJsonPath('data.status', 'ordered');
+    Notification::assertSentTo($this->aceros->users->first(), SourcingMail::class, fn ($n) => $n->kind === 'order_issued');
+
+    // RN-5: una OC por solicitud.
+    actingInCompany($this->buyer, $this->company)->postJson('/api/v1/purchase-orders', ['quotation_id' => $quotation])->assertStatus(409);
+});
+
+it('rejects order from a quotation that was not selected', function () {
+    $rfq = actingInCompany($this->buyer, $this->company)->postJson('/api/v1/rfqs', [
+        'purchase_request_id' => $this->pr['id'], 'due_at' => now()->addDays(3)->toIso8601String(), 'supplier_ids' => [$this->aceros->id],
+    ])->json('data.id');
+    Sanctum::actingAs($this->aceros->users->first());
+    $q = $this->postJson("/api/v1/supplier/rfqs/{$rfq}/quotation", [
+        'tax_rate' => 16, 'delivery_days' => 5, 'payment_terms' => '30 días', 'valid_until' => now()->addDays(15)->toDateString(),
+        'items' => [
+            ['purchase_request_item_id' => $this->pr['items'][0]['id'], 'unit_price' => 210],
+            ['purchase_request_item_id' => $this->pr['items'][1]['id'], 'unit_price' => 150],
+        ],
+    ])->json('data.id');
+
+    actingInCompany($this->buyer, $this->company)->postJson('/api/v1/purchase-orders', ['quotation_id' => $q])->assertStatus(409);
+});
+
+it('creates direct purchase without quotation (CA-2)', function () {
+    directOrder()->assertCreated()
+        ->assertJsonPath('data.quotation_id', null)
+        ->assertJsonPath('data.subtotal', '21000.00')
+        ->assertJsonPath('data.total', '24360.00');
+});
+
+it('validates direct purchase supplier, prices and roles (RN-1, RN-6)', function () {
+    directOrder(['supplier_id' => $this->outsider->id])->assertUnprocessable()->assertJsonValidationErrors('supplier_id');
+    directOrder(['items' => [['purchase_request_item_id' => $this->pr['items'][0]['id'], 'unit_price' => 200]]])
+        ->assertUnprocessable()->assertJsonPath('errors.items.0', 'Escribe el precio de todos los artículos de la solicitud.');
+    directOrder(['tax_rate' => 10])->assertUnprocessable();
+
+    actingInCompany($this->employee, $this->company)->postJson('/api/v1/purchase-orders', [])->assertForbidden();
+});
+
+it('lets supplier accept and advance one step at a time (CA-3, RN-3)', function () {
+    $id = directOrder()->json('data.id');
+    Sanctum::actingAs($this->cementos->users->first());
+
+    $this->getJson('/api/v1/supplier/purchase-orders')->assertOk()->assertJsonCount(1, 'data');
+    $this->postJson("/api/v1/supplier/purchase-orders/{$id}/status", ['status' => 'delivered'])->assertStatus(409);
+    $this->postJson("/api/v1/supplier/purchase-orders/{$id}/status", ['status' => 'accepted'])->assertOk()->assertJsonPath('data.status', 'accepted');
+    $this->postJson("/api/v1/supplier/purchase-orders/{$id}/status", ['status' => 'in_progress'])->assertOk();
+    $this->postJson("/api/v1/supplier/purchase-orders/{$id}/status", ['status' => 'delivered'])->assertOk()->assertJsonPath('data.next_supplier_status', null);
+    $this->postJson("/api/v1/supplier/purchase-orders/{$id}/status", ['status' => 'closed'])->assertStatus(409);
+    $this->getJson("/api/v1/supplier/purchase-orders/{$id}/pdf")->assertOk();
+});
+
+it('hides orders from other suppliers', function () {
+    $id = directOrder()->json('data.id');
+    Sanctum::actingAs($this->aceros->users->first());
+
+    $this->getJson("/api/v1/supplier/purchase-orders/{$id}")->assertNotFound();
+    $this->postJson("/api/v1/supplier/purchase-orders/{$id}/status", ['status' => 'accepted'])->assertNotFound();
+    $this->getJson('/api/v1/supplier/purchase-orders')->assertJsonCount(0, 'data');
+});
+
+it('registers partial receipt keeping order open (CA-4)', function () {
+    $id = directOrder()->json('data.id');
+
+    receive($id, [60, 10])->assertOk()
+        ->assertJsonPath('data.status', 'issued')
+        ->assertJsonPath('data.items.0.received_quantity', '60.00')
+        ->assertJsonPath('data.items.0.pending_quantity', '40.00')
+        ->assertJsonPath('data.receipts.0.status', 'partial');
+});
+
+it('rejects receiving more than pending (RN-4)', function () {
+    $id = directOrder()->json('data.id');
+    receive($id, [60, 0])->assertOk();
+
+    receive($id, [41, 0])->assertUnprocessable()->assertJsonValidationErrors('items.0.quantity');
+    receive($id, [0, 0])->assertUnprocessable();
+});
+
+it('closes order and completes request when everything arrived (CA-5)', function () {
+    $id = directOrder()->json('data.id');
+    receive($id, [60, 10])->assertOk();
+
+    receive($id, [40, 0])->assertOk()
+        ->assertJsonPath('data.status', 'closed')
+        ->assertJsonPath('data.receipts.1.status', 'complete');
+    actingInCompany($this->buyer, $this->company)->getJson("/api/v1/purchase-requests/{$this->pr['id']}")
+        ->assertJsonPath('data.status', 'completed');
+    Notification::assertSentTo($this->employee, SourcingMail::class, fn ($n) => $n->kind === 'order_completed');
+
+    receive($id, [1, 0])->assertStatus(409);
+});
+
+it('records every status change in the timeline (CA-6)', function () {
+    $id = directOrder()->json('data.id');
+    Sanctum::actingAs($this->cementos->users->first());
+    $this->postJson("/api/v1/supplier/purchase-orders/{$id}/status", ['status' => 'accepted'])->assertOk();
+    receive($id, [100, 10])->assertOk();
+
+    $timeline = actingInCompany($this->buyer, $this->company)->getJson("/api/v1/purchase-orders/{$id}")->json('data.timeline');
+    expect(collect($timeline)->pluck('status')->all())->toBe(['issued', 'accepted', 'closed'])
+        ->and($timeline[0]['by'])->toBe($this->buyer->name)
+        ->and($timeline[1]['by'])->toBe($this->cementos->users->first()->name)
+        ->and($timeline[2]['at'])->not->toBeNull();
+});
+
+it('renders PDF with company, supplier, folio, items, totals and terms (CA-7)', function () {
+    $id = awardedQuotation();
+    $orderId = actingInCompany($this->buyer, $this->company)->postJson('/api/v1/purchase-orders', ['quotation_id' => $id])->json('data.id');
+
+    $html = app(RenderOrderPdf::class)->html(PurchaseOrder::findOrFail($orderId));
+
+    expect($html)->toContain('Constructora SA de CV', 'CON010101AAA', 'Aceros del Norte SA', 'OC-00001',
+        'Cemento', 'Varilla', '$22,500.00', '$3,600.00', '$26,100.00', '30 días', '5 días');
+});
+
+it('isolates orders between companies', function () {
+    $id = directOrder()->json('data.id');
+    $other = Company::factory()->create();
+    $admin = User::factory()->memberOf($other, ['admin'])->create();
+
+    actingInCompany($admin, $other)->getJson("/api/v1/purchase-orders/{$id}")->assertNotFound();
+    actingInCompany($admin, $other)->getJson('/api/v1/purchase-orders')->assertJsonCount(0, 'data');
+    actingInCompany($admin, $other)->postJson("/api/v1/purchase-orders/{$id}/receipts", ['items' => [['purchase_order_item_id' => 1, 'quantity' => 1]]])->assertNotFound();
+});

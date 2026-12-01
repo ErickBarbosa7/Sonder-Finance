@@ -6,8 +6,10 @@ use App\Http\Controllers\Api\V1\CompanySupplierController;
 use App\Http\Controllers\Api\V1\CompanyUserController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\DepartmentController;
+use App\Http\Controllers\Api\V1\PurchaseOrderController;
 use App\Http\Controllers\Api\V1\PurchaseRequestController;
 use App\Http\Controllers\Api\V1\RfqController;
+use App\Http\Controllers\Api\V1\SupplierOrderController;
 use App\Http\Controllers\Api\V1\SupplierPortalController;
 use App\Http\Controllers\Api\V1\SupplierRfqController;
 use App\Http\Middleware\ResolveCompany;
@@ -43,6 +45,10 @@ Route::prefix('v1')->group(function () {
         Route::get('/rfqs/{rfq}', [SupplierRfqController::class, 'show'])->whereNumber('rfq');
         Route::post('/rfqs/{rfq}/quotation', [SupplierRfqController::class, 'submit'])->whereNumber('rfq');
         Route::post('/rfqs/{rfq}/decline', [SupplierRfqController::class, 'decline'])->whereNumber('rfq');
+        Route::get('/purchase-orders', [SupplierOrderController::class, 'index']);
+        Route::get('/purchase-orders/{order}', [SupplierOrderController::class, 'show'])->whereNumber('order');
+        Route::get('/purchase-orders/{order}/pdf', [SupplierOrderController::class, 'pdf'])->whereNumber('order');
+        Route::post('/purchase-orders/{order}/status', [SupplierOrderController::class, 'advance'])->whereNumber('order');
     });
 
     // Rutas de empresa: requieren empresa activa (X-Company-Id).
@@ -73,5 +79,11 @@ Route::prefix('v1')->group(function () {
         Route::get('/rfqs/{rfq}/comparison', [RfqController::class, 'comparison']);
         Route::post('/rfqs/{rfq}/award', [RfqController::class, 'award']);
         Route::post('/rfqs/{rfq}/cancel', [RfqController::class, 'cancel']);
+
+        Route::get('/purchase-orders', [PurchaseOrderController::class, 'index']);
+        Route::post('/purchase-orders', [PurchaseOrderController::class, 'store']);
+        Route::get('/purchase-orders/{purchaseOrder}', [PurchaseOrderController::class, 'show']);
+        Route::get('/purchase-orders/{purchaseOrder}/pdf', [PurchaseOrderController::class, 'pdf']);
+        Route::post('/purchase-orders/{purchaseOrder}/receipts', [PurchaseOrderController::class, 'receive']);
     });
 });

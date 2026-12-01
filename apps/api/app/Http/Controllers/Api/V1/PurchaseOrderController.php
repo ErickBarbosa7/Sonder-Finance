@@ -1,0 +1,113 @@
+<?php
+
+namespace App\Http\Controllers\Api\V1;
+
+use App\Domain\Orders\Actions\IssueOrder;
+use App\Domain\Orders\Actions\RegisterReceipt;
+use App\Domain\Orders\Actions\RenderOrderPdf;
+use App\Domain\Orders\Enums\OrderStatus;
+use App\Domain\Orders\Models\PurchaseOrder;
+use App\Domain\Sourcing\Models\Quotation;
+use App\Domain\Sourcing\Models\Rfq;
+use App\Http\Controllers\Controller;
+use App\Http\Resources\PurchaseOrderResource;
+use App\Models\User;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
+use Illuminate\Validation\Rule;
+
+class PurchaseOrderController extends Controller
+{
+    private function authorizeBuyer(Request $request): void
+    {
+        /** @var User $user */
+        $user = $request->user();
+        abort_unless($user->hasAnyRole(['owner', 'admin', 'buyer']), 403, 'Solo compradores y administradores gestionan órdenes de compra.');
+    }
+
+    public function index(Request $request): AnonymousResourceCollection
+    {
+        $this->authorizeBuyer($request);
+        $request->validate(['status' => ['nullable', Rule::enum(OrderStatus::class)]]);
+
+        return PurchaseOrderResource::collection(
+            PurchaseOrder::with(['supplier', 'purchaseRequest'])
+                ->when($request->input('status'), fn ($q, $s) => $q->where('status', $s))
+                ->latest('id')->paginate(20),
+        );
+    }
+
+    public function store(Request $request, IssueOrder $issue): JsonResponse
+    {
+        $this->authorizeBuyer($request);
+
+        if ($request->filled('quotation_id')) {
+            $data = $request->validate([
+                'quotation_id' => ['required', 'integer'],
+                'notes' => ['nullable', 'string', 'max:2000'],
+            ]);
+            // La cotización debe ser de una RFQ de esta empresa.
+            $rfqIds = Rfq::query()->select('id');
+            $quotation = Quotation::whereIn('rfq_id', $rfqIds)->findOrFail($data['quotation_id']);
+            $order = $issue->fromQuotation($quotation, $request->user(), $data['notes'] ?? null);
+        } else {
+            $data = $request->validate([
+                'purchase_request_id' => ['required', 'integer'],
+                'supplier_id' => ['required', 'integer'],
+                'tax_rate' => ['required', 'numeric', 'in:0,8,16'],
+                'delivery_days' => ['nullable', 'integer', 'between:0,365'],
+                'payment_terms' => ['required', 'string', 'max:120'],
+                'notes' => ['nullable', 'string', 'max:2000'],
+                'items' => ['required', 'array', 'min:1'],
+                'items.*.purchase_request_item_id' => ['required', 'integer', 'distinct'],
+                'items.*.unit_price' => ['required', 'numeric', 'gt:0', 'max:99999999'],
+            ], [
+                'supplier_id.required' => 'Elige un proveedor.',
+                'items.*.unit_price.gt' => 'El precio debe ser mayor a 0.',
+                'items.*.unit_price.required' => 'Escribe el precio.',
+            ]);
+            /** @var array{purchase_request_id: int, supplier_id: int, tax_rate: numeric, delivery_days?: int|null, payment_terms: string, notes?: string|null, items: list<array{purchase_request_item_id: int, unit_price: numeric}>} $data */
+            $order = $issue->direct($request->user(), $data);
+        }
+
+        return (new PurchaseOrderResource($this->loadDetail($order)))->response()->setStatusCode(201);
+    }
+
+    public function show(Request $request, PurchaseOrder $purchaseOrder): PurchaseOrderResource
+    {
+        $this->authorizeBuyer($request);
+
+        return new PurchaseOrderResource($this->loadDetail($purchaseOrder));
+    }
+
+    public function pdf(Request $request, PurchaseOrder $purchaseOrder, RenderOrderPdf $pdf): Response
+    {
+        $this->authorizeBuyer($request);
+
+        return $pdf->download($purchaseOrder);
+    }
+
+    public function receive(Request $request, PurchaseOrder $purchaseOrder, RegisterReceipt $register): PurchaseOrderResource
+    {
+        $this->authorizeBuyer($request);
+        $data = $request->validate([
+            'notes' => ['nullable', 'string', 'max:1000'],
+            'items' => ['required', 'array', 'min:1'],
+            'items.*.purchase_order_item_id' => ['required', 'integer', 'distinct'],
+            'items.*.quantity' => ['required', 'numeric', 'min:0'],
+        ]);
+
+        /** @var list<array{purchase_order_item_id: int, quantity: numeric}> $items */
+        $items = $data['items'];
+        $register->handle($purchaseOrder, $request->user(), $items, $data['notes'] ?? null);
+
+        return new PurchaseOrderResource($this->loadDetail($purchaseOrder->refresh()));
+    }
+
+    private function loadDetail(PurchaseOrder $order): PurchaseOrder
+    {
+        return $order->load(['supplier', 'purchaseRequest', 'creator', 'items', 'receipts.items', 'receipts.receiver', 'statusHistory.user']);
+    }
+}

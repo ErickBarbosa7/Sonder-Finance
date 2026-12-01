@@ -1,0 +1,52 @@
+<?php
+
+namespace App\Domain\Orders\Enums;
+
+use App\Support\Status\StatusEnum;
+
+enum OrderStatus: string implements StatusEnum
+{
+    case Issued = 'issued';
+    case Accepted = 'accepted';
+    case InProgress = 'in_progress';
+    case Delivered = 'delivered';
+    case Closed = 'closed';
+
+    public function canTransitionTo(StatusEnum $to): bool
+    {
+        return in_array($to, match ($this) {
+            self::Issued => [self::Accepted, self::Closed],
+            self::Accepted => [self::InProgress, self::Closed],
+            self::InProgress => [self::Delivered, self::Closed],
+            self::Delivered => [self::Closed],
+            self::Closed => [],
+        }, true);
+    }
+
+    /** Pasos que el proveedor puede dar (RN-3). */
+    public function nextForSupplier(): ?self
+    {
+        return match ($this) {
+            self::Issued => self::Accepted,
+            self::Accepted => self::InProgress,
+            self::InProgress => self::Delivered,
+            default => null,
+        };
+    }
+
+    public function isOpen(): bool
+    {
+        return $this !== self::Closed;
+    }
+
+    public function label(): string
+    {
+        return match ($this) {
+            self::Issued => 'Emitida',
+            self::Accepted => 'Aceptada',
+            self::InProgress => 'En proceso',
+            self::Delivered => 'Entregada',
+            self::Closed => 'Cerrada',
+        };
+    }
+}

@@ -1,6 +1,6 @@
 # 006 · Órdenes de compra y recepción
 
-**Estado:** Borrador · **Apps:** Business, Suppliers, Mobile (ver estado) · **Depende de:** 005
+**Estado:** Aprobada · **Apps:** Business, Suppliers (Mobile en una spec posterior) · **Depende de:** 005
 
 ## Historias de usuario
 - Como comprador, quiero generar la orden de compra desde la cotización seleccionada y descargarla en PDF.
@@ -16,3 +16,15 @@
 **CA-5** Dado lo recibido acumulado = lo ordenado, Entonces OC pasa a `closed` y solicitud a `completed`; empleado notificado.
 **CA-6** Dado cualquier cambio de estado, Entonces aparece en la línea de tiempo con usuario y fecha.
 **CA-7** Dado el PDF, Entonces contiene datos de empresa, proveedor, folio, ítems, totales y condiciones.
+
+## Reglas de negocio
+- RN-1 Solo owner, admin o buyer generan OC y registran recepciones.
+- RN-2 La OC copia ítems y precios de la cotización y no se editan después.
+- RN-3 El proveedor solo avanza `issued` → `accepted` → `in_progress` → `delivered`.
+- RN-4 Una recepción no puede exceder la cantidad pendiente de cada ítem.
+- RN-5 Una solicitud tiene como máximo una OC.
+- RN-6 Compra directa solo con proveedores con vínculo activo; IVA 0, 8 o 16.
+
+## UX
+- Business: botón "Generar orden de compra" en una RFQ adjudicada; "Compra directa" en una solicitud aprobada; página Órdenes con lista y detalle (ítems, recibido vs. ordenado, línea de tiempo, descargar PDF, registrar recepción).
+- Suppliers: bandeja de órdenes; detalle con botones para aceptar, iniciar y marcar entregada; descargar PDF.
