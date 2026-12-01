@@ -8,7 +8,7 @@ import { LucideLayoutDashboard, LucideClipboardList, LucideCircleCheck, LucideSc
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterOutlet, SdShell, SdUserMenu],
   template: `
-    <sd-shell product="Business" [nav]="nav">
+    <sd-shell product="Business" [nav]="nav" notificationsEndpoint="/notifications">
       <sd-user-menu shellUser />
       <router-outlet />
     </sd-shell>

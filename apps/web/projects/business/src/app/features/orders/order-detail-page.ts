@@ -1,0 +1,219 @@
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
+import { LucideArrowLeft, LucideDownload, LucidePackageCheck } from '@lucide/angular';
+import {
+  MoneyPipe, SdButton, SdCard, SdDatePipe, SdEmptyState, SdField, SdInput, SdModal, SdSkeleton, SdStatusBadge, SdTable, SdTimeline,
+  ToastService, toApiError,
+} from 'ui';
+import { OrdersApi, receivedPct } from './orders.api';
+
+const STEPS = [
+  { status: 'issued', label: 'Emitida' }, { status: 'accepted', label: 'Aceptada' }, { status: 'in_progress', label: 'En proceso' },
+  { status: 'delivered', label: 'Entregada' }, { status: 'closed', label: 'Cerrada' },
+];
+
+@Component({
+  selector: 'app-order-detail-page',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [FormsModule, RouterLink, SdCard, SdButton, SdSkeleton, SdEmptyState, SdStatusBadge, SdTable, SdTimeline, SdModal, SdField, SdInput,
+    MoneyPipe, SdDatePipe, LucideArrowLeft, LucideDownload, LucidePackageCheck],
+  template: `
+    <a routerLink="/ordenes" class="mb-4 inline-flex items-center gap-1 text-sm font-medium text-slate-500 hover:text-slate-800">
+      <svg lucideArrowLeft size="16" aria-hidden="true"></svg> Órdenes de compra
+    </a>
+
+    @if (res.isLoading() && !res.hasValue()) {
+      <sd-skeleton class="h-8 w-80" /><sd-skeleton class="mt-6 h-64 rounded-xl" />
+    } @else if (res.error()) {
+      <sd-card><sd-empty-state title="No encontramos esta orden" description="Puede que no exista o que no tengas acceso.">
+        <a sdButton variant="secondary" routerLink="/ordenes">Volver a órdenes</a>
+      </sd-empty-state></sd-card>
+    } @else if (o(); as o) {
+      <header class="mb-6 flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-sm font-semibold text-slate-500 tabular">{{ o.folio }}</span>
+            <sd-status-badge [status]="o.status" />
+            @if (!o.quotation_id) { <span class="text-xs font-medium text-slate-500">Compra directa</span> }
+          </div>
+          <h1 class="mt-1 text-2xl font-semibold tracking-tight text-navy-900">{{ o.supplier?.name }}</h1>
+          <p class="mt-1 text-sm text-slate-500">
+            <a [routerLink]="['/solicitudes', o.purchase_request?.id]" class="font-medium text-primary-600 hover:underline">{{ o.purchase_request?.folio }}</a>
+            · {{ o.purchase_request?.title }} · emitida por {{ o.creator?.name }} el {{ o.created_at | sdDate }}
+          </p>
+        </div>
+        <div class="flex gap-2">
+          <button sdButton variant="secondary" [loading]="downloading()" (click)="download()"><svg lucideDownload size="16" aria-hidden="true"></svg> Descargar PDF</button>
+          @if (o.status !== 'closed') {
+            <button sdButton (click)="openReceive()"><svg lucidePackageCheck size="16" aria-hidden="true"></svg> Registrar recepción</button>
+          }
+        </div>
+      </header>
+
+      <!-- Progreso de estado -->
+      <ol class="mb-6 grid grid-cols-5 gap-2" aria-label="Avance de la orden">
+        @for (s of steps; track s.status; let i = $index) {
+          <li class="text-center">
+            <div class="h-1.5 rounded-full" [class]="i <= stepIndex() ? 'bg-primary-600' : 'bg-slate-200'"></div>
+            <p class="mt-1.5 text-xs" [class]="i === stepIndex() ? 'font-semibold text-navy-900' : 'text-slate-500'">{{ s.label }}</p>
+          </li>
+        }
+      </ol>
+
+      <div class="grid gap-6 lg:grid-cols-3">
+        <div class="space-y-6 lg:col-span-2">
+          <sd-card title="Artículos" [subtitle]="'Recibido ' + pct() + '% de lo ordenado'" [padded]="false">
+            <div class="overflow-x-auto pt-3">
+              <table sdTable>
+                <thead><tr><th scope="col">Artículo</th><th scope="col" class="text-right">Ordenado</th><th scope="col" class="text-right">Recibido</th><th scope="col" class="text-right">P. unitario</th><th scope="col" class="text-right">Importe</th></tr></thead>
+                <tbody>
+                  @for (i of o.items; track i.id) {
+                    <tr>
+                      <td class="font-medium text-slate-800">{{ i.description }}</td>
+                      <td class="text-right tabular">{{ +i.quantity }} {{ i.unit }}</td>
+                      <td class="text-right tabular" [class]="+i.pending_quantity > 0 ? 'text-warning-800' : 'text-success-800'">
+                        {{ +i.received_quantity }}@if (+i.pending_quantity > 0) { <span class="text-xs"> (faltan {{ +i.pending_quantity }})</span> }
+                      </td>
+                      <td class="text-right tabular">{{ i.unit_price | money }}</td>
+                      <td class="text-right font-medium tabular">{{ i.amount | money }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+            <dl class="space-y-1.5 border-t border-slate-200 px-5 py-4 text-sm">
+              <div class="flex justify-between"><dt class="text-slate-500">Subtotal</dt><dd class="tabular">{{ o.subtotal | money }}</dd></div>
+              <div class="flex justify-between"><dt class="text-slate-500">IVA {{ +o.tax_rate }}%</dt><dd class="tabular">{{ o.tax | money }}</dd></div>
+              <div class="flex justify-between text-base font-semibold text-navy-900"><dt>Total</dt><dd class="tabular">{{ o.total | money }}</dd></div>
+            </dl>
+          </sd-card>
+
+          @if (o.receipts?.length) {
+            <sd-card title="Recepciones">
+              <ul class="divide-y divide-slate-100">
+                @for (r of o.receipts; track r.id) {
+                  <li class="py-3 first:pt-0 last:pb-0">
+                    <div class="flex items-center justify-between gap-2">
+                      <p class="text-sm font-medium text-navy-900">{{ r.status === 'complete' ? 'Recepción completa' : 'Recepción parcial' }}</p>
+                      <p class="text-xs text-slate-500">{{ r.by }} · {{ r.at | sdDate: true }}</p>
+                    </div>
+                    <p class="mt-1 text-sm text-slate-600">
+                      @for (ri of r.items; track ri.purchase_order_item_id; let last = $last) {
+                        {{ +ri.quantity }} {{ itemName(ri.purchase_order_item_id) }}{{ last ? '' : ', ' }}
+                      }
+                    </p>
+                    @if (r.notes) { <p class="mt-1 text-sm text-slate-500">“{{ r.notes }}”</p> }
+                  </li>
+                }
+              </ul>
+            </sd-card>
+          }
+        </div>
+
+        <div class="space-y-6">
+          <sd-card title="Condiciones">
+            <dl class="space-y-2 text-sm">
+              <div><dt class="text-slate-500">Pago</dt><dd class="font-medium text-slate-800">{{ o.payment_terms }}</dd></div>
+              @if (o.delivery_days !== null) { <div><dt class="text-slate-500">Entrega</dt><dd class="font-medium text-slate-800">{{ o.delivery_days }} días</dd></div> }
+              <div><dt class="text-slate-500">Se necesita el</dt><dd class="font-medium text-slate-800">{{ o.purchase_request?.needed_by | sdDate }}</dd></div>
+              @if (o.notes) { <div><dt class="text-slate-500">Notas</dt><dd class="text-slate-800">{{ o.notes }}</dd></div> }
+            </dl>
+          </sd-card>
+          @if (o.timeline?.length) { <sd-card title="Historial"><sd-timeline [entries]="o.timeline!" /></sd-card> }
+        </div>
+      </div>
+
+      <sd-modal title="Registrar recepción" [description]="'Escribe lo que llegó de ' + o.supplier?.name + '. Si falta algo, la orden sigue abierta.'" [(open)]="receiveOpen">
+        <div class="space-y-3">
+          @for (i of pendingItems(); track i.id) {
+            <sd-field [label]="i.description" [for]="'q' + i.id" [hint]="'Faltan ' + (+i.pending_quantity) + ' ' + i.unit" [error]="errors()['items.' + $index + '.quantity']">
+              <div class="flex gap-2">
+                <input sdInput [id]="'q' + i.id" type="number" min="0" [max]="+i.pending_quantity" step="any" class="tabular"
+                  [ngModel]="qty()[i.id]" (ngModelChange)="setQty(i.id, $event)" />
+                <button sdButton variant="ghost" type="button" (click)="setQty(i.id, +i.pending_quantity)">Todo</button>
+              </div>
+            </sd-field>
+          }
+          <sd-field label="Notas" for="rnotes" hint="Opcional. Ej. faltaron 5 sacos, llegan el lunes.">
+            <textarea sdInput id="rnotes" rows="2" [(ngModel)]="notes"></textarea>
+          </sd-field>
+          @if (formError()) { <p class="text-sm text-danger-600" role="alert">{{ formError() }}</p> }
+        </div>
+        <ng-container modalActions>
+          <button sdButton variant="secondary" type="button" (click)="receiveOpen.set(false)">Cancelar</button>
+          <button sdButton type="button" [loading]="busy()" (click)="receive()">Registrar</button>
+        </ng-container>
+      </sd-modal>
+    }
+  `,
+})
+export class OrderDetailPage {
+  readonly id = input.required<string>();
+  private readonly api = inject(OrdersApi);
+  private readonly toast = inject(ToastService);
+
+  protected readonly steps = STEPS;
+  protected readonly res = rxResource({ params: () => Number(this.id()), stream: ({ params }) => this.api.get(params) });
+  protected readonly o = computed(() => this.res.value()?.data);
+  protected readonly stepIndex = computed(() => STEPS.findIndex((s) => s.status === this.o()?.status));
+  protected readonly pct = computed(() => receivedPct(this.o()?.items ?? []));
+  protected readonly pendingItems = computed(() => (this.o()?.items ?? []).filter((i) => +i.pending_quantity > 0));
+
+  protected readonly receiveOpen = signal(false);
+  protected readonly qty = signal<Record<number, number>>({});
+  protected readonly busy = signal(false);
+  protected readonly downloading = signal(false);
+  protected readonly errors = signal<Record<string, string>>({});
+  protected readonly formError = signal<string | null>(null);
+  protected notes = '';
+
+  protected itemName(id: number) { return this.o()?.items?.find((i) => i.id === id)?.description ?? ''; }
+  protected setQty(id: number, v: number | null) { this.qty.update((q) => ({ ...q, [id]: Number(v) || 0 })); }
+
+  protected openReceive() {
+    this.qty.set({});
+    this.notes = '';
+    this.errors.set({});
+    this.formError.set(null);
+    this.receiveOpen.set(true);
+  }
+
+  protected async receive() {
+    const o = this.o();
+    if (!o) return;
+    const items = this.pendingItems().map((i) => ({ purchase_order_item_id: i.id, quantity: this.qty()[i.id] ?? 0 }));
+    if (!items.some((i) => i.quantity > 0)) {
+      this.formError.set('Escribe al menos una cantidad recibida.');
+      return;
+    }
+    this.busy.set(true);
+    try {
+      const res = await firstValueFrom(this.api.receive(o.id, items, this.notes.trim() || undefined));
+      this.receiveOpen.set(false);
+      this.toast.success(res.data.status === 'closed' ? `Todo recibido. ${o.folio} cerrada.` : 'Recepción parcial registrada.');
+      this.res.reload();
+    } catch (e) {
+      const err = toApiError(e);
+      this.errors.set(err.fields);
+      this.formError.set(Object.keys(err.fields).length ? 'Revisa las cantidades marcadas.' : err.message);
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
+  protected async download() {
+    const o = this.o();
+    if (!o) return;
+    this.downloading.set(true);
+    try {
+      await this.api.downloadPdf(o.id, o.folio);
+    } catch {
+      this.toast.error('No pudimos descargar el PDF. Intenta de nuevo.');
+    } finally {
+      this.downloading.set(false);
+    }
+  }
+}

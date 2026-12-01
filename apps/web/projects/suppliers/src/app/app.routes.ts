@@ -19,6 +19,10 @@ export const routes: Routes = [
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'inicio' },
       { path: 'inicio', title: 'Inicio · Sonder', loadComponent: () => import('./features/home/home').then((m) => m.Home) },
+      { path: 'rfqs', title: 'Solicitudes de cotización · Sonder', loadComponent: () => import('./features/rfqs/rfqs-page').then((m) => m.RfqsPage) },
+      { path: 'rfqs/:id', title: 'Cotizar · Sonder', loadComponent: () => import('./features/rfqs/rfq-page').then((m) => m.RfqPage) },
+      { path: 'ordenes', title: 'Órdenes de compra · Sonder', loadComponent: () => import('./features/orders/orders-page').then((m) => m.OrdersPage) },
+      { path: 'ordenes/:id', title: 'Orden de compra · Sonder', loadComponent: () => import('./features/orders/order-page').then((m) => m.OrderPage) },
       { path: 'invitaciones', title: 'Empresas · Sonder', loadComponent: () => import('./features/portal/invitations-page').then((m) => m.InvitationsPage) },
       { path: 'perfil', title: 'Perfil · Sonder', loadComponent: () => import('./features/portal/profile-page').then((m) => m.ProfilePage) },
     ],

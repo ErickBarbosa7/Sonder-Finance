@@ -11,6 +11,7 @@ export interface PurchaseRequest {
   justification: string | null;
   priority: Priority;
   status: RequestStatus;
+  purchase_order_id?: number | null;
   needed_by: string;
   total_estimated: string;
   created_at: string;
