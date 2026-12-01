@@ -1,7 +1,8 @@
 ﻿import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { LucideArrowRight, LucideChevronDown } from '@lucide/angular';
 import { RouterLink } from '@angular/router';
-import { LoginModal } from './login-modal';
+import { AccessModal } from './access/access-modal';
+import { AccessRequest, AccountType } from './access/access-state';
 import { environment } from '../environments/environment';
 
 interface Step {
@@ -39,7 +40,7 @@ function money(value: number): string {
 @Component({
   selector: 'app-home',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, LucideArrowRight, LucideChevronDown, LoginModal],
+  imports: [RouterLink, LucideArrowRight, LucideChevronDown, AccessModal],
   host: { style: 'display: block; background: var(--as-bg);' },
   template: `
     <a
@@ -164,7 +165,7 @@ function money(value: number): string {
                 ¿Ya tienes cuenta?
                 <button
                   type="button"
-                  (click)="loginApp.set('business')"
+                  (click)="open('entrar', 'business')"
                   class="font-medium transition-colors sd-link"
                   style="color: var(--as-accent);"
                 >Inicia sesión</button>
@@ -412,24 +413,26 @@ function money(value: number): string {
       <div class="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-6 px-5 py-10 lg:px-12">
         <p class="font-bold" style="color: var(--as-text); letter-spacing: -0.025em;">Sonder</p>
         <nav aria-label="Accesos" class="flex flex-wrap gap-6 text-sm" style="color: var(--as-text-secondary);">
-          <button type="button" (click)="loginApp.set('business')" class="transition-colors sd-link" style="color: var(--as-text-secondary);">Iniciar sesión</button>
+          <button type="button" (click)="open('entrar', 'business')" class="transition-colors sd-link" style="color: var(--as-text-secondary);">Iniciar sesión</button>
           <a [href]="suppliersUrl + '/registro'" class="transition-colors sd-link" style="color: var(--as-text-secondary);">Registro de proveedores</a>
         </nav>
         <p class="w-full text-xs" style="color: var(--as-text-secondary);">© {{ year }} Sonder</p>
       </div>
     </footer>
 
-    <app-login-modal [(app)]="loginApp" />
+    <app-access-modal [(request)]="access" />
   `,
 })
 export class HomePage {
   protected readonly suppliersUrl = environment.suppliersUrl;
   protected readonly year = new Date().getFullYear();
-  protected readonly loginApp = signal<'business' | 'suppliers' | null>(null);
+  protected readonly access = signal<AccessRequest | null>(null);
 
-  protected openModal(app: 'business' | 'suppliers', dropdown: HTMLDetailsElement) {
+  protected open(view: AccessRequest['view'], type: AccountType) { this.access.set({ view, type }); }
+
+  protected openModal(app: AccountType, dropdown: HTMLDetailsElement) {
     dropdown.removeAttribute('open');
-    this.loginApp.set(app);
+    this.open('entrar', app);
   }
   protected readonly money = money;
   protected readonly estimateText = money(ESTIMATED);
