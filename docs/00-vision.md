@@ -13,7 +13,7 @@ El núcleo diferenciador es **cotizaciones y comparación de proveedores**. Soli
 
 | Persona | App | Objetivo principal | Frustración actual |
 |---------|-----|--------------------|--------------------|
-| Empleado solicitante (ej. residente de obra) | Mobile | Pedir material rápido desde campo y saber cuándo llega | No sabe si su pedido avanzó |
+| Empleado solicitante | Mobile | Pedir lo que necesita rápido desde el celular y saber cuándo llega | No sabe si su pedido avanzó |
 | Comprador | Business | Conseguir mejor precio y cerrar órdenes | Comparar cotizaciones en Excel |
 | Administrador | Business | Configurar la empresa y autorizar compras sin perder tiempo | Sin visibilidad del gasto; solicitudes dispersas en chats |
 | Proveedor | Suppliers | Recibir solicitudes y vender | Cotizaciones por correo sin seguimiento |
