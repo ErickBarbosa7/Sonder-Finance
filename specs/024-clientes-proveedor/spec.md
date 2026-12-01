@@ -1,6 +1,6 @@
 # 024 · Clientes del proveedor
 
-**Estado:** Borrador · **Apps:** Suppliers, API · **Depende de:** 004, 016 · **Entregable:** 2 (Sonder Proveedores)
+**Estado:** Aprobada · **Apps:** Suppliers, API · **Depende de:** 004, 016 · **Entregable:** 2 (Sonder Proveedores)
 
 ## Objetivo
 Que el proveedor vea con qué empresas trabaja y cómo va con cada una.

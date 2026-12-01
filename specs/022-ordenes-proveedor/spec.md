@@ -1,6 +1,6 @@
 # 022 · Órdenes y entregas del proveedor
 
-**Estado:** Borrador · **Apps:** Suppliers, API · **Depende de:** 006 · **Entregable:** 2 (Sonder Proveedores)
+**Estado:** Aprobada · **Apps:** Suppliers, API · **Depende de:** 006 · **Entregable:** 2 (Sonder Proveedores)
 
 ## Objetivo
 Que el proveedor dé seguimiento a cada orden hasta la entrega y sepa qué recibió su cliente.
