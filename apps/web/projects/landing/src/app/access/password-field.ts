@@ -31,7 +31,7 @@ export class PasswordField {
   readonly label = input('Contraseña');
   readonly autocomplete = input('current-password');
   readonly hint = input<string>();
-  readonly error = input<string | null>(null);
+  readonly error = input<string | null | undefined>(null);
   readonly value = model('');
   protected readonly show = signal(false);
 }

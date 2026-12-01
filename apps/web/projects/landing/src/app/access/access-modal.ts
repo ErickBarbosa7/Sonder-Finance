@@ -1,10 +1,11 @@
 import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, model, signal, viewChild } from '@angular/core';
 import { LucideX } from '@lucide/angular';
-import { environment } from '../../environments/environment';
 import { AccessRequest, AccessView, AccountType, TYPE_OPTIONS, footerLinks, typeLabel, viewCopy } from './access-state';
+import { CompanySignupForm } from './company-signup-form';
 import { ForgotForm } from './forgot-form';
 import { LoginForm } from './login-form';
 import { ResetForm } from './reset-form';
+import { SupplierSignupForm } from './supplier-signup-form';
 
 /**
  * Modal único de acceso (spec 029): entrar, crear cuenta y recuperar contraseña en el mismo lugar.
@@ -13,7 +14,7 @@ import { ResetForm } from './reset-form';
 @Component({
   selector: 'app-access-modal',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [LucideX, LoginForm, ForgotForm, ResetForm],
+  imports: [LucideX, LoginForm, ForgotForm, ResetForm, CompanySignupForm, SupplierSignupForm],
   host: { '(document:keydown.escape)': 'close()' },
   template: `
     <dialog #dialog class="m-auto w-full max-w-md rounded-2xl p-0 max-sm:m-0 max-sm:h-dvh max-sm:max-h-dvh max-sm:max-w-none max-sm:rounded-none"
@@ -65,7 +66,7 @@ import { ResetForm } from './reset-form';
             <app-reset-form [token]="request()?.token ?? ''" [email]="request()?.email ?? ''" [type]="type()" [volver]="request()?.volver" (signIn)="go('entrar')" />
           }
           @case ('crear') {
-            <a [href]="type() === 'suppliers' ? suppliersUrl + '/registro' : '/crear-cuenta'" class="sd-link text-sm font-medium" style="color: var(--as-accent);">Continuar con el registro</a>
+            @if (type() === 'suppliers') { <app-supplier-signup-form (go)="go($event)" /> } @else { <app-company-signup-form (go)="go($event)" /> }
           }
         }
 
@@ -85,7 +86,6 @@ export class AccessModal {
   protected readonly view = signal<AccessView>('entrar');
   protected readonly type = signal<AccountType>('business');
   protected readonly typeOptions = TYPE_OPTIONS;
-  protected readonly suppliersUrl = environment.suppliersUrl;
   protected readonly tabs: { view: AccessView; label: string }[] = [
     { view: 'entrar', label: 'Iniciar sesión' },
     { view: 'crear', label: 'Crear cuenta' },
