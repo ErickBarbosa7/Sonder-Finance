@@ -96,3 +96,7 @@ Bloque de fecha (día grande y mes) + descripción + folio · proveedor + badge 
 
 ## Qué NO copiar
 Marca, nombres, logotipos ni textos de las referencias. Solo patrones de layout y jerarquía.
+
+## Landing y acceso (spec 025)
+
+Landing, login y registro adoptan la paleta Alpine Sage (DM Sans/DM Mono, `--bg`, `--accent`). Tokens y reglas en `design/alpine-sage.md`; fuente de verdad técnica en `ui/src/lib/styles/sonder.css`.

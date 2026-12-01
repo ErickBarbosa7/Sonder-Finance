@@ -38,9 +38,10 @@ Quitar el aspecto de plantilla genérica de `/`, `/iniciar-sesion` y `/crear-cue
 
 ## UX
 
-- Fondo `slate-50`, superficie blanca, tinta `navy-900`, acento `primary-600`.
-- Reglas `slate-200` de 1 px. Radios 8–12 px. Sombras solo en menús flotantes.
-- Inter con escala 14/16/20/28/40. Números `tabular-nums` en montos.
+- Paleta Alpine Sage (Mineral Alpino y Pine Sage), definida en `ui/src/lib/styles/sonder.css`: fondo `--bg`, superficies `--surface`/`--card-solid`, acento `--accent` solo para CTA, estado activo y ganador. Reparto 60-30-10. Detalle en `design/alpine-sage.md`.
+- Reglas de 1 px con `--border`. Radios 8–12 px. Sombras solo en menús flotantes.
+- DM Sans para texto y DM Mono para montos y folios. Escala 14/16/20/28/40. Números `tabular-nums` en montos.
+- Modo oscuro (Basalto y Salvia): los tokens Alpine Sage se restauran en el bloque `html.dark` de `sonder.css`, no en `styles.css` de cada app.
 - La maqueta del comparador imita la franja de KPIs, el veredicto y las barras de `comparison-page.ts`.
 - “Qué bueno verte.”, “Compara cotizaciones sin hacer cuentas” y frases similares quedan fuera.
 

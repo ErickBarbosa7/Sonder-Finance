@@ -14,4 +14,4 @@
 - [x] T12 Corregir contraste en `auth-aside.ts`: label de app, números de paso (`#48634b` ratio ~2.4 — falla WCAG AA) y pie con `rgba(...,0.6)` ilelegible sobre `#0c100e` (CA-8).
 - [x] T13 Aislar tokens Alpine Sage del override `html.dark` de `sonder.css`: `html.dark` sobreescribe `--surface: #121b2e` (sonder), que tenía mayor especificidad que `:root`; fix en `styles.css` con bloque `html.dark` propio que restaura tokens Alpine Sage.
 - [x] T15 Mover tokens Alpine Sage a `sonder.css` (fuente de verdad global) y manejar dark-mode override ahí; eliminar duplicados de `styles.css` de landing.
-- [ ] T14 Actualizar sección UX de esta spec y `design/design.md` con tokens Alpine Sage adoptados (DM Sans/Mono, `--bg`, `--accent`, paleta Mineral Alpino y Pine Sage).
+- [x] T14 Actualizar sección UX de esta spec y `design/design.md` con tokens Alpine Sage adoptados (DM Sans/Mono, `--bg`, `--accent`, paleta Mineral Alpino y Pine Sage).
