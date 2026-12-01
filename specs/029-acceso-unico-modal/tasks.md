@@ -6,6 +6,6 @@
 - [x] T4 `company-signup-form.ts` en el modal conservando pasos y validación (CA-3).
 - [x] T5 `supplier-signup-form.ts` en 3 pasos (CA-4).
 - [x] T6 Rutas de la landing y accesos de `home.ts` abren el modal en la vista correcta (CA-1, CA-9).
-- [ ] T7 Redirecciones de Business y Suppliers a la landing, incluidos los enlaces de correo (CA-6).
-- [ ] T8 Eliminar pantallas viejas y componentes sin uso (CA-10).
-- [ ] T9 Notas en specs 004, 011, 019 y 025; `docs/04-ux-ui.md`; revisión a 390 y 1440 px, claro y oscuro (CA-8).
+- [x] T7 Redirecciones de Business y Suppliers a la landing, incluidos los enlaces de correo (CA-6).
+- [x] T8 Eliminar pantallas viejas y componentes sin uso (CA-10).
+- [x] T9 Notas en specs 004, 011, 019 y 025; `docs/04-ux-ui.md`; revisión a 390 y 1440 px, claro y oscuro (CA-8).

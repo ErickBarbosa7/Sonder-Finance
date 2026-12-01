@@ -2,6 +2,8 @@
 
 **Estado:** Hecha (pedida por Erick el 2026-11-30: "que no se ocupe un seed") · **Apps:** Landing, Business, API · **Depende de:** 001, 009, 018
 
+> **Actualizado por la spec 029:** el acceso (entrar, crear cuenta y recuperar contraseña) ahora vive en un solo modal de la landing. El registro de empresa (CA-1 a CA-3) ya no es una página: son los mismos dos pasos dentro del modal.
+
 ## Objetivo
 Que cualquier empresa empiece a usar Sonder sola, desde la landing, sin que nadie cargue datos por ella: crea su cuenta, entra y una lista de primeros pasos la guía hasta su primera compra. El sistema arranca en producción solo con migraciones (sin seeders).
 

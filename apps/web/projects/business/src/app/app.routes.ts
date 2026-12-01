@@ -1,16 +1,12 @@
 import { Routes } from '@angular/router';
-import { authGuard, guestGuard } from 'ui';
-
-const PRODUCT = { product: 'Business' };
+import { authGuard, landingRedirect } from 'ui';
 
 export const routes: Routes = [
   { path: 'entrar', title: 'Entrando · Sonder', loadComponent: () => import('./core/auth-pages').then((m) => m.HandoffPage) },
-  { path: 'login', title: 'Iniciar sesión · Sonder', canActivate: [guestGuard], data: PRODUCT,
-    loadComponent: () => import('./core/auth-pages').then((m) => m.LoginPage) },
-  { path: 'recuperar', title: 'Recuperar acceso · Sonder', canActivate: [guestGuard],
-    loadComponent: () => import('./core/auth-pages').then((m) => m.ForgotPage) },
-  { path: 'restablecer', title: 'Nueva contraseña · Sonder',
-    loadComponent: () => import('./core/auth-pages').then((m) => m.ResetPage) },
+  // Spec 029: el acceso vive en el modal de la landing; estas rutas solo redirigen (los correos viejos siguen sirviendo).
+  { path: 'login', canActivate: [landingRedirect('business', 'entrar')], children: [] },
+  { path: 'recuperar', canActivate: [landingRedirect('business', 'recuperar')], children: [] },
+  { path: 'restablecer', canActivate: [landingRedirect('business', 'restablecer')], children: [] },
   {
     path: '',
     canActivate: [authGuard],

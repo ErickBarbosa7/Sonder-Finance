@@ -125,3 +125,10 @@ El `sd-shell` muestra bajo el logo un bloque "Panel de **Proveedores**" (ícono 
 - Suppliers, Empresas: pestañas Mis clientes, Invitaciones, Descubrir y Enviadas. Descubrir lista empresas visibles con "Pedir conexión" y un mensaje de hasta 300 caracteres.
 - Business, Mi empresa: interruptor "Visible para proveedores" (apagado por defecto, solo admin) con categorías que compra y una descripción corta.
 - Business, Proveedores: pestaña Solicitudes con Aceptar y Rechazar (admin y comprador).
+
+## Acceso único (spec 029)
+- Entrar, crear cuenta y recuperar contraseña viven en un solo modal de la landing. Dos pestañas (Iniciar sesión, Crear cuenta) y un selector de tipo: «Soy una empresa y quiero comprar» o «Soy un proveedor y quiero vender».
+- Crear cuenta de empresa: 2 pasos. Crear cuenta de proveedor: 3 pasos cortos (tu cuenta, tu negocio, qué vendes).
+- Los textos dicen qué va a pasar («Entra a tu cuenta», «¿Aún no tienes cuenta? Crea tu cuenta de proveedor»). No se usan etiquetas internas como «Proveedor nuevo».
+- Business y Suppliers ya no tienen pantallas de acceso: `/login`, `/registro`, `/recuperar` y `/restablecer` redirigen a la landing conservando token, correo y `volver`.
+- En móvil el modal ocupa toda la pantalla y se desplaza.
