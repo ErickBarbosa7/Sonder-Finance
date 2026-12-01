@@ -5,7 +5,7 @@ import {
   MoneyPipe, RelativePipe, SdDatePipe, SdEmptyState, SdPageHeader, SdSkeleton, SdHelp,
   SdListToolbar, SdRecordList, SdRecordRow,
 } from 'ui';
-import { STATE_CLASS, SupplierRfqsApi, supplierRfqState } from './rfqs.api';
+import { RFQ_FILTERS, RfqFilter, STATE_CLASS, SupplierRfqsApi, rfqMatchesFilter, supplierRfqState } from './rfqs.api';
 import { filterByQuery } from '../../core/search';
 
 @Component({
@@ -17,7 +17,17 @@ import { filterByQuery } from '../../core/search';
     <sd-page-header title="Cotizaciones" description="Lo que tus clientes quieren comprar. Responde antes de la fecha límite."><sd-help topic="rfqs" /></sd-page-header>
 
     <sd-list-toolbar [(search)]="query" [count]="rows().length ? filtered().length : undefined" countLabel="solicitudes"
-      searchPlaceholder="Empresa, folio o título…" searchLabel="Buscar cotizaciones" />
+      searchPlaceholder="Empresa, folio o título…" searchLabel="Buscar cotizaciones">
+      <div toolbarFilters class="flex flex-wrap gap-2" role="group" aria-label="Filtrar por estado">
+        @for (f of filters; track f.id) {
+          <button type="button" (click)="filter.set(f.id)" [attr.aria-pressed]="filter() === f.id"
+            class="rounded-full px-3 py-1.5 text-sm font-medium ring-1 ring-inset transition-colors"
+            [class]="filter() === f.id ? 'bg-primary-600 text-white ring-primary-600' : 'bg-white text-slate-600 ring-slate-300 hover:bg-slate-50'">
+            {{ f.label }} <span class="tabular opacity-80">{{ counts()[f.id] }}</span>
+          </button>
+        }
+      </div>
+    </sd-list-toolbar>
 
     @if (list.isLoading() && !list.hasValue()) {
       <div class="space-y-px overflow-hidden rounded-[var(--radius-card)] border border-slate-200">
@@ -28,9 +38,9 @@ import { filterByQuery } from '../../core/search';
         <svg emptyIcon lucideInbox size="22"></svg>
       </sd-empty-state>
     } @else if (filtered().length === 0) {
-      <sd-empty-state title="Sin resultados" [description]="'Ninguna solicitud coincide con «' + query() + '».'">
+      <sd-empty-state title="Sin resultados" [description]="query().trim() ? 'Ninguna solicitud coincide con «' + query() + '».' : 'No tienes solicitudes en este filtro.'">
         <svg emptyIcon lucideInbox size="22"></svg>
-        <button emptyAction class="mt-4 text-sm font-medium text-primary-700 hover:underline" type="button" (click)="query.set('')">Limpiar búsqueda</button>
+        <button emptyAction class="mt-4 text-sm font-medium text-primary-700 hover:underline" type="button" (click)="query.set(''); filter.set('todas')">Ver todas</button>
       </sd-empty-state>
     } @else {
       <sd-record-list>
@@ -64,8 +74,13 @@ export class RfqsPage {
   protected readonly list = rxResource({ stream: () => this.api.list() });
   protected readonly rows = computed(() => this.list.value()?.data ?? []);
   protected readonly query = signal('');
+  protected readonly filters = RFQ_FILTERS;
+  protected readonly filter = signal<RfqFilter>('todas');
+  protected readonly counts = computed(() => Object.fromEntries(
+    RFQ_FILTERS.map((f) => [f.id, this.rows().filter((r) => rfqMatchesFilter(r, f.id)).length]),
+  ) as Record<RfqFilter, number>);
   protected readonly filtered = computed(() =>
-    filterByQuery(this.rows(), this.query(), (r) => [r.company.name, r.folio, r.title]),
+    filterByQuery(this.rows().filter((r) => rfqMatchesFilter(r, this.filter())), this.query(), (r) => [r.company.name, r.folio, r.title]),
   );
   protected readonly state = supplierRfqState;
   protected cls(r: Parameters<typeof supplierRfqState>[0]) { return STATE_CLASS[supplierRfqState(r).tone]; }
