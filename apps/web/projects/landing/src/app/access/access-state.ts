@@ -14,8 +14,8 @@ export interface AccessRequest {
 }
 
 export const TYPE_OPTIONS: { value: AccountType; title: string; hint: string }[] = [
-  { value: 'business', title: 'Soy una empresa y quiero comprar', hint: 'Pide cotizaciones y compara proveedores.' },
-  { value: 'suppliers', title: 'Soy un proveedor y quiero vender', hint: 'Recibe solicitudes y envía cotizaciones. Es gratis.' },
+  { value: 'business', title: 'Soy una empresa y quiero comprar', hint: 'Pides cotizaciones y comparas proveedores.' },
+  { value: 'suppliers', title: 'Soy un proveedor y quiero vender', hint: 'Recibes solicitudes y envías cotizaciones.' },
 ];
 
 const ROUTE_VIEWS: Record<string, AccessView> = {
@@ -30,15 +30,11 @@ export function normalizeType(value?: string | null): AccountType {
   return value === 'suppliers' || value === 'proveedores' ? 'suppliers' : 'business';
 }
 
-export function typeLabel(type: AccountType): string {
-  return type === 'suppliers' ? 'Acceso para proveedores' : 'Acceso para empresas';
-}
-
 /** Título y frase de cada paso: dicen qué va a pasar (CA-7). */
 export function viewCopy(view: AccessView, type: AccountType, invite = false): { title: string; subtitle: string } {
   switch (view) {
     case 'entrar':
-      return { title: 'Entra a tu cuenta', subtitle: 'Usa el correo y la contraseña con los que te registraste.' };
+      return { title: 'Entra a tu cuenta', subtitle: 'Sirve para empresas y proveedores. Usa el correo con el que te registraste.' };
     case 'crear':
       return type === 'suppliers'
         ? { title: 'Crea tu cuenta de proveedor', subtitle: 'Es gratis. Las empresas te encuentran y te piden cotizaciones.' }

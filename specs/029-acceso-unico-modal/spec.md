@@ -13,7 +13,7 @@ Esta spec reemplaza lo de 011 (pantallas de acceso de cada app), el login por p�
 
 ## Criterios de aceptación
 **CA-1** Dado la landing, Cuando toco "Iniciar sesión" o "Crear cuenta", Entonces se abre el mismo modal sobre la página, sin cambiar de ventana. Las dos acciones son pestañas del mismo modal.
-**CA-2** Dado el modal, Entonces pregunta primero qué tipo de cuenta es con dos opciones: "Soy una empresa y quiero comprar" y "Soy un proveedor y quiero vender". Entrar a una app desde la landing abre el modal ya en el tipo correcto.
+**CA-2** Dado "Crear cuenta", Entonces pregunta qué tipo de cuenta es con dos opciones: "Soy una empresa y quiero comprar" y "Soy un proveedor y quiero vender", con el tipo ya marcado si venías de un acceso concreto. "Iniciar sesión" no pregunta el tipo: es un solo formulario para todos, y la cuenta decide a qué app entra.
 **CA-3** Dado "Crear cuenta" como empresa, Entonces el modal conserva los dos pasos, la barra de progreso, la fuerza de contraseña y la validación en línea de la spec 019, y al terminar entra a Business.
 **CA-4** Dado "Crear cuenta" como proveedor, Entonces el modal pide en pasos tu cuenta y los datos de tu negocio (nombre comercial, RFC, razón social, contacto, ciudad y qué vendes), con las reglas de la spec 004, y al terminar entra a Suppliers.
 **CA-5** Dado "¿Olvidaste tu contraseña?", Entonces el modal pasa a un paso para pedir el enlace y vuelve a "Iniciar sesión" con un enlace claro. El enlace del correo (`/restablecer?token=…`) abre el modal ya en el paso de nueva contraseña.
@@ -29,7 +29,8 @@ Esta spec reemplaza lo de 011 (pantallas de acceso de cada app), el login por p�
 - RN-3 El token nunca viaja en la query, solo en el fragmento.
 
 ## UX
-- Pestañas "Iniciar sesión" y "Crear cuenta" arriba; debajo, el selector de tipo de cuenta.
+- Pestañas "Iniciar sesión" y "Crear cuenta" arriba, con subrayado; el selector de tipo aparece solo al crear cuenta.
+- Sin etiquetas decorativas ni mayúsculas espaciadas: marca "Sonder" arriba, título, una frase y el formulario.
 - Mismo tono visual Alpine Sage del modal actual.
 - Registro de proveedor en 3 pasos cortos para que quepa bien en el modal.
 

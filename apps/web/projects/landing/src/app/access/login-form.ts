@@ -22,7 +22,7 @@ interface LoginResponse { token: string; user: { type: 'company' | 'supplier' } 
       <div>
         <label for="access-email" class="mb-1.5 block text-sm font-medium" style="color: var(--as-text);">Correo electrónico</label>
         <input id="access-email" name="email" type="email" autocomplete="email" [(ngModel)]="email"
-          [placeholder]="type() === 'suppliers' ? 'ventas@tuempresa.com' : 'nombre@empresa.com'"
+          placeholder="nombre@empresa.com"
           class="sd-input block h-11 w-full px-3.5 text-[15px] transition-all"
           style="background: var(--as-surface); border: 1px solid var(--as-border-strong); border-radius: 8px; color: var(--as-text);" />
       </div>

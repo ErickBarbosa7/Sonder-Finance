@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, model, signal, viewChild } from '@angular/core';
 import { LucideX } from '@lucide/angular';
-import { AccessRequest, AccessView, AccountType, TYPE_OPTIONS, footerLinks, typeLabel, viewCopy } from './access-state';
+import { AccessRequest, AccessView, AccountType, TYPE_OPTIONS, footerLinks, viewCopy } from './access-state';
 import { CompanySignupForm } from './company-signup-form';
 import { ForgotForm } from './forgot-form';
 import { LoginForm } from './login-form';
@@ -17,64 +17,71 @@ import { SupplierSignupForm } from './supplier-signup-form';
   imports: [LucideX, LoginForm, ForgotForm, ResetForm, CompanySignupForm, SupplierSignupForm],
   host: { '(document:keydown.escape)': 'close()' },
   template: `
-    <dialog #dialog class="m-auto w-full max-w-md rounded-2xl p-0 max-sm:m-0 max-sm:h-dvh max-sm:max-h-dvh max-sm:max-w-none max-sm:rounded-none"
+    <dialog #dialog class="m-auto w-full max-w-[26rem] rounded-2xl p-0 max-sm:m-0 max-sm:h-dvh max-sm:max-h-dvh max-sm:max-w-none max-sm:rounded-none"
       style="background: var(--as-card); border: 1px solid var(--as-border); box-shadow: var(--as-shadow); max-height: min(92dvh, 46rem);"
       aria-labelledby="access-title" (click)="onBackdropClick($event)" (close)="request.set(null)">
-      <div class="max-h-[inherit] overflow-y-auto p-6 sm:p-8">
-        <div class="mb-5 flex items-start justify-between gap-3">
-          <div>
-            <p class="text-xs font-medium uppercase tracking-[0.16em]" style="color: var(--as-accent);">{{ label() }}</p>
-            <h2 id="access-title" class="mt-1 font-bold" style="color: var(--as-text); font-size: 1.5rem; letter-spacing: -0.03em; line-height: 1.15;">{{ copy().title }}</h2>
-            <p class="mt-1.5 text-sm" style="color: var(--as-text-secondary);">{{ copy().subtitle }}</p>
-          </div>
-          <button type="button" (click)="close()" aria-label="Cerrar" class="mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg transition-colors"
-            style="color: var(--as-text-secondary); border: 1px solid var(--as-border);">
-            <svg lucideX size="15"></svg>
+      <div class="max-h-[inherit] overflow-y-auto">
+        <div class="flex items-center justify-between px-6 pt-5 sm:px-8">
+          <span class="text-base font-bold" style="color: var(--as-text); letter-spacing: -0.03em;">Sonder</span>
+          <button type="button" (click)="close()" aria-label="Cerrar" class="grid size-9 place-items-center rounded-lg transition-colors sd-link" style="color: var(--as-text-secondary);">
+            <svg lucideX size="18"></svg>
           </button>
         </div>
 
-        @if (showTabs()) {
-          <div role="tablist" aria-label="Acceso" class="mb-4 grid grid-cols-2 rounded-full p-1" style="background: var(--as-surface); border: 1px solid var(--as-border);">
-            @for (t of tabs; track t.view) {
-              <button type="button" role="tab" [attr.aria-selected]="view() === t.view" (click)="go(t.view)"
-                class="h-9 rounded-full text-sm font-semibold transition-colors"
-                [style.background]="view() === t.view ? 'var(--as-accent)' : 'transparent'"
-                [style.color]="view() === t.view ? 'var(--as-accent-text)' : 'var(--as-text-secondary)'">{{ t.label }}</button>
-            }
-          </div>
+        <div class="px-6 pb-8 pt-3 sm:px-8">
+          @if (showTabs()) {
+            <div role="tablist" aria-label="Acceso" class="mb-6 flex gap-6" style="border-bottom: 1px solid var(--as-border);">
+              @for (t of tabs; track t.view) {
+                <button type="button" role="tab" [attr.aria-selected]="view() === t.view" (click)="go(t.view)"
+                  class="-mb-px pb-2.5 text-sm font-semibold transition-colors"
+                  [style.color]="view() === t.view ? 'var(--as-text)' : 'var(--as-text-secondary)'"
+                  [style.border-bottom]="view() === t.view ? '2px solid var(--as-accent)' : '2px solid transparent'">{{ t.label }}</button>
+              }
+            </div>
+          }
 
-          <fieldset class="mb-5">
-            <legend class="sr-only">Tipo de cuenta</legend>
-            <div class="grid gap-2">
+          <h2 id="access-title" class="font-bold" style="color: var(--as-text); font-size: 1.5rem; letter-spacing: -0.03em; line-height: 1.2;">{{ copy().title }}</h2>
+          <p class="mt-2 text-[15px] leading-relaxed" style="color: var(--as-text-secondary);">{{ copy().subtitle }}</p>
+
+          @if (view() === 'crear') {
+            <div role="radiogroup" aria-label="Tipo de cuenta" class="mt-6 grid gap-2.5">
               @for (o of typeOptions; track o.value) {
-                <button type="button" (click)="type.set(o.value)" [attr.aria-pressed]="type() === o.value"
-                  class="rounded-xl px-4 py-3 text-left transition-colors"
-                  [style.background]="type() === o.value ? 'var(--as-accent-soft)' : 'transparent'"
-                  [style.border]="type() === o.value ? '1px solid var(--as-accent)' : '1px solid var(--as-border-strong)'">
-                  <span class="block text-sm font-semibold" style="color: var(--as-text);">{{ o.title }}</span>
-                  <span class="mt-0.5 block text-xs" style="color: var(--as-text-secondary);">{{ o.hint }}</span>
+                <button type="button" role="radio" [attr.aria-checked]="type() === o.value" (click)="type.set(o.value)"
+                  class="flex items-start gap-3 rounded-xl px-4 py-3.5 text-left transition-colors"
+                  [style.background]="type() === o.value ? 'var(--as-surface)' : 'transparent'"
+                  [style.border]="type() === o.value ? '1.5px solid var(--as-accent)' : '1.5px solid var(--as-border-strong)'">
+                  <span class="mt-0.5 grid size-[18px] shrink-0 place-items-center rounded-full" aria-hidden="true"
+                    [style.border]="type() === o.value ? '1.5px solid var(--as-accent)' : '1.5px solid var(--as-border-strong)'">
+                    @if (type() === o.value) { <span class="size-2.5 rounded-full" style="background: var(--as-accent);"></span> }
+                  </span>
+                  <span>
+                    <span class="block text-[15px] font-semibold" style="color: var(--as-text);">{{ o.title }}</span>
+                    <span class="mt-0.5 block text-sm" style="color: var(--as-text-secondary);">{{ o.hint }}</span>
+                  </span>
                 </button>
               }
             </div>
-          </fieldset>
-        }
+          }
 
-        @switch (view()) {
-          @case ('entrar') { <app-login-form [type]="type()" [volver]="request()?.volver" /> }
-          @case ('recuperar') { <app-forgot-form /> }
-          @case ('restablecer') {
-            <app-reset-form [token]="request()?.token ?? ''" [email]="request()?.email ?? ''" [type]="type()" [volver]="request()?.volver" (signIn)="go('entrar')" />
-          }
-          @case ('crear') {
-            @if (type() === 'suppliers') { <app-supplier-signup-form (go)="go($event)" /> } @else { <app-company-signup-form (go)="go($event)" /> }
-          }
-        }
+          <div [class]="view() === 'crear' ? 'mt-7' : 'mt-6'">
+            @switch (view()) {
+              @case ('entrar') { <app-login-form [type]="type()" [volver]="request()?.volver" /> }
+              @case ('recuperar') { <app-forgot-form /> }
+              @case ('restablecer') {
+                <app-reset-form [token]="request()?.token ?? ''" [email]="request()?.email ?? ''" [type]="type()" [volver]="request()?.volver" (signIn)="go('entrar')" />
+              }
+              @case ('crear') {
+                @if (type() === 'suppliers') { <app-supplier-signup-form (go)="go($event)" /> } @else { <app-company-signup-form (go)="go($event)" /> }
+              }
+            }
+          </div>
 
-        <ul class="mt-5 space-y-2 text-center text-sm" style="color: var(--as-text-secondary);">
-          @for (l of links(); track l.view) {
-            <li><button type="button" (click)="go(l.view)" class="font-medium sd-link" style="color: var(--as-accent);">{{ l.label }}</button></li>
-          }
-        </ul>
+          <ul class="mt-6 space-y-2 text-sm" style="color: var(--as-text-secondary);">
+            @for (l of links(); track l.view) {
+              <li><button type="button" (click)="go(l.view)" class="font-medium underline underline-offset-4 sd-link" style="color: var(--as-text-secondary);">{{ l.label }}</button></li>
+            }
+          </ul>
+        </div>
       </div>
     </dialog>
   `,
@@ -91,7 +98,6 @@ export class AccessModal {
     { view: 'crear', label: 'Crear cuenta' },
   ];
   protected readonly showTabs = computed(() => this.view() === 'entrar' || this.view() === 'crear');
-  protected readonly label = computed(() => typeLabel(this.type()));
   protected readonly copy = computed(() => viewCopy(this.view(), this.type(), !!this.request()?.invite));
   protected readonly links = computed(() => footerLinks(this.view(), this.type()));
 

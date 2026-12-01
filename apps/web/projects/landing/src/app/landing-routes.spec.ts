@@ -25,7 +25,6 @@ describe('landing routes open the access modal (spec 029 · CA-9)', () => {
     const el = await visit('/iniciar-sesion?app=suppliers&volver=%2Frfqs');
     expect(el.querySelector('dialog')?.hasAttribute('open')).toBe(true);
     expect(el.querySelector('dialog')?.textContent).toContain('Entra a tu cuenta');
-    expect(el.querySelector('dialog')?.textContent).toContain('Acceso para proveedores');
   }, 30_000); // la primera ruta carga el componente de forma diferida
 
   it('/crear-cuenta opens create account', async () => {

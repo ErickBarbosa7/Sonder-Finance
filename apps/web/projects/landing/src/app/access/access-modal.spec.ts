@@ -29,13 +29,26 @@ describe('AccessModal (spec 029)', () => {
     expect(tabs).toEqual(['Iniciar sesión', 'Crear cuenta']);
   });
 
-  it('CA-2 asks the account type and respects the requested one', () => {
-    const { text, el } = open({ view: 'entrar', type: 'suppliers' });
-    expect(text()).toContain('Soy una empresa y quiero comprar');
-    expect(text()).toContain('Soy un proveedor y quiero vender');
-    expect(text()).toContain('Acceso para proveedores');
-    const pressed = [...el.querySelectorAll('button[aria-pressed="true"]')].map((b) => b.textContent);
-    expect(pressed.join(' ')).toContain('Soy un proveedor y quiero vender');
+  it('CA-2 asks the account type only when creating an account, in plain sentences', () => {
+    const { text, el } = open({ view: 'crear', type: 'suppliers' });
+    const options = [...el.querySelectorAll('[role="radio"]')];
+    expect(options.map((o) => o.querySelector('.font-semibold')?.textContent?.trim())).toEqual(['Soy una empresa y quiero comprar', 'Soy un proveedor y quiero vender']);
+    expect(options.map((o) => o.getAttribute('aria-checked'))).toEqual(['false', 'true']);
+    expect(text()).toContain('Crea tu cuenta de proveedor');
+  });
+
+  it('CA-2 signing in needs no account type: one form for everyone', () => {
+    const { el, text } = open({ view: 'entrar', type: 'suppliers' });
+    expect(el.querySelector('[role="radiogroup"]')).toBeNull();
+    expect(text()).toContain('Sirve para empresas y proveedores');
+  });
+
+  it('CA-2 choosing the other type changes the form', () => {
+    const { el, text, f } = open({ view: 'crear', type: 'business' });
+    expect(text()).toContain('Crea la cuenta de tu empresa');
+    (el.querySelectorAll('[role="radio"]')[1] as HTMLButtonElement).click();
+    f.detectChanges();
+    expect(text()).toContain('Crea tu cuenta de proveedor');
   });
 
   it('CA-7 uses descriptive texts and never "Proveedor nuevo"', () => {

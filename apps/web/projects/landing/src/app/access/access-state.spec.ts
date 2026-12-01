@@ -1,4 +1,4 @@
-import { AccessRequest, TYPE_OPTIONS, accessFromRoute, footerLinks, handoffUrl, normalizeType, safeReturnPath, typeLabel, viewCopy } from './access-state';
+import { AccessRequest, TYPE_OPTIONS, accessFromRoute, footerLinks, handoffUrl, normalizeType, safeReturnPath, viewCopy } from './access-state';
 
 describe('access state (spec 029)', () => {
   it('CA-2 asks the account type with plain sentences', () => {
@@ -25,11 +25,6 @@ describe('access state (spec 029)', () => {
   it('CA-5 recover and reset steps lead back to sign in', () => {
     expect(footerLinks('recuperar', 'business')[0]).toEqual({ label: 'Volver a entrar a tu cuenta', view: 'entrar' });
     expect(footerLinks('restablecer', 'suppliers')[0]!.view).toBe('entrar');
-  });
-
-  it('labels the access type', () => {
-    expect(typeLabel('suppliers')).toBe('Acceso para proveedores');
-    expect(typeLabel('business')).toBe('Acceso para empresas');
   });
 
   it('CA-9 maps the landing routes to modal views and keeps their params', () => {
