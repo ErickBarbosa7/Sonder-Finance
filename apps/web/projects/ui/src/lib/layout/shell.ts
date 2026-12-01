@@ -1,0 +1,76 @@
+import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core';
+import { RouterLink, RouterLinkActive } from '@angular/router';
+import { LucideBell, LucideDynamicIcon, LucideIcon, LucideMenu, LucideSearch } from '@lucide/angular';
+
+export interface NavItem { label: string; path: string; icon: LucideIcon; badge?: number; }
+export interface NavGroup { title: string; items: NavItem[]; }
+
+/** Layout web (ver design/design.md): sidebar clara agrupada + topbar + contenido. */
+@Component({
+  selector: 'sd-shell',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [RouterLink, RouterLinkActive, LucideDynamicIcon, LucideMenu, LucideBell, LucideSearch],
+  template: `
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2">
+      Saltar al contenido
+    </a>
+
+    @if (menuOpen()) {
+      <div class="fixed inset-0 z-30 bg-navy-950/40 lg:hidden" (click)="menuOpen.set(false)" aria-hidden="true"></div>
+    }
+
+    <aside [class.translate-x-0]="menuOpen()"
+      class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col border-r border-slate-200 bg-white transition-transform lg:translate-x-0">
+      <div class="flex h-16 items-center gap-2 px-6">
+        <span class="text-xl font-bold tracking-tight text-navy-900">sonder<span class="text-primary-600">.</span></span>
+        <span class="rounded-md bg-primary-50 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-primary-700">{{ product() }}</span>
+      </div>
+
+      <nav class="flex-1 overflow-y-auto px-3 py-2" aria-label="Principal">
+        @for (group of nav(); track group.title) {
+          <p class="mb-1 mt-5 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">{{ group.title }}</p>
+          @for (item of group.items; track item.path) {
+            <a [routerLink]="item.path" routerLinkActive="active" #rla="routerLinkActive" (click)="menuOpen.set(false)"
+              [attr.aria-current]="rla.isActive ? 'page' : null"
+              class="group relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900
+                     [&.active]:bg-primary-50 [&.active]:text-primary-700">
+              <span class="absolute inset-y-1.5 left-0 w-[3px] rounded-r bg-primary-600 opacity-0 group-[.active]:opacity-100" aria-hidden="true"></span>
+              <svg [lucideIcon]="item.icon" size="18" aria-hidden="true"></svg>
+              <span class="flex-1">{{ item.label }}</span>
+              @if (item.badge) {
+                <span class="tabular rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600 group-[.active]:bg-primary-100 group-[.active]:text-primary-700">{{ item.badge }}</span>
+              }
+            </a>
+          }
+        }
+      </nav>
+
+      <div class="border-t border-slate-200 p-4"><ng-content select="[shellUser]" /></div>
+    </aside>
+
+    <div class="lg:pl-64">
+      <header class="sticky top-0 z-20 flex h-16 items-center gap-4 border-b border-slate-200 bg-white/85 px-4 backdrop-blur sm:px-8">
+        <button type="button" class="rounded-md p-2 text-slate-600 hover:bg-slate-100 lg:hidden" (click)="menuOpen.set(true)" aria-label="Abrir menú">
+          <svg lucideMenu size="20" aria-hidden="true"></svg>
+        </button>
+        <label class="relative hidden w-full max-w-sm sm:block">
+          <span class="sr-only">Buscar</span>
+          <svg lucideSearch size="16" class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true"></svg>
+          <input type="search" placeholder="Buscar folio, proveedor…"
+            class="h-9 w-full rounded-lg bg-slate-100 pl-9 pr-12 text-sm placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-600" />
+          <kbd class="absolute right-2 top-1/2 -translate-y-1/2 rounded border border-slate-200 bg-white px-1.5 text-[11px] text-slate-500">⌘K</kbd>
+        </label>
+        <div class="flex flex-1 items-center justify-end gap-3"><ng-content select="[shellActions]" /></div>
+        <button type="button" class="relative rounded-full p-2 text-slate-600 hover:bg-slate-100" aria-label="Notificaciones">
+          <svg lucideBell size="20" aria-hidden="true"></svg>
+        </button>
+      </header>
+      <main id="main" class="mx-auto max-w-7xl px-4 py-8 sm:px-8"><ng-content /></main>
+    </div>
+  `,
+})
+export class SdShell {
+  readonly product = input.required<string>();
+  readonly nav = input.required<NavGroup[]>();
+  protected readonly menuOpen = signal(false);
+}

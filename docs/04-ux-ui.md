@@ -1,5 +1,7 @@
 # 04 · UX/UI y sistema de diseño
 
+> Dirección visual y referencias: [`design/design.md`](../design/design.md). Esa guía manda en lo visual (barra lateral clara, KPIs con ícono, tarjetas accionables).
+
 ## Principios
 1. **Claridad sobre decoración.** Cada pantalla responde: ¿dónde estoy?, ¿qué está pendiente?, ¿qué hago ahora?
 2. **Estado siempre visible.** Cada solicitud, cotización y orden muestra su estado con badge + línea de tiempo.
@@ -48,12 +50,12 @@ Inter. Escala: 12 / 14 (cuerpo web) / 16 (cuerpo móvil) / 20 / 24 / 30. Número
 Escala de 4 px (4, 8, 12, 16, 24, 32, 48). Radio: 8 px controles, 12 px tarjetas. Sombras suaves solo en elementos flotantes.
 
 ### Íconos
-Lucide (web: `lucide-angular`; Flutter: `lucide_icons_flutter`). Trazo 1.5–2 px, 20 px por defecto.
+Lucide (web: `@lucide/angular`; Flutter: `lucide_icons_flutter`). Trazo 1.5–2 px, 20 px por defecto.
 
 ## Web (Business y Suppliers)
 
 ### Layout
-- Sidebar izquierda fija (navy) colapsable + topbar con búsqueda, selector de empresa, notificaciones y avatar.
+- Sidebar izquierda fija clara (ver design/design.md) colapsable + topbar con búsqueda, selector de empresa, notificaciones y avatar.
 - Contenido máx. 1280 px. Breadcrumbs en pantallas de detalle.
 - Responsive: usable en tablet (≥ 768 px); en móvil, sidebar en drawer.
 

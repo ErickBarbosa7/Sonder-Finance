@@ -1,0 +1,26 @@
+services:
+  api:
+    build: ./apps/api/docker
+    working_dir: /var/www/api
+    volumes: [./apps/api:/var/www/api]
+    environment:
+      DB_HOST: postgres
+      MAIL_HOST: mailpit
+    ports: ["8000:8000"]
+    depends_on: [postgres, mailpit]
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: sonder
+      POSTGRES_USER: sonder
+      POSTGRES_PASSWORD: sonder
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+
+  mailpit:
+    image: axllent/mailpit
+    ports: ["1025:1025", "8025:8025"]
+
+volumes:
+  pgdata:

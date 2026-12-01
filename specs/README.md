@@ -21,7 +21,7 @@ Entonces <resultado observable>
 
 | # | Spec | Apps | Estado |
 |---|------|------|-------|
-| 000 | [Fundación del proyecto](000-fundacion/spec.md) | todas | Borrador |
+| 000 | [Fundación del proyecto](000-fundacion/spec.md) | todas | Hecha |
 | 001 | [Autenticación y empresas](001-autenticacion/spec.md) | todas | Borrador |
 | 002 | [Solicitudes de compra](002-solicitudes/spec.md) | Mobile, Business | Borrador |
 | 003 | [Aprobaciones](003-aprobaciones/spec.md) | Business, Mobile | Borrador |
