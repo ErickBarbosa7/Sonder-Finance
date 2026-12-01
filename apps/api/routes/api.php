@@ -7,7 +7,9 @@ use App\Http\Controllers\Api\V1\CompanyUserController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\DepartmentController;
 use App\Http\Controllers\Api\V1\PurchaseRequestController;
+use App\Http\Controllers\Api\V1\RfqController;
 use App\Http\Controllers\Api\V1\SupplierPortalController;
+use App\Http\Controllers\Api\V1\SupplierRfqController;
 use App\Http\Middleware\ResolveCompany;
 use App\Http\Middleware\ResolveSupplier;
 use Illuminate\Support\Facades\Route;
@@ -37,6 +39,10 @@ Route::prefix('v1')->group(function () {
         Route::get('/invitations', [SupplierPortalController::class, 'invitations']);
         Route::post('/invitations/{link}/{decision}', [SupplierPortalController::class, 'respond'])
             ->whereNumber('link')->whereIn('decision', ['accept', 'reject']);
+        Route::get('/rfqs', [SupplierRfqController::class, 'index']);
+        Route::get('/rfqs/{rfq}', [SupplierRfqController::class, 'show'])->whereNumber('rfq');
+        Route::post('/rfqs/{rfq}/quotation', [SupplierRfqController::class, 'submit'])->whereNumber('rfq');
+        Route::post('/rfqs/{rfq}/decline', [SupplierRfqController::class, 'decline'])->whereNumber('rfq');
     });
 
     // Rutas de empresa: requieren empresa activa (X-Company-Id).
@@ -60,5 +66,12 @@ Route::prefix('v1')->group(function () {
         Route::get('/supplier-directory', [CompanySupplierController::class, 'directory']);
         Route::get('/suppliers', [CompanySupplierController::class, 'index']);
         Route::post('/suppliers/{supplier}/invite', [CompanySupplierController::class, 'invite']);
+
+        Route::get('/rfqs', [RfqController::class, 'index']);
+        Route::post('/rfqs', [RfqController::class, 'store']);
+        Route::get('/rfqs/{rfq}', [RfqController::class, 'show']);
+        Route::get('/rfqs/{rfq}/comparison', [RfqController::class, 'comparison']);
+        Route::post('/rfqs/{rfq}/award', [RfqController::class, 'award']);
+        Route::post('/rfqs/{rfq}/cancel', [RfqController::class, 'cancel']);
     });
 });

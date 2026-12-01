@@ -6,6 +6,9 @@ use App\Domain\Companies\Models\Company;
 use App\Domain\Companies\Models\Department;
 use App\Domain\Requests\Actions\CreatePurchaseRequest;
 use App\Domain\Requests\Enums\RequestStatus;
+use App\Domain\Requests\Models\PurchaseRequest;
+use App\Domain\Sourcing\Actions\CreateRfq;
+use App\Domain\Sourcing\Actions\SubmitQuotation;
 use App\Domain\Suppliers\Models\Supplier;
 use App\Models\User;
 use App\Support\Tenancy\CurrentCompany;
@@ -35,6 +38,7 @@ class DemoSeeder extends Seeder
 
         $this->requests($bajio, $juan, $maria, $approver);
         $this->suppliers($bajio);
+        $this->sourcing($bajio, $approver);
 
         $hotel = Company::create(['name' => 'Hotel Sierra Azul', 'rfc' => 'HSA180101XY2']);
         $this->user($hotel, 'Ana Torres', 'hotel@sonder.test', ['owner', 'admin'], $this->department($hotel, 'Gerencia'));
@@ -43,6 +47,40 @@ class DemoSeeder extends Seeder
     private function department(Company $company, string $name): Department
     {
         return Department::withoutGlobalScopes()->forceCreate(['company_id' => $company->id, 'name' => $name]);
+    }
+
+    /** RFQ con 2 cotizaciones recibidas y 1 proveedor que declinó: el comparador queda listo para la demo. */
+    private function sourcing(Company $bajio, User $approver): void
+    {
+        app(CurrentCompany::class)->set($bajio);
+        $buyer = User::firstWhere('email', 'compras@sonder.test');
+        $cemento = PurchaseRequest::where('title', 'like', 'Cemento%')->firstOrFail();
+        $suppliers = Supplier::whereIn('rfc', ['ACE150312AB1', 'CAL120505XY3', 'SIB180901QW2'])->get()->keyBy('rfc');
+
+        $rfq = app(CreateRfq::class)->handle($buyer, [
+            'purchase_request_id' => $cemento->id,
+            'due_at' => now()->addDays(2)->setTime(18, 0)->toDateTimeString(),
+            'notes' => 'Entrega en obra: Blvd. Campestre 2050, León. Incluir flete.',
+            'supplier_ids' => $suppliers->pluck('id')->all(),
+        ]);
+
+        $items = $cemento->items()->get();
+        $quote = function (string $rfc, array $prices, int $days, string $terms, int $taxRate = 16) use ($rfq, $suppliers, $items) {
+            $supplier = $suppliers[$rfc];
+            app(SubmitQuotation::class)->handle($rfq, $supplier, $supplier->users()->firstOrFail(), [
+                'tax_rate' => $taxRate, 'delivery_days' => $days, 'payment_terms' => $terms,
+                'valid_until' => now()->addDays(15)->toDateString(),
+                'notes' => $rfc === 'CAL120505XY3' ? 'Flete incluido. Descarga con montacargas.' : null,
+                'items' => $items->values()->map(fn ($item, $i) => ['purchase_request_item_id' => $item->id, 'unit_price' => $prices[$i]])->all(),
+            ]);
+        };
+        $quote('ACE150312AB1', [218, 139], 4, 'Crédito 30 días');
+        $quote('CAL120505XY3', [209, 152], 2, 'Contado contra entrega');
+        $rfq->suppliers()->updateExistingPivot($suppliers['SIB180901QW2']->id, ['status' => 'declined', 'responded_at' => now()]);
+
+        // Segunda solicitud aprobada sin RFQ: para crear una en vivo durante la demo.
+        PurchaseRequest::where('title', 'Equipo de protección personal')->firstOrFail()
+            ->transitionTo(RequestStatus::Approved, $approver, 'Urgente, adelante.');
     }
 
     private function suppliers(Company $bajio): void
