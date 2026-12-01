@@ -15,6 +15,26 @@ export interface RegisterPayload {
   supplier: { name: string; legal_name: string; rfc: string; email: string; phone: string; city: string; address: string; categories: string[] };
 }
 
+/** Spec 028 · CA-2: empresa visible en el directorio. */
+export interface DirectoryCompany {
+  id: number;
+  name: string;
+  city: string | null;
+  description: string | null;
+  categories: { value: string; label: string }[];
+  link_status: 'invited' | 'requested' | 'active' | 'rejected' | 'removed' | null;
+}
+
+/** Spec 028 · CA-3: solicitud que envié. */
+export interface SentRequest {
+  id: number;
+  status: 'pending' | 'accepted' | 'rejected';
+  message: string | null;
+  sent_at: string | null;
+  responded_at: string | null;
+  company: { id: number; name: string; city: string | null };
+}
+
 /** Inicio del proveedor (spec 020). */
 export interface SupplierDashboard {
   invitations_pending: number;
@@ -43,6 +63,17 @@ export class PortalApi {
   dashboard() { return this.http.get<{ data: SupplierDashboard }>(`${this.base}/supplier/dashboard`); }
   profile() { return this.http.get<{ data: SupplierProfile }>(`${this.base}/supplier/profile`); }
   updateProfile(p: Record<string, unknown>) { return this.http.put<{ data: SupplierProfile }>(`${this.base}/supplier/profile`, p); }
+  companyDirectory(search: string, category: string) {
+    const params: Record<string, string> = {};
+    if (search) params['search'] = search;
+    if (category) params['category'] = category;
+    return this.http.get<{ data: DirectoryCompany[] }>(`${this.base}/supplier/company-directory`, { params });
+  }
+  requestConnection(companyId: number, message: string) {
+    return this.http.post<{ data: { id: number; status: string }; message: string }>(`${this.base}/supplier/companies/${companyId}/request`, { message: message.trim() || null });
+  }
+  sentRequests() { return this.http.get<{ data: SentRequest[] }>(`${this.base}/supplier/requests`); }
+  cancelRequest(id: number) { return this.http.delete<{ message: string }>(`${this.base}/supplier/requests/${id}`); }
   invitations() { return this.http.get<{ data: Invitation[] }>(`${this.base}/supplier/invitations`); }
   respond(id: number, decision: 'accept' | 'reject') {
     return this.http.post<{ data: { id: number; status: string } }>(`${this.base}/supplier/invitations/${id}/${decision}`, {});

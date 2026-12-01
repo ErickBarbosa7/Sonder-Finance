@@ -7,7 +7,7 @@
 - [x] T5 Auditar y ajustar consultas existentes para ignorar `requested`; prueba de aislamiento en ambos sentidos (CA-8, RN-5).
 - [x] T6 Business: tarjeta "Visible para proveedores" en Configuración (CA-1).
 - [x] T7 Business: pestaña "Solicitudes" en Proveedores con aceptar y rechazar (CA-4, CA-5, CA-6).
-- [ ] T8 Suppliers: tipos y API de directorio, solicitudes y cancelación (CA-2, CA-3).
-- [ ] T9 Suppliers: pestañas de Empresas y "Descubrir" con "Pedir conexión" (CA-2, CA-3, CA-7).
-- [ ] T10 Suppliers: pestaña "Enviadas" con estados y cancelar (CA-3, CA-6).
+- [x] T8 Suppliers: tipos y API de directorio, solicitudes y cancelación (CA-2, CA-3).
+- [x] T9 Suppliers: pestañas de Empresas y "Descubrir" con "Pedir conexión" (CA-2, CA-3, CA-7).
+- [x] T10 Suppliers: pestaña "Enviadas" con estados y cancelar (CA-3, CA-6).
 - [ ] T11 Revisión manual a 390 px y 1440 px, claro y oscuro; actualizar `docs/04-ux-ui.md` y `specs/README.md`.
