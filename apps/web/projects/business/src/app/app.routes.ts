@@ -20,6 +20,7 @@ export const routes: Routes = [
       { path: 'solicitudes', title: 'Solicitudes · Sonder', loadComponent: () => import('./features/requests/requests-page').then((m) => m.RequestsPage) },
       { path: 'solicitudes/:id', title: 'Solicitud · Sonder', loadComponent: () => import('./features/requests/request-detail-page').then((m) => m.RequestDetailPage) },
       { path: 'aprobaciones', title: 'Aprobaciones · Sonder', loadComponent: () => import('./features/requests/approvals-page').then((m) => m.ApprovalsPage) },
+      { path: 'proveedores', title: 'Proveedores · Sonder', loadComponent: () => import('./features/suppliers/suppliers-page').then((m) => m.SuppliersPage) },
       { path: 'usuarios', title: 'Usuarios · Sonder', loadComponent: () => import('./features/settings/users-page').then((m) => m.UsersPage) },
       { path: 'departamentos', title: 'Departamentos · Sonder', loadComponent: () => import('./features/settings/departments-page').then((m) => m.DepartmentsPage) },
     ],

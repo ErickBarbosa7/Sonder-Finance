@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Domain\Auth\Enums\UserType;
 use App\Domain\Companies\Models\Company;
 use App\Domain\Companies\Models\Membership;
+use App\Domain\Suppliers\Models\Supplier;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -47,6 +48,17 @@ class User extends Authenticatable
             ->as('membership')
             ->withPivot(['id', 'department_id', 'is_active'])
             ->withTimestamps();
+    }
+
+    /** @return BelongsToMany<Supplier, $this> */
+    public function suppliers(): BelongsToMany
+    {
+        return $this->belongsToMany(Supplier::class)->withTimestamps();
+    }
+
+    public function supplier(): ?Supplier
+    {
+        return $this->suppliers()->first();
     }
 
     /** @return Collection<int, Company> */

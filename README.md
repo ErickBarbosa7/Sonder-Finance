@@ -94,5 +94,7 @@ Ejecuta `docker compose exec api php artisan migrate:fresh --seed`. La contrase�
 | aprobador@sonder.test | Constructora del Bajío | Aprobador |
 | empleado@sonder.test | Constructora del Bajío | Solicitante (app móvil) |
 | hotel@sonder.test | Hotel Sierra Azul | Propietario, Administrador |
+| proveedor@sonder.test | Aceros del Centro (proveedor) | Portal Suppliers |
+| tuerca@sonder.test | Ferretería La Tuerca (proveedor con invitación pendiente) | Portal Suppliers |
 
 Los correos de invitación y recuperación de contraseña llegan a Mailpit: http://localhost:8025

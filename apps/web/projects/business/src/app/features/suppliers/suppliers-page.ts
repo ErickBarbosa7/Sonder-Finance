@@ -1,0 +1,119 @@
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { Router } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
+import { LucideBuilding2, LucideSearch } from '@lucide/angular';
+import {
+  AuthStore, SdButton, SdCard, SdEmptyState, SdInput, SdPageHeader, SdSegmented, SdSkeleton, SupplierProfile, ToastService, toApiError,
+} from 'ui';
+import { SupplierCard } from './supplier-card';
+import { SuppliersApi } from './suppliers.api';
+
+@Component({
+  selector: 'app-suppliers-page',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [SdPageHeader, SdSegmented, SdCard, SdEmptyState, SdSkeleton, SdInput, SdButton, SupplierCard, LucideSearch, LucideBuilding2],
+  template: `
+    <sd-page-header title="Proveedores" description="Tus proveedores y el directorio de Sonder para encontrar nuevos." />
+
+    <sd-segmented class="mb-5" [options]="tabs()" [value]="tab()" (valueChange)="go({ vista: $event === 'mine' ? null : $event, q: null, categoria: null })" />
+
+    @if (tab() === 'directory') {
+      <div class="mb-5 flex flex-wrap gap-3">
+        <label class="relative w-full max-w-sm">
+          <span class="sr-only">Buscar proveedor</span>
+          <svg lucideSearch size="16" class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true"></svg>
+          <input sdInput type="search" class="pl-9" placeholder="Nombre, razón social o ciudad" [value]="q() ?? ''" (input)="draft.set($any($event.target).value)" />
+        </label>
+        <label class="w-full max-w-xs">
+          <span class="sr-only">Categoría</span>
+          <select sdInput [value]="categoria() ?? ''" (change)="go({ categoria: $any($event.target).value || null })">
+            <option value="">Todas las categorías</option>
+            @for (c of categories.value()?.data ?? []; track c.value) { <option [value]="c.value">{{ c.label }}</option> }
+          </select>
+        </label>
+      </div>
+    }
+
+    @if (loading()) {
+      <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">@for (i of [1,2,3]; track i) { <sd-skeleton class="h-52 rounded-xl" /> }</div>
+    } @else if (list().length === 0) {
+      <sd-card>
+        @if (tab() === 'mine') {
+          <sd-empty-state title="Aún no tienes proveedores" description="Busca en el directorio e invita a los que ya conoces. Al aceptar, podrás pedirles cotizaciones.">
+            <svg emptyIcon lucideBuilding2 size="22"></svg>
+            <button sdButton (click)="go({ vista: 'directory' })">Explorar directorio</button>
+          </sd-empty-state>
+        } @else {
+          <sd-empty-state title="Sin resultados" description="Prueba con otra búsqueda o categoría."><svg emptyIcon lucideSearch size="22"></svg></sd-empty-state>
+        }
+      </sd-card>
+    } @else {
+      <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        @for (s of list(); track s.id) {
+          <app-supplier-card [supplier]="s" [canInvite]="canInvite()" [busy]="inviting() === s.id" (invite)="invite($event)" />
+        }
+      </div>
+    }
+  `,
+})
+export class SuppliersPage {
+  readonly vista = input<string>();
+  readonly q = input<string>();
+  readonly categoria = input<string>();
+
+  private readonly api = inject(SuppliersApi);
+  private readonly router = inject(Router);
+  private readonly toast = inject(ToastService);
+  private readonly auth = inject(AuthStore);
+
+  protected readonly tab = computed(() => (this.vista() === 'directory' ? 'directory' : 'mine'));
+  protected readonly canInvite = computed(() => this.auth.hasAnyRole('owner', 'admin', 'buyer'));
+  protected readonly categories = rxResource({ stream: () => this.api.categories() });
+  protected readonly mine = rxResource({ stream: () => this.api.mine() });
+  protected readonly directory = rxResource({
+    params: () => (this.tab() === 'directory' ? { q: this.q() ?? '', c: this.categoria() ?? '' } : undefined),
+    stream: ({ params }) => this.api.directory(params.q, params.c),
+  });
+  protected readonly tabs = computed(() => [
+    { value: 'mine', label: 'Mis proveedores', count: this.mine.value()?.data.length },
+    { value: 'directory', label: 'Directorio Sonder' },
+  ]);
+  protected readonly list = computed<SupplierProfile[]>(() =>
+    (this.tab() === 'mine' ? this.mine.value()?.data : this.directory.value()?.data) ?? [],
+  );
+  protected readonly loading = computed(() =>
+    this.tab() === 'mine' ? this.mine.isLoading() && !this.mine.hasValue() : this.directory.isLoading() && !this.directory.hasValue(),
+  );
+  protected readonly inviting = signal<number | null>(null);
+  protected readonly draft = signal<string | null>(null);
+
+  constructor() {
+    let t: ReturnType<typeof setTimeout> | undefined;
+    effect(() => {
+      const d = this.draft();
+      if (d === null) return;
+      clearTimeout(t);
+      t = setTimeout(() => this.go({ q: d || null }), 300);
+    });
+  }
+
+  protected go(params: Record<string, string | null>) {
+    void this.router.navigate([], { queryParams: params, queryParamsHandling: 'merge' });
+  }
+
+  protected async invite(s: SupplierProfile) {
+    this.inviting.set(s.id);
+    try {
+      const res = await firstValueFrom(this.api.invite(s.id));
+      this.toast.success(`${res.message} Te avisaremos cuando responda.`);
+      this.directory.reload();
+      this.mine.reload();
+    } catch (e) {
+      const err = toApiError(e);
+      this.toast.error(err.fields['supplier'] ?? err.message);
+    } finally {
+      this.inviting.set(null);
+    }
+  }
+}

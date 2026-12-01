@@ -14,6 +14,7 @@ export interface Me {
   email: string;
   phone: string | null;
   type: 'company' | 'supplier';
+  supplier: { id: number; name: string } | null;
   companies: CompanyMembership[];
 }
 
