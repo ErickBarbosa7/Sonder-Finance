@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { NavGroup, SdShell, SdUserMenu } from 'ui';
-import { LucideLayoutDashboard, LucideInbox, LucidePackage, LucideBuilding2, LucideHandshake } from '@lucide/angular';
+import { LucideLayoutDashboard, LucideInbox, LucidePackage, LucideBuilding2, LucideHandshake, LucideSettings } from '@lucide/angular';
 
 @Component({
   selector: 'app-layout',
@@ -18,12 +18,15 @@ export class AppLayout {
   protected readonly nav: NavGroup[] = [
     { title: 'Principal', items: [
       { label: 'Inicio', path: '/inicio', icon: LucideLayoutDashboard },
-      { label: 'Solicitudes de cotización', path: '/rfqs', icon: LucideInbox },
+      { label: 'Cotizaciones', path: '/rfqs', icon: LucideInbox },
       { label: 'Órdenes', path: '/ordenes', icon: LucidePackage },
+    ] },
+    { title: 'Relación', items: [
       { label: 'Empresas', path: '/invitaciones', icon: LucideHandshake },
     ] },
     { title: 'Cuenta', items: [
       { label: 'Perfil de empresa', path: '/perfil', icon: LucideBuilding2 },
+      { label: 'Configuración', path: '/configuracion', icon: LucideSettings },
     ] },
   ];
 }

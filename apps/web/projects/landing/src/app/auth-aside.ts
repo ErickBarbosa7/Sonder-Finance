@@ -1,57 +1,54 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { RouterLink } from '@angular/router';
-import { LucideCheck } from '@lucide/angular';
 
-/** Panel izquierdo de login y registro (spec 018/019): marca, frase y una muestra real del producto. */
+/**
+ * Spec 020 · Panel editorial compartido por login y registro.
+ * Siempre oscuro (Alpine Sage dark). Sin border-l acento, sin dots pulsantes.
+ */
 @Component({
   selector: 'app-auth-aside',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, LucideCheck],
-  host: { class: 'relative hidden overflow-hidden bg-navy-900 text-white lg:flex lg:flex-col lg:justify-between lg:p-14' },
+  host: {
+    class: 'relative hidden overflow-hidden lg:flex lg:flex-col lg:justify-between lg:px-14 lg:py-12',
+    style: 'background: #0c100e;',
+  },
   template: `
-    <div class="pointer-events-none absolute -right-40 -top-40 size-[34rem] rounded-full bg-primary-600/25 blur-3xl" aria-hidden="true"></div>
-    <div class="pointer-events-none absolute -bottom-48 -left-32 size-[30rem] rounded-full bg-sky-400/10 blur-3xl" aria-hidden="true"></div>
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-0"
+      style="background-image: linear-gradient(to right, rgba(239,243,241,.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(239,243,241,.05) 1px, transparent 1px); background-size: 48px 48px;"
+    ></div>
 
-    <a routerLink="/" class="relative text-2xl font-semibold tracking-tight">Sonder</a>
+    <div class="relative">
+      <span style="color: #b8c4be; font-size: 11px; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase;">
+        {{ appLabel() }}
+      </span>
+    </div>
 
-    <div class="relative max-w-md">
-      <h2 class="text-4xl font-semibold leading-tight tracking-tight xl:text-5xl">{{ title() }}</h2>
-      <p class="mt-4 text-lg text-slate-300">{{ subtitle() }}</p>
+    <div class="relative" style="max-width: 24rem;">
+      <p style="color: #eff3f1; font-size: clamp(3rem, 5.5vw, 4.25rem); font-weight: 700; letter-spacing: -0.04em; line-height: 0.99; text-wrap: balance;">
+        Sonder
+      </p>
+      <p style="margin-top: 1.25rem; color: #c2ccca; font-size: 1.0625rem; line-height: 1.55; max-width: 36ch;">
+        {{ subtitle() }}
+      </p>
 
       @if (steps().length) {
-        <ol class="mt-10 space-y-4">
+        <ol style="margin-top: 2.5rem; border-top: 1px solid rgba(239,243,241,.1);" aria-label="Pasos para empezar">
           @for (s of steps(); track s; let i = $index) {
-            <li class="flex items-center gap-3 text-slate-200">
-              <span class="grid size-7 shrink-0 place-items-center rounded-full bg-white/10 text-xs font-semibold ring-1 ring-white/20">{{ i + 1 }}</span>{{ s }}
+            <li style="border-bottom: 1px solid rgba(239,243,241,.07); padding: 0.75rem 0; display: flex; align-items: baseline; gap: 1rem;">
+              <span style="font-size: 0.6875rem; font-weight: 600; color: #7aaa7e; font-variant-numeric: tabular-nums; min-width: 1.5rem;">0{{ i + 1 }}</span>
+              <span style="font-size: 0.875rem; color: #b8c4be;">{{ s }}</span>
             </li>
           }
         </ol>
       }
-
-      <!-- Muestra del comparador -->
-      <div aria-hidden="true" class="mt-10 rotate-[-1.5deg] rounded-2xl bg-white p-4 text-[#0f172a] shadow-2xl shadow-black/30 ring-1 ring-black/5">
-        <p class="text-[11px] text-[#64748b]">Sillas para sala de juntas · 3 cotizaciones</p>
-        <p class="mt-0.5 text-sm font-semibold text-[#0b1b3a]">Muebles Lux es la más barata: $18,400.00</p>
-        @for (b of bars; track b.n) {
-          <div class="mt-2.5">
-            <div class="flex justify-between text-[11px]"><span class="text-[#334155]">{{ b.n }}</span><span class="font-semibold" [style.color]="b.best ? '#15803d' : '#0f172a'">{{ b.t }}</span></div>
-            <div class="mt-1 h-2 rounded-sm bg-[#f1f5f9]"><div class="h-full rounded-sm" [style.width.%]="b.p" [style.background]="b.best ? '#16a34a' : '#94a3b8'"></div></div>
-          </div>
-        }
-        <div class="mt-3 flex items-center gap-1.5 text-[11px] font-medium text-[#15803d]"><svg lucideCheck size="13"></svg> Tú eliges; Sonder te muestra las diferencias.</div>
-      </div>
     </div>
 
-    <p class="relative text-sm text-slate-400">Gratis para proveedores.</p>
+    <p class="relative" style="font-size: 0.75rem; color: #7a8882;">Gratis para proveedores.</p>
   `,
 })
 export class AuthAside {
-  readonly title = input.required<string>();
-  readonly subtitle = input('');
+  readonly appLabel = input('Acceso único');
+  readonly subtitle = input.required<string>();
   readonly steps = input<string[]>([]);
-  protected readonly bars = [
-    { n: 'Muebles Lux', t: '$18,400.00', p: 86, best: true },
-    { n: 'Oficenter', t: '$19,650.00', p: 92, best: false },
-    { n: 'Sillas MX', t: '$21,300.00', p: 100, best: false },
-  ];
 }
