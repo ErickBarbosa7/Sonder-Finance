@@ -6,9 +6,9 @@ use App\Domain\Sourcing\Enums\InviteStatus;
 use App\Domain\Sourcing\Enums\QuotationStatus;
 use App\Domain\Sourcing\Models\Quotation;
 use App\Domain\Sourcing\Models\Rfq;
-use App\Domain\Sourcing\Notifications\SourcingMail;
 use App\Domain\Suppliers\Models\Supplier;
 use App\Models\User;
+use App\Support\Notifications\AppNotification;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -62,13 +62,12 @@ class SubmitQuotation
         });
 
         $creator = $rfq->creator()->first();
-        $creator?->notify(new SourcingMail(
+        $creator?->notify((new AppNotification(
             'quotation_received',
             "{$supplier->name} envió su cotización ({$rfq->folio})",
             ['Total: $'.number_format((float) $quotation->total, 2).' MXN · entrega en '.$quotation->delivery_days.' días.'],
-            'Comparar cotizaciones',
-            config('app.frontend_url')."/cotizaciones/{$rfq->id}",
-        ));
+            AppNotification::BUSINESS, "/cotizaciones/{$rfq->id}", $rfq->company_id,
+        ))->withMail('Comparar cotizaciones'));
 
         return $quotation;
     }

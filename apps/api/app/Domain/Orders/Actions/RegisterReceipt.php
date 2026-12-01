@@ -7,8 +7,8 @@ use App\Domain\Orders\Enums\ReceiptStatus;
 use App\Domain\Orders\Models\PurchaseOrder;
 use App\Domain\Orders\Models\Receipt;
 use App\Domain\Requests\Enums\RequestStatus;
-use App\Domain\Sourcing\Notifications\SourcingMail;
 use App\Models\User;
+use App\Support\Notifications\AppNotification;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -62,13 +62,12 @@ class RegisterReceipt
 
         if ($receipt->status === ReceiptStatus::Complete) {
             $request = $order->purchaseRequest()->with('requester')->firstOrFail();
-            $request->requester->notify(new SourcingMail(
+            $request->requester->notify((new AppNotification(
                 'order_completed',
                 "Tu solicitud {$request->folio} ya fue recibida",
                 ["Llegó todo lo de: {$request->title}."],
-                'Ver solicitud',
-                config('app.frontend_url')."/solicitudes/{$request->id}",
-            ));
+                AppNotification::BUSINESS, "/solicitudes/{$request->id}", $order->company_id,
+            ))->withMail('Ver solicitud'));
         }
 
         return $receipt;

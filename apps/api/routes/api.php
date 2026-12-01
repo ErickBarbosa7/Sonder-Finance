@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\CompanySupplierController;
 use App\Http\Controllers\Api\V1\CompanyUserController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\DepartmentController;
+use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\PurchaseOrderController;
 use App\Http\Controllers\Api\V1\PurchaseRequestController;
 use App\Http\Controllers\Api\V1\RfqController;
@@ -45,6 +46,9 @@ Route::prefix('v1')->group(function () {
         Route::get('/rfqs/{rfq}', [SupplierRfqController::class, 'show'])->whereNumber('rfq');
         Route::post('/rfqs/{rfq}/quotation', [SupplierRfqController::class, 'submit'])->whereNumber('rfq');
         Route::post('/rfqs/{rfq}/decline', [SupplierRfqController::class, 'decline'])->whereNumber('rfq');
+        Route::get('/notifications', [NotificationController::class, 'index']);
+        Route::post('/notifications/read-all', [NotificationController::class, 'readAll']);
+        Route::post('/notifications/{id}/read', [NotificationController::class, 'read'])->whereUuid('id');
         Route::get('/purchase-orders', [SupplierOrderController::class, 'index']);
         Route::get('/purchase-orders/{order}', [SupplierOrderController::class, 'show'])->whereNumber('order');
         Route::get('/purchase-orders/{order}/pdf', [SupplierOrderController::class, 'pdf'])->whereNumber('order');
@@ -61,6 +65,10 @@ Route::prefix('v1')->group(function () {
         Route::patch('/users/{user}', [CompanyUserController::class, 'update'])->whereNumber('user');
 
         Route::get('/dashboard', DashboardController::class);
+
+        Route::get('/notifications', [NotificationController::class, 'index']);
+        Route::post('/notifications/read-all', [NotificationController::class, 'readAll']);
+        Route::post('/notifications/{id}/read', [NotificationController::class, 'read'])->whereUuid('id');
 
         Route::get('/purchase-requests', [PurchaseRequestController::class, 'index']);
         Route::post('/purchase-requests', [PurchaseRequestController::class, 'store']);

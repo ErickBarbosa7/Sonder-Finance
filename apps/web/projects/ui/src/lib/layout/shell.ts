@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { LucideBell, LucideDynamicIcon, LucideIcon, LucideMenu, LucideSearch } from '@lucide/angular';
+import { LucideDynamicIcon, LucideIcon, LucideMenu, LucideSearch } from '@lucide/angular';
+import { SdNotificationBell } from '../components/notification-bell';
 
 export interface NavItem { label: string; path: string; icon: LucideIcon; badge?: number; }
 export interface NavGroup { title: string; items: NavItem[]; }
@@ -9,7 +10,7 @@ export interface NavGroup { title: string; items: NavItem[]; }
 @Component({
   selector: 'sd-shell',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, RouterLinkActive, LucideDynamicIcon, LucideMenu, LucideBell, LucideSearch],
+  imports: [RouterLink, RouterLinkActive, LucideDynamicIcon, LucideMenu, LucideSearch, SdNotificationBell],
   template: `
     <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2">
       Saltar al contenido
@@ -61,9 +62,7 @@ export interface NavGroup { title: string; items: NavItem[]; }
           <kbd class="absolute right-2 top-1/2 -translate-y-1/2 rounded border border-slate-200 bg-white px-1.5 text-[11px] text-slate-500">⌘K</kbd>
         </label>
         <div class="flex flex-1 items-center justify-end gap-3"><ng-content select="[shellActions]" /></div>
-        <button type="button" class="relative rounded-full p-2 text-slate-600 hover:bg-slate-100" aria-label="Notificaciones">
-          <svg lucideBell size="20" aria-hidden="true"></svg>
-        </button>
+        @if (notificationsEndpoint(); as ep) { <sd-notification-bell [endpoint]="ep" /> }
       </header>
       <main id="main" class="mx-auto max-w-7xl px-4 py-8 sm:px-8"><ng-content /></main>
     </div>
@@ -72,5 +71,7 @@ export interface NavGroup { title: string; items: NavItem[]; }
 export class SdShell {
   readonly product = input.required<string>();
   readonly nav = input.required<NavGroup[]>();
+  /** Endpoint de notificaciones; sin él no se muestra la campana. */
+  readonly notificationsEndpoint = input<string>();
   protected readonly menuOpen = signal(false);
 }

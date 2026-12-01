@@ -6,11 +6,11 @@ use App\Domain\Requests\Enums\RequestStatus;
 use App\Domain\Requests\Models\PurchaseRequest;
 use App\Domain\Sourcing\Enums\RfqStatus;
 use App\Domain\Sourcing\Models\Rfq;
-use App\Domain\Sourcing\Notifications\SourcingMail;
 use App\Domain\Suppliers\Enums\LinkStatus;
 use App\Domain\Suppliers\Models\Supplier;
 use App\Models\User;
 use App\Support\Folio\Folio;
+use App\Support\Notifications\AppNotification;
 use App\Support\Status\InvalidTransition;
 use App\Support\Tenancy\CurrentCompany;
 use Illuminate\Support\Facades\DB;
@@ -59,13 +59,12 @@ class CreateRfq
 
         $suppliers = Supplier::with('users')->whereIn('id', $data['supplier_ids'])->get();
         foreach ($suppliers as $supplier) {
-            Notification::send($supplier->users, new SourcingMail(
+            Notification::send($supplier->users, (new AppNotification(
                 'rfq_received',
                 "{$company->name} te solicita una cotización ({$rfq->folio})",
                 ["{$company->name} quiere cotizar: {$request->title}.", 'Fecha límite: '.$rfq->due_at->translatedFormat('j \d\e F, H:i').'.'],
-                'Cotizar ahora',
-                config('app.suppliers_url')."/rfqs/{$rfq->id}",
-            ));
+                AppNotification::SUPPLIERS, "/rfqs/{$rfq->id}", $company->id,
+            ))->withMail('Cotizar ahora'));
         }
 
         return $rfq;

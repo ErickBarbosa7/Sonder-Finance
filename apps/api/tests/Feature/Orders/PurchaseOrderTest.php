@@ -5,9 +5,9 @@
 use App\Domain\Companies\Models\Company;
 use App\Domain\Orders\Actions\RenderOrderPdf;
 use App\Domain\Orders\Models\PurchaseOrder;
-use App\Domain\Sourcing\Notifications\SourcingMail;
 use App\Domain\Suppliers\Models\Supplier;
 use App\Models\User;
+use App\Support\Notifications\AppNotification;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Testing\TestResponse;
 use Laravel\Sanctum\Sanctum;
@@ -97,7 +97,7 @@ it('issues order from selected quotation copying prices (CA-1)', function () {
         ->assertOk()->assertHeader('content-type', 'application/pdf');
     actingInCompany($this->buyer, $this->company)->getJson("/api/v1/purchase-requests/{$this->pr['id']}")
         ->assertJsonPath('data.status', 'ordered');
-    Notification::assertSentTo($this->aceros->users->first(), SourcingMail::class, fn ($n) => $n->kind === 'order_issued');
+    Notification::assertSentTo($this->aceros->users->first(), AppNotification::class, fn ($n) => $n->kind === 'order_issued');
 
     // RN-5: una OC por solicitud.
     actingInCompany($this->buyer, $this->company)->postJson('/api/v1/purchase-orders', ['quotation_id' => $quotation])->assertStatus(409);
@@ -184,7 +184,7 @@ it('closes order and completes request when everything arrived (CA-5)', function
         ->assertJsonPath('data.receipts.1.status', 'complete');
     actingInCompany($this->buyer, $this->company)->getJson("/api/v1/purchase-requests/{$this->pr['id']}")
         ->assertJsonPath('data.status', 'completed');
-    Notification::assertSentTo($this->employee, SourcingMail::class, fn ($n) => $n->kind === 'order_completed');
+    Notification::assertSentTo($this->employee, AppNotification::class, fn ($n) => $n->kind === 'order_completed');
 
     receive($id, [1, 0])->assertStatus(409);
 });

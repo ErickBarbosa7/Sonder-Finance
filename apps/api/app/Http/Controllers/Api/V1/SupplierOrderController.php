@@ -7,6 +7,7 @@ use App\Domain\Orders\Enums\OrderStatus;
 use App\Domain\Orders\Models\PurchaseOrder;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\PurchaseOrderResource;
+use App\Support\Notifications\AppNotification;
 use App\Support\Tenancy\CurrentSupplier;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -40,6 +41,16 @@ class SupplierOrderController extends Controller
         abort_unless($model->status->nextForSupplier() === $to, 409, 'No puedes cambiar la orden a ese estado.');
 
         $model->transitionTo($to, $request->user());
+
+        if (in_array($to, [OrderStatus::Accepted, OrderStatus::Delivered], true)) {
+            $supplier = $this->current->require();
+            $model->creator()->firstOrFail()->notify(new AppNotification(
+                $to === OrderStatus::Accepted ? 'order_accepted' : 'order_delivered',
+                $to === OrderStatus::Accepted ? "{$supplier->name} aceptó la orden {$model->folio}" : "{$supplier->name} entregó la orden {$model->folio}",
+                [$to === OrderStatus::Accepted ? 'El proveedor ya trabaja en tu pedido.' : 'Registra lo recibido para cerrar la orden.'],
+                AppNotification::BUSINESS, "/ordenes/{$model->id}", $model->company_id,
+            ));
+        }
 
         return new PurchaseOrderResource($this->find($order));
     }

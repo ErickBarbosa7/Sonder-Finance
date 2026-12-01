@@ -3,9 +3,9 @@
 // Spec 005 · RFQ y cotizaciones
 
 use App\Domain\Companies\Models\Company;
-use App\Domain\Sourcing\Notifications\SourcingMail;
 use App\Domain\Suppliers\Models\Supplier;
 use App\Models\User;
+use App\Support\Notifications\AppNotification;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Testing\TestResponse;
 use Laravel\Sanctum\Sanctum;
@@ -67,7 +67,7 @@ it('creates RFQ from approved request, moves request to in_sourcing and notifies
 
     actingInCompany($this->buyer, $this->company)->getJson("/api/v1/purchase-requests/{$this->pr['id']}")
         ->assertJsonPath('data.status', 'in_sourcing');
-    Notification::assertSentTo($this->aceros->users->first(), SourcingMail::class, fn ($n) => $n->kind === 'rfq_received');
+    Notification::assertSentTo($this->aceros->users->first(), AppNotification::class, fn ($n) => $n->kind === 'rfq_received');
 });
 
 it('rejects RFQ for non approved request and non buyers', function () {
@@ -104,7 +104,7 @@ it('submits quotation computing totals (CA-3)', function () {
         ->assertJsonPath('data.quotation.subtotal', '22500.00')
         ->assertJsonPath('data.quotation.tax', '3600.00')
         ->assertJsonPath('data.invite_status', 'quoted');
-    Notification::assertSentTo($this->buyer, SourcingMail::class, fn ($n) => $n->kind === 'quotation_received');
+    Notification::assertSentTo($this->buyer, AppNotification::class, fn ($n) => $n->kind === 'quotation_received');
 
     quote($this->aceros, $id, [200, 140])->assertStatus(409); // RN-5
 });
@@ -170,8 +170,8 @@ it('awards a quotation discarding the rest and notifies all (CA-7)', function ()
     expect(collect($cmp->json('data.quotations'))->pluck('status', 'quotation_id')->all())
         ->toBe([$c => 'discarded', $a => 'selected']);
 
-    Notification::assertSentTo($this->aceros->users->first(), SourcingMail::class, fn ($n) => $n->kind === 'quotation_selected');
-    Notification::assertSentTo($this->cementos->users->first(), SourcingMail::class, fn ($n) => $n->kind === 'quotation_discarded');
+    Notification::assertSentTo($this->aceros->users->first(), AppNotification::class, fn ($n) => $n->kind === 'quotation_selected');
+    Notification::assertSentTo($this->cementos->users->first(), AppNotification::class, fn ($n) => $n->kind === 'quotation_discarded');
 
     actingInCompany($this->buyer, $this->company)->postJson("/api/v1/rfqs/{$id}/award", ['quotation_id' => $c])->assertStatus(409);
 });

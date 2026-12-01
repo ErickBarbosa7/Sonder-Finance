@@ -8,11 +8,11 @@ use App\Domain\Requests\Enums\RequestStatus;
 use App\Domain\Requests\Models\PurchaseRequest;
 use App\Domain\Sourcing\Enums\QuotationStatus;
 use App\Domain\Sourcing\Models\Quotation;
-use App\Domain\Sourcing\Notifications\SourcingMail;
 use App\Domain\Suppliers\Enums\LinkStatus;
 use App\Domain\Suppliers\Models\Supplier;
 use App\Models\User;
 use App\Support\Folio\Folio;
+use App\Support\Notifications\AppNotification;
 use App\Support\Status\InvalidTransition;
 use App\Support\Tenancy\CurrentCompany;
 use Illuminate\Support\Facades\DB;
@@ -129,13 +129,12 @@ class IssueOrder
             return $order;
         });
 
-        Notification::send($supplier->users()->get(), new SourcingMail(
+        Notification::send($supplier->users()->get(), (new AppNotification(
             'order_issued',
             "{$company->name} te envió la orden de compra {$order->folio}",
             ['Total: $'.number_format((float) $order->total, 2).' MXN.', 'Revísala y acéptala para comenzar.'],
-            'Ver orden',
-            config('app.suppliers_url')."/ordenes/{$order->id}",
-        ));
+            AppNotification::SUPPLIERS, "/ordenes/{$order->id}", $company->id,
+        ))->withMail('Ver orden'));
 
         return $order;
     }
