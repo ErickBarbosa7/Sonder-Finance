@@ -16,7 +16,7 @@ beforeEach(function () {
     Notification::fake();
     $this->company = Company::factory()->create(['name' => 'Constructora', 'legal_name' => 'Constructora SA de CV', 'rfc' => 'CON010101AAA']);
     $this->employee = User::factory()->memberOf($this->company, ['requester'])->create();
-    $this->approver = User::factory()->memberOf($this->company, ['approver'])->create();
+    $this->approver = User::factory()->memberOf($this->company, ['admin'])->create();
     $this->buyer = User::factory()->memberOf($this->company, ['buyer'])->create();
 
     $this->aceros = Supplier::factory()->withUser()->create(['name' => 'Aceros', 'legal_name' => 'Aceros del Norte SA']);

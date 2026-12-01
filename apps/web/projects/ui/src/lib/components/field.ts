@@ -35,6 +35,7 @@ export class SdField {
       'focus:ring-2 focus:ring-primary-600 focus:outline-none ' +
       'aria-invalid:ring-danger-600 disabled:bg-slate-100 disabled:text-slate-500',
   },
-  template: '',
+  // <ng-content />: sin esto, en <select> el componente reemplazaba las <option> y la lista salía vacía.
+  template: '<ng-content />',
 })
 export class SdInput {}

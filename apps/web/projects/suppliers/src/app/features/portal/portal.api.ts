@@ -4,7 +4,7 @@ import { API_URL, Category, LoginResponse, SupplierProfile } from 'ui';
 
 export interface Invitation {
   id: number;
-  status: 'invited' | 'active' | 'rejected';
+  status: 'invited' | 'active' | 'rejected' | 'removed';
   invited_at: string | null;
   responded_at: string | null;
   company: { id: number; name: string };

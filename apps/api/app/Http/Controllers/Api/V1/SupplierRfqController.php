@@ -62,6 +62,7 @@ class SupplierRfqController extends Controller
             'quotation' => $quotation ? [
                 'id' => $quotation->id,
                 'status' => $quotation->status->value,
+                'captured' => $quotation->captured_by_id !== null, // 012 · CA-5
                 'subtotal' => $quotation->subtotal,
                 'tax_rate' => $quotation->tax_rate,
                 'tax' => $quotation->tax,
@@ -143,7 +144,7 @@ class SupplierRfqController extends Controller
             'title' => $r->purchaseRequest->title,
             'items_count' => $r->purchaseRequest->items_count,
             'invite_status' => $invite?->status->value,
-            'quotation' => $quote ? ['id' => $quote->id, 'status' => $quote->status->value, 'total' => $quote->total] : null,
+            'quotation' => $quote ? ['id' => $quote->id, 'status' => $quote->status->value, 'total' => $quote->total, 'captured' => $quote->captured_by_id !== null] : null,
         ];
     }
 }

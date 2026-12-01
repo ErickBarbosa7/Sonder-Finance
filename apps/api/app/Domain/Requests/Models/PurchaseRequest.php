@@ -59,6 +59,12 @@ class PurchaseRequest extends Model
     }
 
     /** @return BelongsTo<User, $this> */
+    public function createdBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by_id');
+    }
+
+    /** @return BelongsTo<User, $this> */
     public function requester(): BelongsTo
     {
         return $this->belongsTo(User::class, 'requester_id');
@@ -77,7 +83,7 @@ class PurchaseRequest extends Model
     public function scopeVisibleTo(Builder $query, User $user): Builder
     {
         // Solo-solicitante ve únicamente lo suyo (CA-8).
-        return $user->hasAnyRole(['owner', 'admin', 'buyer', 'approver'])
+        return $user->hasAnyRole(['admin', 'buyer'])
             ? $query
             : $query->where('requester_id', $user->id);
     }

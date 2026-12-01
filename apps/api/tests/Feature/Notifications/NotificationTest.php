@@ -14,8 +14,8 @@ beforeEach(function () {
     $admon = Department::withoutGlobalScopes()->forceCreate(['company_id' => $this->company->id, 'name' => 'Administración']);
 
     $this->employee = User::factory()->memberOf($this->company, ['requester'], $obra->id)->create();
-    $this->approver = User::factory()->memberOf($this->company, ['approver'], $obra->id)->create();
-    $this->otherApprover = User::factory()->memberOf($this->company, ['approver'], $admon->id)->create();
+    $this->approver = User::factory()->memberOf($this->company, ['admin'], $obra->id)->create();
+    $this->otherApprover = User::factory()->memberOf($this->company, ['admin'], $admon->id)->create();
     $this->admin = User::factory()->memberOf($this->company, ['admin'], $admon->id)->create();
     $this->buyer = User::factory()->memberOf($this->company, ['buyer'], $admon->id)->create();
 
@@ -38,12 +38,12 @@ function submitRequest(): array
     ])->assertCreated()->json('data');
 }
 
-it('notifies department approvers and admins on submit, never the requester (CA-1, RN-3)', function () {
+it('notifies every admin on submit, never the requester (CA-1, RN-2 of 009)', function () {
     submitRequest();
 
     expect(kinds($this->approver))->toBe(['request_submitted'])
         ->and(kinds($this->admin))->toBe(['request_submitted'])
-        ->and(kinds($this->otherApprover))->toBe([])
+        ->and(kinds($this->otherApprover))->toBe(['request_submitted'])
         ->and(kinds($this->employee))->toBe([])
         ->and(kinds($this->buyer))->toBe([]);
 });

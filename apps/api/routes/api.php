@@ -32,6 +32,7 @@ Route::prefix('v1')->group(function () {
     });
 
     Route::get('/supplier-categories', [SupplierPortalController::class, 'categories']);
+    Route::post('/company/register', [AuthController::class, 'registerCompany'])->middleware('throttle:login');
     Route::post('/supplier/register', [SupplierPortalController::class, 'register'])->middleware('throttle:login');
 
     // Portal de proveedores.
@@ -61,6 +62,7 @@ Route::prefix('v1')->group(function () {
         Route::put('/company', [CompanyController::class, 'update']);
         Route::apiResource('departments', DepartmentController::class);
         Route::get('/users', [CompanyUserController::class, 'index']);
+        Route::get('/users/options', [CompanyUserController::class, 'options']);
         Route::post('/users', [CompanyUserController::class, 'store']);
         Route::patch('/users/{user}', [CompanyUserController::class, 'update'])->whereNumber('user');
 
@@ -79,13 +81,19 @@ Route::prefix('v1')->group(function () {
 
         Route::get('/supplier-directory', [CompanySupplierController::class, 'directory']);
         Route::get('/suppliers', [CompanySupplierController::class, 'index']);
+        Route::post('/suppliers', [CompanySupplierController::class, 'store']);
         Route::post('/suppliers/{supplier}/invite', [CompanySupplierController::class, 'invite']);
+        Route::patch('/suppliers/{supplier}', [CompanySupplierController::class, 'update']);
+        Route::delete('/suppliers/{supplier}', [CompanySupplierController::class, 'destroy']);
+        Route::post('/suppliers/{supplier}/resend-invite', [CompanySupplierController::class, 'resendInvite']);
 
         Route::get('/rfqs', [RfqController::class, 'index']);
         Route::post('/rfqs', [RfqController::class, 'store']);
         Route::get('/rfqs/{rfq}', [RfqController::class, 'show']);
         Route::get('/rfqs/{rfq}/comparison', [RfqController::class, 'comparison']);
         Route::post('/rfqs/{rfq}/award', [RfqController::class, 'award']);
+        Route::post('/rfqs/{rfq}/suppliers/{supplier}/quotation', [RfqController::class, 'capture']);
+        Route::get('/rfqs/{rfq}/quotations/{quotation}/attachment', [RfqController::class, 'attachment']);
         Route::post('/rfqs/{rfq}/cancel', [RfqController::class, 'cancel']);
 
         Route::get('/purchase-orders', [PurchaseOrderController::class, 'index']);

@@ -43,6 +43,12 @@ export class AuthStore {
     this.authenticate(res);
   }
 
+  /** Spec 018: sesión abierta en la landing; el usuario se carga después con `restore()`. */
+  adopt(token: string): void {
+    this.user.set(null);
+    this.setToken(token);
+  }
+
   /** Abre sesión con una respuesta de login o registro. */
   authenticate(res: LoginResponse): void {
     this.setToken(res.token);

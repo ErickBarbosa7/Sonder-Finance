@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { SdButton } from '../components/button';
 import { SdField, SdInput } from '../components/field';
 import { toApiError } from '../api/errors';
@@ -87,8 +87,11 @@ export class SdResetPage {
   readonly token = input('');
   readonly email = input('');
   readonly invite = input<string>();
+  /** 012 · CA-9: a dónde llevarlo después de crear la contraseña (entra solo). */
+  readonly volver = input<string>();
 
   private readonly auth = inject(AuthStore);
+  private readonly router = inject(Router);
   protected readonly form = inject(FormBuilder).nonNullable.group({
     password: ['', [Validators.required, Validators.minLength(8)]],
     password_confirmation: ['', Validators.required],
@@ -108,7 +111,14 @@ export class SdResetPage {
     this.error.set(null);
     this.fields.set({});
     try {
-      this.done.set((await this.auth.resetPassword({ ...v, token: this.token(), email: this.email() })).message);
+      const res = await this.auth.resetPassword({ ...v, token: this.token(), email: this.email() });
+      const to = this.volver();
+      if (to?.startsWith('/')) {
+        await this.auth.login(this.email(), v.password);
+        await this.router.navigateByUrl(to);
+        return;
+      }
+      this.done.set(res.message);
     } catch (e) {
       const err = toApiError(e);
       this.fields.set(err.fields);

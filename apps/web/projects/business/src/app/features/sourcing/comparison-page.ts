@@ -1,29 +1,30 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal, viewChild } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import {
-  LucideArrowLeft, LucideBadgeCheck, LucideCalendarClock, LucideTrophy, LucideTruck, LucideTrendingDown,
-  LucideUsers, LucideHourglass, LucideChevronRight, LucideSearch,
+  LucideArrowLeft, LucideBadgeCheck, LucideCalendarClock, LucideTrophy, LucideTruck,
+  LucideHourglass, LucideChevronRight, LucideSearch, LucidePaperclip,
 } from '@lucide/angular';
 import {
   MoneyPipe, RelativePipe, SdButton, SdCard, SdDatePipe, SdEmptyState, SdField, SdInput, SdModal, SdPriorityBadge, SdSkeleton, SdStatusBadge,
-  SdTimeline, ToastService, formatMoney, toApiError,
-} from 'ui';
+  SdTimeline, ToastService, formatMoney, toApiError, SdHelp, SdTerm } from 'ui';
 import { OrdersApi } from '../orders/orders.api';
 import { QuoteCard, SourcingApi } from './sourcing.api';
+import { CaptureQuoteModal } from './capture-quote-modal';
 import { QuoteFilter, countByFilter, filterQuotes, initials } from './comparison-filters';
+import { buildBars, buildVerdict, diffVsBest, estimatePct } from './comparison-insights';
 
 
 /** Comparador de cotizaciones (spec 005 · CA-6, CA-7; estilo spec 008). El corazón de Sonder. */
 @Component({
   selector: 'app-comparison-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, RouterLink, SdCard, SdButton, SdSkeleton, SdEmptyState, SdStatusBadge, SdPriorityBadge, SdModal, SdField, SdInput, SdTimeline,
+  imports: [SdTerm, SdHelp, FormsModule, RouterLink, SdCard, SdButton, SdSkeleton, SdEmptyState, SdStatusBadge, SdPriorityBadge, SdModal, SdField, SdInput, SdTimeline,
     MoneyPipe, SdDatePipe, RelativePipe, LucideArrowLeft, LucideTrophy, LucideTruck, LucideCalendarClock, 
-    LucideBadgeCheck, LucideTrendingDown, LucideUsers, LucideHourglass, LucideChevronRight, LucideSearch, DecimalPipe],
+    LucideBadgeCheck, LucideHourglass, LucideChevronRight, LucideSearch, LucidePaperclip, DecimalPipe, CaptureQuoteModal],
   template: `
     <a routerLink="/cotizaciones" class="mb-4 inline-flex items-center gap-1 text-sm font-medium text-slate-500 hover:text-slate-800">
       <svg lucideArrowLeft size="16" aria-hidden="true"></svg> Cotizaciones
@@ -68,29 +69,24 @@ import { QuoteFilter, countByFilter, filterQuotes, initials } from './comparison
             <button sdButton [loading]="busy()" (click)="issueOrder()">Generar orden de compra</button>
           }
         }
+        <sd-help topic="comparison" />
       </header>
 
       <!-- Resumen: una franja de 4 KPIs (spec 008 · CA-1) -->
       <section aria-label="Resumen" class="mb-6 grid overflow-hidden rounded-[var(--radius-card)] border border-slate-200 bg-white sm:grid-cols-2 xl:grid-cols-4
         divide-y divide-slate-200 sm:divide-y-0 [&>*]:border-slate-200 sm:[&>*:nth-child(odd)]:border-r xl:[&>*:not(:last-child)]:border-r sm:[&>*:nth-child(-n+2)]:border-b xl:[&>*]:!border-b-0">
         <div class="p-4">
-          <p class="flex items-center gap-2 text-sm font-medium text-slate-600">
-            <span class="grid size-7 place-items-center rounded-full bg-violet-50 text-violet-600"><svg lucideUsers size="14" aria-hidden="true"></svg></span> Respuestas
-          </p>
+          <p class="text-sm text-slate-500">Respuestas</p>
           <p class="tabular mt-3 text-2xl font-semibold text-navy-900">{{ c.summary.received }} <span class="text-base font-normal text-slate-400">de {{ c.summary.invited }}</span></p>
           <p class="mt-1 text-xs text-slate-500">{{ c.summary.invited ? (c.summary.received / c.summary.invited * 100 | number: '1.0-0') : 0 }}% de los invitados</p>
         </div>
         <div class="p-4">
-          <p class="flex items-center gap-2 text-sm font-medium text-slate-600">
-            <span class="grid size-7 place-items-center rounded-full bg-emerald-50 text-emerald-600"><svg lucideTrophy size="14" aria-hidden="true"></svg></span> Mejor total
-          </p>
+          <p class="text-sm text-slate-500">Mejor total</p>
           <p class="tabular mt-3 text-2xl font-semibold text-navy-900">{{ c.summary.best_total ? (c.summary.best_total | money) : '—' }}</p>
           <p class="mt-1 text-xs text-slate-500">IVA incluido</p>
         </div>
         <div class="p-4">
-          <p class="flex items-center gap-2 text-sm font-medium text-slate-600">
-            <span class="grid size-7 place-items-center rounded-full bg-primary-50 text-primary-600"><svg lucideTrendingDown size="14" aria-hidden="true"></svg></span> Contra lo estimado
-          </p>
+          <p class="text-sm text-slate-500">Contra lo estimado</p>
           @if (savings(); as s) {
             <p class="tabular mt-3 text-2xl font-semibold" [class]="s.amount >= 0 ? 'text-success-600' : 'text-danger-600'">{{ s.amount >= 0 ? '−' : '+' }}{{ abs(s.amount) | money }}</p>
             <p class="mt-1 text-xs text-slate-500">{{ s.amount >= 0 ? 'Ahorro' : 'Sobrecosto' }} de {{ abs(s.pct) }}% vs {{ c.summary.estimated_total | money }}</p>
@@ -100,13 +96,33 @@ import { QuoteFilter, countByFilter, filterQuotes, initials } from './comparison
           }
         </div>
         <div class="p-4">
-          <p class="flex items-center gap-2 text-sm font-medium text-slate-600">
-            <span class="grid size-7 place-items-center rounded-full bg-amber-50 text-amber-600"><svg lucideHourglass size="14" aria-hidden="true"></svg></span> Sin respuesta
-          </p>
+          <p class="text-sm text-slate-500">Sin respuesta</p>
           <p class="tabular mt-3 text-2xl font-semibold text-navy-900">{{ pad(c.pending_suppliers.length) }}</p>
           <p class="mt-1 truncate text-xs text-slate-500" [title]="pendingNames()">{{ c.pending_suppliers.length ? pendingNames() : 'Todos respondieron' }}</p>
         </div>
       </section>
+
+      <!-- Esperando respuesta + captura por compras (spec 012) -->
+      @if (c.pending_suppliers.length && rfq.status === 'open') {
+        <section aria-labelledby="pending-title" class="mb-6 rounded-[var(--radius-card)] border border-slate-200 bg-white">
+          <div class="border-b border-slate-200 px-5 py-3">
+            <h2 id="pending-title" class="text-sm font-semibold text-navy-900">Esperando respuesta</h2>
+            <p class="text-xs text-slate-500">Si un proveedor te dio su precio por teléfono, correo o en persona, captúralo aquí.</p>
+          </div>
+          <ul class="divide-y divide-slate-100">
+            @for (p of c.pending_suppliers; track p.id) {
+              <li class="flex flex-wrap items-center gap-3 px-5 py-3">
+                <span class="grid size-8 shrink-0 place-items-center rounded-full bg-slate-100 text-xs font-semibold text-slate-600" aria-hidden="true">{{ initials(p.name) }}</span>
+                <div class="min-w-0 flex-1">
+                  <p class="truncate text-sm font-medium text-slate-800">{{ p.name }}</p>
+                  <p class="text-xs text-slate-500">{{ p.has_portal === false ? 'Sin acceso a Sonder: captura su cotización' : pendingLabel(p.status) }}</p>
+                </div>
+                <button sdButton size="sm" variant="secondary" type="button" (click)="openCapture(p)">Capturar cotización</button>
+              </li>
+            }
+          </ul>
+        </section>
+      }
 
       @if (c.quotations.length === 0) {
         <sd-card>
@@ -115,6 +131,54 @@ import { QuoteFilter, countByFilter, filterQuotes, initials } from './comparison
           </sd-empty-state>
         </sd-card>
       } @else {
+        <!-- Resumen de la comparación (spec 013) -->
+        <section aria-labelledby="verdict-title" class="mb-6 rounded-[var(--radius-card)] border border-slate-200 bg-white">
+          @if (verdict(); as v) {
+            <div class="border-b border-slate-200 px-5 py-4">
+              <h2 id="verdict-title" class="tabular text-base font-semibold text-navy-900">{{ v.headline }}</h2>
+              @for (d of v.details; track $index) { <p class="tabular mt-1 text-sm text-slate-600">{{ d }}</p> }
+            </div>
+          }
+
+          @if (bars().length > 1) {
+            <div class="px-5 py-4">
+              <div class="mb-2 hidden grid-cols-[minmax(9rem,12rem)_1fr_9rem] gap-4 text-xs text-slate-500 md:grid">
+                <span>Proveedor</span><span class="inline-flex items-center gap-1">Total con IVA <sd-term term="iva" /></span><span>Entrega</span>
+              </div>
+              <ul class="divide-y divide-slate-100">
+                @for (b of bars(); track b.quotationId) {
+                  <li class="grid gap-x-4 gap-y-1 py-2.5 md:grid-cols-[minmax(9rem,12rem)_1fr_9rem] md:items-center">
+                    <span class="truncate text-sm text-slate-800">{{ b.supplier }}</span>
+                    <div class="flex items-center gap-3">
+                      <div class="relative h-3 flex-1 rounded-sm bg-slate-100" aria-hidden="true">
+                        <div class="absolute inset-y-0 left-0 rounded-sm" [class]="b.cheapest ? 'bg-success-600' : 'bg-slate-400'" [style.width.%]="b.totalPct"></div>
+                        @if (estimateLine(); as e) { <div class="absolute -inset-y-1.5 border-l border-dashed border-slate-500" [style.left.%]="e"></div> }
+                      </div>
+                      <span class="tabular w-32 shrink-0 text-right text-sm" [class]="b.cheapest ? 'font-semibold text-success-700' : 'text-slate-800'">
+                        {{ b.total | money }}
+                      </span>
+                    </div>
+                    <span class="text-sm md:text-right" [class]="b.fastest ? 'font-semibold text-slate-900' : 'text-slate-600'">
+                      {{ days(b.days) }}@if (b.fastest) {<span class="text-slate-500 font-normal"> · más rápida</span>}
+                    </span>
+                    @if (b.cheapest || b.overEstimate) {
+                      <p class="text-xs md:col-start-2 md:col-end-4" [class]="b.overEstimate ? 'text-danger-600' : 'text-success-700'">
+                        {{ b.cheapest ? 'La más barata' : '' }}{{ b.cheapest && b.overEstimate ? ' · ' : '' }}{{ b.overEstimate ? money(b.overEstimate + '') + ' arriba de lo estimado' : '' }}
+                      </p>
+                    }
+                  </li>
+                }
+              </ul>
+              @if (estimateLine() !== null) {
+                <p class="mt-3 text-xs text-slate-500">
+                  <span class="mr-1 inline-block h-3 -mb-0.5 border-l border-dashed border-slate-500" aria-hidden="true"></span>
+                  Línea punteada: lo que se estimó gastar <sd-term term="estimado" /> ({{ c.summary.estimated_total | money }}).
+                </p>
+              }
+            </div>
+          }
+        </section>
+
         <!-- Filtros (CA-2) -->
         <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
           <div role="group" aria-label="Filtrar propuestas" class="flex flex-wrap gap-2">
@@ -145,8 +209,8 @@ import { QuoteFilter, countByFilter, filterQuotes, initials } from './comparison
                 <th scope="col" class="px-3 py-2.5 text-right">Total</th>
                 <th scope="col" class="px-3 py-2.5 text-right">Vs mejor</th>
                 <th scope="col" class="px-3 py-2.5">Entrega</th>
-                <th scope="col" class="px-3 py-2.5">Pago</th>
-                <th scope="col" class="px-3 py-2.5">Vigencia</th>
+                <th scope="col" class="px-3 py-2.5"><span class="inline-flex items-center gap-1">Pago <sd-term term="pago" /></span></th>
+                <th scope="col" class="px-3 py-2.5"><span class="inline-flex items-center gap-1">Vigencia <sd-term term="vigencia" /></span></th>
                 <th scope="col" class="px-3 py-2.5">Insignias</th>
                 <th scope="col" class="py-2.5 pl-3 pr-4 text-right">Acciones</th>
               </tr>
@@ -183,6 +247,14 @@ import { QuoteFilter, countByFilter, filterQuotes, initials } from './comparison
                       @if (q.badges.includes('best_price')) { <span class="chip border-emerald-300 text-emerald-700"><svg lucideTrophy size="12" aria-hidden="true"></svg> Mejor precio</span> }
                       @if (q.badges.includes('fastest')) { <span class="chip border-primary-300 text-primary-700"><svg lucideTruck size="12" aria-hidden="true"></svg> Más rápida</span> }
                       @if (q.status === 'discarded') { <span class="chip border-slate-200 bg-slate-50 text-slate-500">Descartada</span> }
+                      @if (q.captured; as cap) {
+                        <span class="chip border-slate-300 bg-slate-50 text-slate-600" [title]="'Capturada por ' + cap.by">Capturada · {{ cap.source_label }}</span>
+                        @if (cap.attachment) {
+                          <button type="button" (click)="download(q.quotation_id, cap.attachment.name)" class="chip border-primary-200 text-primary-700 hover:bg-primary-50">
+                            <svg lucidePaperclip size="12" aria-hidden="true"></svg> Ver archivo
+                          </button>
+                        }
+                      }
                       @if (!q.badges.length && q.status === 'submitted') { <span class="text-slate-300">—</span> }
                     </div>
                   </td>
@@ -232,7 +304,7 @@ import { QuoteFilter, countByFilter, filterQuotes, initials } from './comparison
         </div>
 
         <!-- Matriz artículo × proveedor -->
-        <sd-card title="Comparación por artículo" subtitle="Precio unitario e importe. En verde, el mejor precio de cada artículo." [padded]="false">
+        <sd-card title="Comparación por artículo" subtitle="Precio unitario e importe. En verde, el precio más bajo de cada artículo. En rojo, cuánto más cobra cada proveedor." [padded]="false">
           <div class="overflow-x-auto pt-3">
             <table class="w-full min-w-[640px] text-sm">
               <thead>
@@ -254,7 +326,11 @@ import { QuoteFilter, countByFilter, filterQuotes, initials } from './comparison
                       @let p = row.prices[q.quotation_id];
                       <td class="px-4 py-3 text-right tabular" [class]="p?.is_best ? 'bg-success-50/70' : ''">
                         @if (p) {
-                          <p class="font-medium" [class]="p.is_best ? 'text-success-800' : 'text-slate-800'">{{ p.unit_price | money }}</p>
+                          <p class="font-medium" [class]="p.is_best ? 'text-success-800' : 'text-slate-800'">
+                            @if (p.is_best) { }{{ p.unit_price | money }}
+                          </p>
+                          @let d = diff(row.prices, q.quotation_id);
+                          @if (d > 0) { <p class="text-xs font-medium text-danger-600">+{{ d | money }}</p> }
                           <p class="text-xs text-slate-500">{{ p.amount | money }}</p>
                         } @else { <span class="text-slate-300">—</span> }
                       </td>
@@ -302,7 +378,7 @@ import { QuoteFilter, countByFilter, filterQuotes, initials } from './comparison
             </p>
           }
           <sd-field class="mt-4 block" label="Motivo de la elección" for="reason" [hint]="q.badges.includes('best_price') ? 'Opcional.' : 'Recomendado.'">
-            <textarea sdInput id="reason" rows="2" [(ngModel)]="reason" placeholder="Ej. Entrega antes del colado programado."></textarea>
+            <textarea sdInput id="reason" rows="2" [(ngModel)]="reason" placeholder="Ej. Entrega antes de la fecha que necesitamos."></textarea>
           </sd-field>
         }
         <ng-container modalActions>
@@ -310,6 +386,8 @@ import { QuoteFilter, countByFilter, filterQuotes, initials } from './comparison
           <button sdButton type="button" [loading]="busy()" (click)="award()">Confirmar y adjudicar</button>
         </ng-container>
       </sd-modal>
+
+      <app-capture-quote-modal [(open)]="captureOpen" [rfqId]="rfq.id" [supplier]="capturing()" [rows]="c.rows" [late]="!rfq.accepting_quotes" (saved)="res.reload()" />
 
       <sd-modal title="¿Cancelar la solicitud de cotización?" description="Los proveedores ya no podrán cotizar y la solicitud volverá a estar aprobada." [(open)]="cancelOpen">
         <ng-container modalActions>
@@ -343,6 +421,37 @@ export class ComparisonPage {
   protected abs(n: number) { return Math.abs(n); }
   protected money(v: string) { return formatMoney(v); }
   protected readonly initials = initials;
+  protected readonly captureOpen = signal(false);
+  protected readonly capturing = signal<{ id: number; name: string } | null>(null);
+  private readonly captureModal = viewChild.required(CaptureQuoteModal);
+  protected pendingLabel(s: string) { return ({ invited: 'No ha abierto la solicitud', viewed: 'La vio, aún no cotiza', declined: 'Dijo que no participa' } as Record<string, string>)[s] ?? s; }
+  protected openCapture(p: { id: number; name: string }) {
+    this.captureModal().reset();
+    this.capturing.set(p);
+    this.captureOpen.set(true);
+  }
+  protected async download(quotationId: number, name: string) {
+    const rfq = this.c()?.rfq;
+    if (!rfq) return;
+    try {
+      const blob = await firstValueFrom(this.api.attachment(rfq.id, quotationId));
+      const url = URL.createObjectURL(blob);
+      const a = Object.assign(document.createElement('a'), { href: url, download: name });
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (e) {
+      this.toast.error(toApiError(e).message);
+    }
+  }
+  private readonly estimated = computed(() => +(this.c()?.summary.estimated_total ?? 0));
+  private readonly awardReason = computed(() => {
+    const t = this.c()?.rfq.timeline ?? [];
+    return [...t].reverse().find((e) => e.status === 'awarded')?.comment ?? null;
+  });
+  protected readonly verdict = computed(() => buildVerdict(this.c()?.quotations ?? [], this.awardReason()));
+  protected readonly bars = computed(() => buildBars(this.c()?.quotations ?? [], this.estimated()));
+  protected readonly estimateLine = computed(() => estimatePct(this.c()?.quotations ?? [], this.estimated()));
+  protected diff(prices: Record<string, { unit_price: string } | null>, id: number) { return diffVsBest(prices, id); }
   protected readonly filter = signal<QuoteFilter>('all');
   protected readonly query = signal('');
   protected readonly expanded = signal<number | null>(null);

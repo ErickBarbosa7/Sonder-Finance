@@ -4,7 +4,7 @@ namespace App\Http\Requests\Companies;
 
 use App\Domain\Companies\Enums\CompanyRole;
 
-/** Solo owner y admin gestionan la empresa (RN-3). */
+/** Solo admin gestiona la empresa (RN-3). */
 trait ManagesCompany
 {
     public function authorize(): bool

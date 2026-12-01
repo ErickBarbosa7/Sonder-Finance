@@ -24,7 +24,7 @@ class PurchaseOrderController extends Controller
     {
         /** @var User $user */
         $user = $request->user();
-        abort_unless($user->hasAnyRole(['owner', 'admin', 'buyer']), 403, 'Solo compradores y administradores gestionan órdenes de compra.');
+        abort_unless($user->hasAnyRole(['admin', 'buyer']), 403, 'Solo compradores y administradores gestionan órdenes de compra.');
     }
 
     public function index(Request $request): AnonymousResourceCollection

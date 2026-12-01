@@ -34,8 +34,8 @@ function defaultDue(): string {
           } @else {
             <div class="max-h-60 space-y-2 overflow-y-auto pr-1">
               @for (s of active(); track s.id) {
-                <label class="flex cursor-pointer items-start gap-3 rounded-lg border border-slate-200 p-3 has-checked:border-primary-600 has-checked:bg-primary-50">
-                  <input type="checkbox" class="mt-0.5 size-4 accent-primary-600" [checked]="selected().includes(s.id)" (change)="toggle(s.id)" />
+                <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 p-3.5 transition-colors hover:border-slate-300 hover:bg-slate-50 has-checked:border-primary-600 has-checked:bg-primary-50/60 has-checked:ring-1 has-checked:ring-primary-600">
+                  <input type="checkbox" class="mt-0.5" [checked]="selected().includes(s.id)" (change)="toggle(s.id)" />
                   <span class="min-w-0">
                     <span class="block text-sm font-medium text-navy-900">{{ s.name }}</span>
                     <span class="block truncate text-xs text-slate-500">{{ categoriesOf(s) }}{{ s.city ? ' · ' + s.city : '' }}</span>

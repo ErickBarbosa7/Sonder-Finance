@@ -6,7 +6,7 @@
 Que cada tipo de usuario entre a su app y opere solo dentro de su empresa (o su perfil de proveedor).
 
 ## Historias de usuario
-- Como propietario, quiero registrar mi empresa, para empezar a usar Sonder.
+- Como administrador, quiero registrar mi empresa, para empezar a usar Sonder.
 - Como administrador, quiero invitar usuarios y asignar roles y departamento.
 - Como empleado, quiero iniciar sesión en la app móvil y recuperar mi contraseña.
 - Como administrador, quiero crear departamentos.
@@ -20,9 +20,9 @@ Que cada tipo de usuario entre a su app y opere solo dentro de su empresa (o su 
 **CA-6** Dado olvidé mi contraseña, Cuando solicito recuperación, Entonces recibo correo con enlace válido 60 min.
 
 ## Reglas de negocio
-- RN-1 Registro público de empresa crea `owner`. (Para la demo puede ser vía seeder.)
-- RN-2 Roles: owner, admin, buyer, approver, requester. Varios por usuario.
-- RN-3 Solo owner/admin gestionan usuarios y departamentos.
+- RN-1 Registro público de empresa crea al primer usuario como `admin` (y `buyer`); ver spec 019.
+- RN-2 Roles: admin, buyer, requester (spec 009). Varios por usuario.
+- RN-3 Solo admin gestiona usuarios y departamentos.
 
 ## UX
 Login centrado, logo, email + contraseña con mostrar/ocultar, "¿Olvidaste tu contraseña?". Error genérico "Correo o contraseña incorrectos". Móvil: recordar sesión.

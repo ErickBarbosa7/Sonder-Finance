@@ -11,12 +11,16 @@
 
   --color-primary-50: #eff6ff;
   --color-primary-100: #dbeafe;
+  --color-primary-200: #bfdbfe;
+  --color-primary-300: #93c5fd;
   --color-primary-500: #3b82f6;
   --color-primary-600: #2563eb;
   --color-primary-700: #1d4ed8;
+  --color-primary-800: #1e40af;
 
   --color-success-50: #f0fdf4;
   --color-success-600: #16a34a;
+  --color-success-700: #15803d;
   --color-success-800: #166534;
   --color-warning-50: #fffbeb;
   --color-warning-500: #f59e0b;
@@ -52,3 +56,158 @@
   line-height: 1rem;
   white-space: nowrap;
 }
+
+/* Todo lo clicable muestra la mano (Tailwind v4 ya no lo pone en botones). */
+@layer base {
+  button:not(:disabled), [role='button'], a[href], label:has(input, select), label[for], select:not(:disabled), summary,
+  input[type='checkbox']:not(:disabled), input[type='radio']:not(:disabled), input[type='file']:not(:disabled) {
+    cursor: pointer;
+  }
+  button:disabled, select:disabled, input:disabled, [aria-disabled='true'] {
+    cursor: not-allowed;
+  }
+}
+
+
+/* Panel de ayuda (spec 014): entra deslizándose suave. */
+@keyframes help-in { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
+dialog.help-sheet[open] { animation: help-in 180ms ease-out; }
+
+/* Dropdowns (spec 015). Sonder es de tema claro: forzamos esquema claro para que la lista nativa
+   no herede el tema oscuro del sistema (texto oscuro sobre fondo oscuro = invisible). */
+:root { color-scheme: light; }
+@layer components {
+  select[sdinput] {
+    appearance: none;
+    padding-right: 2.5rem;
+    background-color: #fff;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    background-size: 1rem;
+    color: var(--color-slate-900);
+  }
+  select[sdinput] option {
+    background-color: #fff;
+    color: var(--color-slate-900);
+  }
+  select[sdinput] option:disabled { color: var(--color-slate-400); }
+}
+
+
+/* Casillas y opciones (spec 016): diseño propio, igual en todos los sistemas. */
+@layer base {
+  input[type='checkbox']:not(.sr-only), input[type='radio']:not(.sr-only) {
+    appearance: none;
+    flex-shrink: 0;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin: 0;
+    display: inline-grid;
+    place-content: center;
+    background-color: #fff;
+    border: 1.5px solid var(--color-slate-300);
+    transition: background-color 120ms, border-color 120ms, box-shadow 120ms;
+  }
+  input[type='checkbox']:not(.sr-only) { border-radius: 0.375rem; }
+  input[type='radio']:not(.sr-only) { border-radius: 9999px; }
+
+  input[type='checkbox']:not(.sr-only)::before {
+    content: '';
+    width: 0.75rem;
+    height: 0.75rem;
+    transform: scale(0);
+    transition: transform 120ms ease-out;
+    background-color: #fff;
+    clip-path: polygon(14% 52%, 0 66%, 38% 100%, 100% 22%, 86% 8%, 37% 70%);
+  }
+  input[type='radio']:not(.sr-only)::before {
+    content: '';
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 9999px;
+    transform: scale(0);
+    transition: transform 120ms ease-out;
+    background-color: #fff;
+  }
+  input[type='checkbox']:not(.sr-only):checked, input[type='radio']:not(.sr-only):checked {
+    background-color: var(--color-primary-600);
+    border-color: var(--color-primary-600);
+  }
+  input[type='checkbox']:not(.sr-only):checked::before, input[type='radio']:not(.sr-only):checked::before { transform: scale(1); }
+  input[type='checkbox']:not(.sr-only):hover:not(:disabled):not(:checked),
+  input[type='radio']:not(.sr-only):hover:not(:disabled):not(:checked) { border-color: var(--color-primary-500); }
+  input[type='checkbox']:not(.sr-only):focus-visible, input[type='radio']:not(.sr-only):focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary-600) 25%, transparent);
+  }
+  input[type='checkbox']:not(.sr-only):disabled, input[type='radio']:not(.sr-only):disabled { background-color: var(--color-slate-100); border-color: var(--color-slate-200); }
+}
+
+
+/* ── Spec 017 · Configuración ─────────────────────────────────────────────── */
+
+/* Tamaño de letra: todo usa rem, así que escala texto y espacios juntos. */
+html.text-large { font-size: 112.5%; }
+html.text-xlarge { font-size: 125%; }
+
+/* Reducir animaciones (además de la preferencia del sistema). */
+html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after {
+  animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important;
+}
+
+/* Tema oscuro: se invierte la escala de grises y se oscurecen los tonos suaves.
+   Los colores de acción (primary-600, success-600, danger-600) se conservan. */
+html.dark {
+  color-scheme: dark;
+  --surface: #121b2e;
+
+  --color-slate-50: #0b1120;
+  --color-slate-100: #1a2336;
+  --color-slate-200: #2a3549;
+  --color-slate-300: #3b4860;
+  --color-slate-400: #6b7a93;
+  --color-slate-500: #94a3b8;
+  --color-slate-600: #b6c2d3;
+  --color-slate-700: #d3dbe6;
+  --color-slate-800: #e5eaf1;
+  --color-slate-900: #f1f5f9;
+
+  --color-navy-900: #eef3fb;
+  --color-navy-800: #dbe4f3;
+
+  --color-primary-50: rgb(37 99 235 / 0.16);
+  --color-primary-100: rgb(37 99 235 / 0.26);
+  --color-primary-200: rgb(96 165 250 / 0.35);
+  --color-primary-300: rgb(96 165 250 / 0.5);
+  --color-primary-700: #93c5fd;
+  --color-primary-800: #bfdbfe;
+
+  --color-success-50: rgb(22 163 74 / 0.16);
+  --color-success-700: #86efac;
+  --color-success-800: #bbf7d0;
+  --color-warning-50: rgb(245 158 11 / 0.15);
+  --color-warning-800: #fcd34d;
+  --color-danger-50: rgb(220 38 38 / 0.16);
+  --color-danger-600: #f87171;
+  --color-danger-800: #fecaca;
+  --color-amber-50: rgb(245 158 11 / 0.14);
+  --color-amber-200: rgb(245 158 11 / 0.35);
+  --color-amber-700: #fcd34d;
+  --color-amber-900: #fde68a;
+  --color-emerald-50: rgb(16 185 129 / 0.15);
+  --color-emerald-300: rgb(16 185 129 / 0.45);
+  --color-emerald-700: #6ee7b7;
+  --color-violet-50: rgb(139 92 246 / 0.16);
+  --color-orange-600: #fdba74;
+}
+html.dark .bg-white, html.dark select[sdinput], html.dark select[sdinput] option { background-color: var(--surface); }
+html.dark .to-white { --tw-gradient-to: var(--surface); }
+/* Botones y paneles que usan azul marino como fondo siguen siendo oscuros. */
+html.dark .bg-navy-900 { background-color: #1e3a8a; }
+html.dark .hover\:bg-navy-800:hover { background-color: #1d4ed8; }
+html.dark .bg-navy-900 .text-white, html.dark .bg-navy-900.text-white { color: #fff; }
+html.dark input[type='checkbox']:not(.sr-only), html.dark input[type='radio']:not(.sr-only) { background-color: var(--surface); }
+html.dark input[type='checkbox']:not(.sr-only):checked, html.dark input[type='radio']:not(.sr-only):checked { background-color: var(--color-primary-600); }
+html.dark ::placeholder { color: var(--color-slate-400); }
+html.dark img, html.dark svg { color-scheme: normal; }

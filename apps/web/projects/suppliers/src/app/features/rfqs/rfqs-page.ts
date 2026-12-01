@@ -2,16 +2,16 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { LucideBuilding2, LucideCalendarClock, LucideInbox, LucideChevronRight } from '@lucide/angular';
-import { MoneyPipe, RelativePipe, SdCard, SdDatePipe, SdEmptyState, SdPageHeader, SdSkeleton } from 'ui';
+import { MoneyPipe, RelativePipe, SdCard, SdDatePipe, SdEmptyState, SdPageHeader, SdSkeleton, SdHelp } from 'ui';
 import { STATE_CLASS, SupplierRfqsApi, supplierRfqState } from './rfqs.api';
 
 @Component({
   selector: 'app-rfqs-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, SdPageHeader, SdCard, SdSkeleton, SdEmptyState, MoneyPipe, RelativePipe, SdDatePipe,
+  imports: [SdHelp, RouterLink, SdPageHeader, SdCard, SdSkeleton, SdEmptyState, MoneyPipe, RelativePipe, SdDatePipe,
     LucideInbox, LucideBuilding2, LucideCalendarClock, LucideChevronRight],
   template: `
-    <sd-page-header title="Solicitudes de cotización" description="Lo que tus clientes quieren comprar. Responde antes de la fecha límite." />
+    <sd-page-header title="Solicitudes de cotización" description="Lo que tus clientes quieren comprar. Responde antes de la fecha límite."><sd-help topic="rfqs" /></sd-page-header>
 
     @if (list.isLoading() && !list.hasValue()) {
       <div class="space-y-3">@for (i of [1,2,3]; track i) { <sd-skeleton class="h-24 rounded-xl" /> }</div>

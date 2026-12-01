@@ -12,7 +12,7 @@ export interface SupplierRfq {
   title: string;
   items_count: number;
   invite_status: 'invited' | 'viewed' | 'quoted' | 'declined';
-  quotation: { id: number; status: 'submitted' | 'selected' | 'discarded'; total: string } | null;
+  quotation: { id: number; status: 'submitted' | 'selected' | 'discarded'; total: string; captured?: boolean } | null;
 }
 
 export interface SupplierRfqDetail extends Omit<SupplierRfq, 'quotation'> {
@@ -24,7 +24,7 @@ export interface SupplierRfqDetail extends Omit<SupplierRfq, 'quotation'> {
     items: { id: number; description: string; quantity: string; unit: string }[];
   };
   quotation: {
-    id: number; status: 'submitted' | 'selected' | 'discarded'; subtotal: string; tax_rate: string; tax: string; total: string;
+    id: number; status: 'submitted' | 'selected' | 'discarded'; captured?: boolean; subtotal: string; tax_rate: string; tax: string; total: string;
     delivery_days: number; payment_terms: string; valid_until: string; notes: string | null;
     items: { purchase_request_item_id: number; unit_price: string; notes: string | null }[];
   } | null;
@@ -55,6 +55,8 @@ export function supplierRfqState(r: Pick<SupplierRfq, 'status' | 'accepting_quot
   { label: string; tone: 'action' | 'waiting' | 'won' | 'lost' | 'closed' } {
   if (r.quotation?.status === 'selected') return { label: '¡Ganaste!', tone: 'won' };
   if (r.quotation?.status === 'discarded') return { label: 'No seleccionada', tone: 'lost' };
+  // 012 · CA-5: el cliente capturó tu cotización; puedes revisarla y corregirla mientras siga abierta.
+  if (r.quotation?.captured && r.status === 'open') return { label: 'Revisa tu cotización', tone: 'action' };
   if (r.quotation) return { label: 'Cotización enviada', tone: 'waiting' };
   if (r.invite_status === 'declined') return { label: 'Declinaste', tone: 'closed' };
   if (r.status !== 'open' || !r.accepting_quotes) return { label: 'Cerrada', tone: 'closed' };

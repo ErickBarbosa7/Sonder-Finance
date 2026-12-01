@@ -2,18 +2,18 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { LucidePackage } from '@lucide/angular';
-import { MoneyPipe, SdButton, SdCard, SdDatePipe, SdEmptyState, SdPageHeader, SdSegmented, SdSkeleton, SdStatusBadge, SdTable } from 'ui';
+import { MoneyPipe, SdButton, SdCard, SdDatePipe, SdEmptyState, SdPageHeader, SdSegmented, SdSkeleton, SdStatusBadge, SdTable, SdHelp } from 'ui';
 import { OrdersApi } from './orders.api';
 
 @Component({
   selector: 'app-orders-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, SdPageHeader, SdSegmented, SdCard, SdTable, SdSkeleton, SdEmptyState, SdButton, SdStatusBadge, SdDatePipe, MoneyPipe, LucidePackage],
+  imports: [SdHelp, RouterLink, SdPageHeader, SdSegmented, SdCard, SdTable, SdSkeleton, SdEmptyState, SdButton, SdStatusBadge, SdDatePipe, MoneyPipe, LucidePackage],
   template: `
     @if (receiving()) {
-      <sd-page-header title="Recepciones" description="Órdenes abiertas con mercancía por recibir. Abre una para registrar lo que llegó." />
+      <sd-page-header title="Recepciones" description="Órdenes abiertas con mercancía por recibir. Abre una para registrar lo que llegó."><sd-help topic="receipts" /></sd-page-header>
     } @else {
-      <sd-page-header title="Órdenes de compra" description="Órdenes enviadas a proveedores y lo que ya se recibió." />
+      <sd-page-header title="Órdenes de compra" description="Órdenes enviadas a proveedores y lo que ya se recibió."><sd-help topic="orders" /></sd-page-header>
       <sd-segmented class="mb-4" [options]="filters" [value]="estado() ?? ''" (valueChange)="router.navigate([], { queryParams: { estado: $event || null } })" />
     }
 

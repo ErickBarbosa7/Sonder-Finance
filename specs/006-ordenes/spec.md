@@ -18,7 +18,7 @@
 **CA-7** Dado el PDF, Entonces contiene datos de empresa, proveedor, folio, ítems, totales y condiciones.
 
 ## Reglas de negocio
-- RN-1 Solo owner, admin o buyer generan OC y registran recepciones.
+- RN-1 Solo admin o buyer generan OC y registran recepciones.
 - RN-2 La OC copia ítems y precios de la cotización y no se editan después.
 - RN-3 El proveedor solo avanza `issued` → `accepted` → `in_progress` → `delivered`.
 - RN-4 Una recepción no puede exceder la cantidad pendiente de cada ítem.

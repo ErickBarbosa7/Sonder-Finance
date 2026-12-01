@@ -6,6 +6,18 @@
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <script>
+    /* Spec 017 · CA-5: aplica tema y tamaño antes de pintar (sin parpadeo). */
+    (function () {
+      try {
+        var p = JSON.parse(localStorage.getItem('sonder.prefs') || '{}'), c = document.documentElement.classList;
+        if (p.theme === 'dark' || (p.theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)) c.add('dark');
+        if (p.textSize === 'large') c.add('text-large');
+        if (p.textSize === 'xlarge') c.add('text-xlarge');
+        if (p.reduceMotion) c.add('reduce-motion');
+      } catch (e) {}
+    })();
+  </script>
 </head>
 <body>
   <app-root></app-root>

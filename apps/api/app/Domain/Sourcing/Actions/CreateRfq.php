@@ -2,6 +2,8 @@
 
 namespace App\Domain\Sourcing\Actions;
 
+use App\Domain\Suppliers\Notifications\SupplierOnboarded;
+use Illuminate\Support\Facades\Password;
 use App\Domain\Requests\Enums\RequestStatus;
 use App\Domain\Requests\Models\PurchaseRequest;
 use App\Domain\Sourcing\Enums\RfqStatus;
@@ -59,6 +61,14 @@ class CreateRfq
 
         $suppliers = Supplier::with('users')->whereIn('id', $data['supplier_ids'])->get();
         foreach ($suppliers as $supplier) {
+            // 012 · CA-9: si aún no activa su cuenta, el correo le pide crear contraseña y lo lleva a la RFQ.
+            if ($supplier->pendingActivation()) {
+                $contact = $supplier->users->first();
+                $contact?->notify(new SupplierOnboarded($company, Password::broker()->createToken($contact), [
+                    'path' => "/rfqs/{$rfq->id}", 'folio' => $rfq->folio, 'title' => $request->title,
+                ]));
+                continue;
+            }
             Notification::send($supplier->users, (new AppNotification(
                 'rfq_received',
                 "{$company->name} te solicita una cotización ({$rfq->folio})",

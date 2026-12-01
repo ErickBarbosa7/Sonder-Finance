@@ -3,7 +3,7 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
-import { MoneyPipe, SdButton, SdField, SdInput, SdModal, ToastService, toApiError } from 'ui';
+import { MoneyPipe, SdButton, SdField, SdInput, SdModal, ToastService, toApiError, SdSelect, SelectOption } from 'ui';
 import { SuppliersApi } from '../suppliers/suppliers.api';
 import { OrdersApi } from './orders.api';
 
@@ -13,7 +13,7 @@ export interface DirectOrderItem { id: number; description: string; quantity: st
 @Component({
   selector: 'app-direct-order-modal',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, RouterLink, SdModal, SdButton, SdField, SdInput, MoneyPipe],
+  imports: [SdSelect, FormsModule, RouterLink, SdModal, SdButton, SdField, SdInput, MoneyPipe],
   template: `
     <sd-modal title="Compra directa" [description]="'Orden sin cotizaciones para ' + requestFolio()" [(open)]="open">
       <div class="space-y-4">
@@ -22,11 +22,8 @@ export interface DirectOrderItem { id: number; description: string; quantity: st
             No tienes proveedores activos. <a routerLink="/proveedores" [queryParams]="{ vista: 'directory' }" class="font-semibold underline">Invita uno desde el directorio</a>.
           </p>
         }
-        <sd-field label="Proveedor" for="dsupplier" [required]="true" [error]="errors()['supplier_id']">
-          <select sdInput id="dsupplier" [(ngModel)]="supplierId">
-            <option [ngValue]="null" disabled>Elige un proveedor</option>
-            @for (s of active(); track s.id) { <option [ngValue]="s.id">{{ s.name }}</option> }
-          </select>
+        <sd-field label="Proveedor" for="dsupplier" [required]="true" [error]="errors()['supplier_id']" hint="Solo aparecen tus proveedores activos.">
+          <sd-select inputId="dsupplier" [(ngModel)]="supplierId" [options]="supplierOptions()" placeholder="Elige un proveedor" empty="No tienes proveedores activos" [searchable]="active().length > 7" />
         </sd-field>
 
         <fieldset>
@@ -43,10 +40,8 @@ export interface DirectOrderItem { id: number; description: string; quantity: st
         </fieldset>
 
         <div class="grid gap-3 sm:grid-cols-2">
-          <sd-field label="IVA" for="dtax">
-            <select sdInput id="dtax" [ngModel]="taxRate()" (ngModelChange)="taxRate.set(+$event)">
-              <option [ngValue]="16">16%</option><option [ngValue]="8">8% (frontera)</option><option [ngValue]="0">0%</option>
-            </select>
+          <sd-field label="IVA" for="dtax" hint="Casi siempre es 16%.">
+            <sd-select inputId="dtax" [ngModel]="taxRate()" (ngModelChange)="taxRate.set(+$event)" [options]="ivaOptions" />
           </sd-field>
           <sd-field label="Días de entrega" for="ddays" hint="Opcional.">
             <input sdInput id="ddays" type="number" min="0" max="365" [(ngModel)]="deliveryDays" />
@@ -80,6 +75,8 @@ export class DirectOrderModal {
   private readonly toast = inject(ToastService);
 
   protected readonly suppliers = rxResource({ params: () => this.open() || undefined, stream: () => this.suppliersApi.mine() });
+  protected readonly ivaOptions: SelectOption<number>[] = [{ value: 16, label: '16%', hint: 'Tasa general' }, { value: 8, label: '8%', hint: 'Zona fronteriza' }, { value: 0, label: '0%', hint: 'Exento o tasa cero' }];
+  protected readonly supplierOptions = computed<SelectOption<number>[]>(() => this.active().map((s) => ({ value: s.id, label: s.name, hint: s.city })));
   protected readonly active = computed(() => (this.suppliers.value()?.data ?? []).filter((s) => s.link?.status === 'active'));
   protected readonly prices = signal<Record<number, number>>({});
   protected readonly taxRate = signal(16);

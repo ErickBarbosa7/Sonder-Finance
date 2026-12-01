@@ -1,6 +1,6 @@
 # 008 · Estilo del comparador de cotizaciones
 
-**Estado:** Aprobada · **Apps:** Business · **Depende de:** 005
+**Estado:** Hecha · **Apps:** Business · **Depende de:** 005
 
 ## Objetivo
 Llevar el comparador de cotizaciones (`/cotizaciones/:id`) al lenguaje visual de la referencia C (`design/prototipos/image.png`): más denso, ordenado y legible, sin cambiar reglas de negocio ni API. Es la pantalla insignia de Sonder y sirve de patrón para el resto del restyle.

@@ -4,10 +4,8 @@ import 'package:sonder_mobile/core/theme/sonder_colors.dart';
 import 'package:sonder_mobile/features/auth/presentation/auth_controller.dart';
 
 const _roleLabels = {
-  'owner': 'Propietario',
   'admin': 'Administrador',
   'buyer': 'Comprador',
-  'approver': 'Aprobador',
   'requester': 'Solicitante',
 };
 
