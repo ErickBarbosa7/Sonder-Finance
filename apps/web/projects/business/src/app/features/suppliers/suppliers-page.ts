@@ -1,20 +1,25 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, viewChild } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
-import { LucideBuilding2, LucideSearch } from '@lucide/angular';
+import { LucideBuilding2, LucidePlus, LucideSearch } from '@lucide/angular';
 import {
   AuthStore, SdButton, SdCard, SdEmptyState, SdInput, SdPageHeader, SdSegmented, SdSkeleton, SupplierProfile, ToastService, toApiError,
 } from 'ui';
+import { OnboardSupplierModal } from './onboard-supplier-modal';
 import { SupplierCard } from './supplier-card';
 import { SuppliersApi } from './suppliers.api';
 
 @Component({
   selector: 'app-suppliers-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SdPageHeader, SdSegmented, SdCard, SdEmptyState, SdSkeleton, SdInput, SdButton, SupplierCard, LucideSearch, LucideBuilding2],
+  imports: [SdPageHeader, SdSegmented, SdCard, SdEmptyState, SdSkeleton, SdInput, SdButton, SupplierCard, OnboardSupplierModal, LucideSearch, LucideBuilding2, LucidePlus],
   template: `
-    <sd-page-header title="Proveedores" description="Tus proveedores y el directorio de Sonder para encontrar nuevos." />
+    <sd-page-header title="Proveedores" description="Tus proveedores y el directorio de Sonder para encontrar nuevos.">
+      @if (canInvite()) {
+        <button sdButton (click)="openOnboard()"><svg lucidePlus size="16" aria-hidden="true"></svg> Agregar proveedor</button>
+      }
+    </sd-page-header>
 
     <sd-segmented class="mb-5" [options]="tabs()" [value]="tab()" (valueChange)="go({ vista: $event === 'mine' ? null : $event, q: null, categoria: null })" />
 
@@ -40,9 +45,10 @@ import { SuppliersApi } from './suppliers.api';
     } @else if (list().length === 0) {
       <sd-card>
         @if (tab() === 'mine') {
-          <sd-empty-state title="Aún no tienes proveedores" description="Busca en el directorio e invita a los que ya conoces. Al aceptar, podrás pedirles cotizaciones.">
+          <sd-empty-state title="Aún no tienes proveedores" description="Agrega a los proveedores con los que ya trabajas o búscalos en el directorio de Sonder.">
             <svg emptyIcon lucideBuilding2 size="22"></svg>
-            <button sdButton (click)="go({ vista: 'directory' })">Explorar directorio</button>
+            @if (canInvite()) { <button sdButton (click)="openOnboard()">Agregar proveedor</button> }
+            <button sdButton variant="secondary" (click)="go({ vista: 'directory' })">Explorar directorio</button>
           </sd-empty-state>
         } @else {
           <sd-empty-state title="Sin resultados" description="Prueba con otra búsqueda o categoría."><svg emptyIcon lucideSearch size="22"></svg></sd-empty-state>
@@ -51,10 +57,12 @@ import { SuppliersApi } from './suppliers.api';
     } @else {
       <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         @for (s of list(); track s.id) {
-          <app-supplier-card [supplier]="s" [canInvite]="canInvite()" [busy]="inviting() === s.id" (invite)="invite($event)" />
+          <app-supplier-card [supplier]="s" [canInvite]="canInvite()" [busy]="inviting() === s.id" (invite)="invite($event)" (resend)="resend($event)" />
         }
       </div>
     }
+
+    <app-onboard-supplier-modal [(open)]="onboardOpen" [categories]="categories.value()?.data ?? []" (saved)="mine.reload(); directory.reload()" />
   `,
 })
 export class SuppliersPage {
@@ -86,6 +94,8 @@ export class SuppliersPage {
     this.tab() === 'mine' ? this.mine.isLoading() && !this.mine.hasValue() : this.directory.isLoading() && !this.directory.hasValue(),
   );
   protected readonly inviting = signal<number | null>(null);
+  protected readonly onboardOpen = signal(false);
+  private readonly onboardModal = viewChild.required(OnboardSupplierModal);
   protected readonly draft = signal<string | null>(null);
 
   constructor() {
@@ -100,6 +110,24 @@ export class SuppliersPage {
 
   protected go(params: Record<string, string | null>) {
     void this.router.navigate([], { queryParams: params, queryParamsHandling: 'merge' });
+  }
+
+  protected openOnboard() {
+    this.onboardModal().reset();
+    this.onboardOpen.set(true);
+  }
+
+  protected async resend(s: SupplierProfile) {
+    this.inviting.set(s.id);
+    try {
+      const res = await firstValueFrom(this.api.resendInvite(s.id));
+      this.toast.success(res.message);
+    } catch (e) {
+      const err = toApiError(e);
+      this.toast.error(err.fields['supplier'] ?? err.message);
+    } finally {
+      this.inviting.set(null);
+    }
   }
 
   protected async invite(s: SupplierProfile) {

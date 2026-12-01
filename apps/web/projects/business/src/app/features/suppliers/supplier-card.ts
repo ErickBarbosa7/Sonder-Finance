@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import { LucideMail, LucideMapPin, LucidePhone, LucideSend } from '@lucide/angular';
+import { LucideMail, LucideMapPin, LucidePhone, LucideRotateCw, LucideSend } from '@lucide/angular';
 import { SdButton, SupplierProfile } from 'ui';
 
 const LINK: Record<string, { label: string; cls: string }> = {
@@ -11,7 +11,7 @@ const LINK: Record<string, { label: string; cls: string }> = {
 @Component({
   selector: 'app-supplier-card',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SdButton, LucideMapPin, LucideMail, LucidePhone, LucideSend],
+  imports: [SdButton, LucideMapPin, LucideMail, LucidePhone, LucideSend, LucideRotateCw],
   host: { class: 'flex flex-col rounded-[var(--radius-card)] border border-slate-200 bg-white p-5' },
   template: `
     @let s = supplier();
@@ -33,15 +33,21 @@ const LINK: Record<string, { label: string; cls: string }> = {
     @if (s.email) {
       <dl class="mt-3 space-y-1 text-sm text-slate-600">
         <div class="flex items-center gap-2"><svg lucideMail size="14" aria-hidden="true"></svg><dt class="sr-only">Correo</dt><dd class="truncate">{{ s.email }}</dd></div>
-        <div class="flex items-center gap-2"><svg lucidePhone size="14" aria-hidden="true"></svg><dt class="sr-only">Teléfono</dt><dd>{{ s.phone }}</dd></div>
+        @if (s.phone) { <div class="flex items-center gap-2"><svg lucidePhone size="14" aria-hidden="true"></svg><dt class="sr-only">Teléfono</dt><dd>{{ s.phone }}</dd></div> }
       </dl>
     }
 
     <div class="mt-auto flex items-center justify-between gap-2 pt-4">
-      @if (link(); as l) {
+      @if (s.pending_activation) {
+        <span class="rounded-full bg-warning-50 px-2.5 py-0.5 text-xs font-medium text-warning-800 ring-1 ring-inset ring-warning-500/40">Invitación pendiente</span>
+      } @else if (link(); as l) {
         <span [class]="'rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset ' + l.cls">{{ l.label }}</span>
       } @else { <span></span> }
-      @if (canInvite() && (!s.link || s.link.status === 'rejected')) {
+      @if (canInvite() && s.pending_activation && s.onboarded_by_us) {
+        <button sdButton size="sm" variant="secondary" [loading]="busy()" (click)="resend.emit(s)">
+          <svg lucideRotateCw size="14" aria-hidden="true"></svg> Reenviar invitación
+        </button>
+      } @else if (canInvite() && (!s.link || s.link.status === 'rejected')) {
         <button sdButton size="sm" [loading]="busy()" (click)="invite.emit(s)">
           <svg lucideSend size="14" aria-hidden="true"></svg> {{ s.link ? 'Invitar de nuevo' : 'Invitar' }}
         </button>
@@ -54,6 +60,7 @@ export class SupplierCard {
   readonly canInvite = input(false);
   readonly busy = input(false);
   readonly invite = output<SupplierProfile>();
+  readonly resend = output<SupplierProfile>();
   protected readonly link = computed(() => (this.supplier().link ? LINK[this.supplier().link!.status] : null));
-  protected readonly initials = computed(() => this.supplier().name.split(' ').slice(0, 2).map((p) => p[0]).join('').toUpperCase());
+  protected readonly initials = computed(() => this.supplier().name.split(' ').filter((w) => !['de', 'del', 'la', 'las', 'los', 'el', 'y'].includes(w.toLowerCase())).slice(0, 2).map((p) => p[0]).join('').toUpperCase());
 }

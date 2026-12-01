@@ -47,7 +47,7 @@ import { Department, SettingsApi } from './settings.api';
     <sd-modal [title]="editing() ? 'Renombrar departamento' : 'Nuevo departamento'" [(open)]="formOpen">
       <form id="dep-form" (ngSubmit)="save()">
         <sd-field label="Nombre" for="dep-name" [error]="error()" [required]="true">
-          <input sdInput id="dep-name" name="name" [(ngModel)]="name" placeholder="Ej. Construcción" />
+          <input sdInput id="dep-name" name="name" [(ngModel)]="name" placeholder="Ej. Operaciones" />
         </sd-field>
       </form>
       <ng-container modalActions>

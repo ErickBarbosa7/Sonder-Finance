@@ -15,5 +15,9 @@ export class SuppliersApi {
     if (category) params['category'] = category;
     return this.http.get<{ data: SupplierProfile[]; meta: { total: number } }>(`${this.base}/supplier-directory`, { params });
   }
+  onboard(body: { name: string; legal_name: string; rfc: string; contact_name: string; email: string; phone: string | null; city: string | null; categories: string[] }) {
+    return this.http.post<{ data: SupplierProfile; message: string }>(`${this.base}/suppliers`, body);
+  }
+  resendInvite(id: number) { return this.http.post<{ message: string }>(`${this.base}/suppliers/${id}/resend-invite`, {}); }
   invite(id: number) { return this.http.post<{ message: string }>(`${this.base}/suppliers/${id}/invite`, {}); }
 }

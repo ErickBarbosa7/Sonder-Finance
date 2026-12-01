@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Suppliers\Actions\InviteSupplier;
+use App\Domain\Suppliers\Actions\OnboardSupplier;
+use App\Http\Requests\Suppliers\OnboardSupplierRequest;
 use App\Domain\Suppliers\Enums\LinkStatus;
 use App\Domain\Suppliers\Models\Supplier;
 use App\Http\Controllers\Controller;
@@ -57,6 +59,28 @@ class CompanySupplierController extends Controller
             ->map(fn (Supplier $s) => SupplierResource::publicView($s));
 
         return SupplierResource::collection($suppliers);
+    }
+
+    /** Spec 010 · CA-1: the company registers a supplier and invites it by email. */
+    public function store(OnboardSupplierRequest $request, OnboardSupplier $onboard): JsonResponse
+    {
+        /** @var array{contact_name: string, email: string, name: string, legal_name: string, rfc: string, phone?: string|null, city?: string|null, categories: list<string>} $data */
+        $data = $request->validated();
+        $supplier = $onboard->handle($this->current->require(), $request->user(), $data);
+
+        return response()->json([
+            'data' => new SupplierResource($supplier),
+            'message' => "Agregamos a {$supplier->name} y le enviamos la invitación a {$supplier->email}.",
+        ], 201);
+    }
+
+    /** Spec 010 · CA-6. */
+    public function resendInvite(Request $request, Supplier $supplier, OnboardSupplier $onboard): JsonResponse
+    {
+        abort_unless($request->user()?->hasAnyRole(['admin', 'buyer']), 403);
+        $onboard->resend($this->current->require(), $supplier);
+
+        return response()->json(['message' => "Reenviamos la invitación a {$supplier->email}."]);
     }
 
     public function invite(Request $request, Supplier $supplier, InviteSupplier $invite): JsonResponse

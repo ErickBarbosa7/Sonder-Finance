@@ -1,0 +1,115 @@
+import { ChangeDetectionStrategy, Component, inject, input, model, output, signal } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { firstValueFrom } from 'rxjs';
+import { Category, RFC_PATTERN, SdButton, SdField, SdInput, SdModal, ToastService, toApiError } from 'ui';
+import { SuppliersApi } from './suppliers.api';
+
+/** Spec 010 · CA-1: la empresa da de alta a un proveedor y lo invita por correo. */
+@Component({
+  selector: 'app-onboard-supplier-modal',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [ReactiveFormsModule, SdModal, SdField, SdInput, SdButton],
+  template: `
+    <sd-modal title="Agregar proveedor" description="Le enviaremos un correo para que cree su contraseña. Podrás invitarlo a cotizar desde ahora." [(open)]="open">
+      <form id="onboard-form" [formGroup]="form" (ngSubmit)="save()" class="space-y-4" novalidate>
+        <sd-field label="Nombre comercial" for="s-name" [required]="true" [error]="err('name')">
+          <input sdInput id="s-name" formControlName="name" autocomplete="off" />
+        </sd-field>
+        <sd-field label="Razón social" for="s-legal" [required]="true" [error]="err('legal_name')">
+          <input sdInput id="s-legal" formControlName="legal_name" autocomplete="off" />
+        </sd-field>
+        <sd-field label="RFC" for="s-rfc" [required]="true" [error]="err('rfc')" hint="12 o 13 caracteres.">
+          <input sdInput id="s-rfc" formControlName="rfc" autocomplete="off" class="uppercase" maxlength="13" />
+        </sd-field>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <sd-field label="Nombre del contacto" for="s-contact" [required]="true" [error]="err('contact_name')">
+            <input sdInput id="s-contact" formControlName="contact_name" autocomplete="off" />
+          </sd-field>
+          <sd-field label="Correo del contacto" for="s-email" [required]="true" [error]="err('email')">
+            <input sdInput id="s-email" type="email" formControlName="email" autocomplete="off" />
+          </sd-field>
+          <sd-field label="Teléfono" for="s-phone" [error]="err('phone')">
+            <input sdInput id="s-phone" type="tel" formControlName="phone" autocomplete="off" />
+          </sd-field>
+          <sd-field label="Ciudad" for="s-city" [error]="err('city')">
+            <input sdInput id="s-city" formControlName="city" autocomplete="off" />
+          </sd-field>
+        </div>
+        <fieldset>
+          <legend class="mb-1.5 text-sm font-medium text-slate-800">Categorías <span class="text-danger-600" aria-hidden="true">*</span></legend>
+          <div class="flex flex-wrap gap-2">
+            @for (c of categories(); track c.value) {
+              <label class="chip cursor-pointer border-slate-200 py-1 text-slate-700 has-checked:border-primary-600 has-checked:bg-primary-50 has-checked:text-primary-700">
+                <input type="checkbox" class="sr-only" [checked]="selected().includes(c.value)" (change)="toggle(c.value)" /> {{ c.label }}
+              </label>
+            }
+          </div>
+          @if (err('categories')) { <p class="mt-1.5 text-sm text-danger-600" role="alert">{{ err('categories') }}</p> }
+        </fieldset>
+      </form>
+      <ng-container modalActions>
+        <button sdButton variant="secondary" type="button" (click)="open.set(false)">Cancelar</button>
+        <button sdButton type="submit" form="onboard-form" [loading]="saving()">Agregar e invitar</button>
+      </ng-container>
+    </sd-modal>
+  `,
+})
+export class OnboardSupplierModal {
+  readonly open = model(false);
+  readonly categories = input<Category[]>([]);
+  readonly saved = output<void>();
+
+  private readonly api = inject(SuppliersApi);
+  private readonly toast = inject(ToastService);
+  protected readonly saving = signal(false);
+  protected readonly errors = signal<Record<string, string>>({});
+  protected readonly selected = signal<string[]>([]);
+  protected readonly form = inject(FormBuilder).nonNullable.group({
+    name: ['', Validators.required],
+    legal_name: ['', Validators.required],
+    rfc: ['', [Validators.required, Validators.pattern(RFC_PATTERN)]],
+    contact_name: ['', Validators.required],
+    email: ['', [Validators.required, Validators.email]],
+    phone: [''],
+    city: [''],
+  });
+
+  reset() {
+    this.form.reset();
+    this.selected.set([]);
+    this.errors.set({});
+  }
+
+  protected err(field: string) { return this.errors()[field] ?? this.errors()[field + '.0'] ?? null; }
+  protected toggle(v: string) { this.selected.update((s) => (s.includes(v) ? s.filter((x) => x !== v) : [...s, v])); }
+
+  protected async save() {
+    const v = this.form.getRawValue();
+    const c = this.form.controls;
+    const local: Record<string, string> = {};
+    if (!v.name.trim()) local['name'] = 'Escribe el nombre comercial.';
+    if (!v.legal_name.trim()) local['legal_name'] = 'Escribe la razón social.';
+    if (c.rfc.invalid) local['rfc'] = 'El RFC no tiene un formato válido.';
+    if (!v.contact_name.trim()) local['contact_name'] = 'Escribe el nombre del contacto.';
+    if (c.email.invalid) local['email'] = 'Escribe un correo válido.';
+    if (this.selected().length === 0) local['categories'] = 'Elige al menos una categoría.';
+    this.errors.set(local);
+    if (Object.keys(local).length) return;
+
+    this.saving.set(true);
+    try {
+      const res = await firstValueFrom(this.api.onboard({
+        ...v, rfc: v.rfc.toUpperCase(), phone: v.phone || null, city: v.city || null, categories: this.selected(),
+      }));
+      this.open.set(false);
+      this.toast.success(res.message);
+      this.saved.emit();
+    } catch (e) {
+      const err = toApiError(e);
+      this.errors.set(err.fields);
+      if (!Object.keys(err.fields).length) this.toast.error(err.message);
+    } finally {
+      this.saving.set(false);
+    }
+  }
+}

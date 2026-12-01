@@ -45,6 +45,8 @@ class SupplierResource extends JsonResource
             'email' => $this->when($showContact, $this->email),
             'phone' => $this->when($showContact, $this->phone),
             'address' => $this->when($showContact, $this->address),
+            'pending_activation' => $this->when(! $this->public || $linked, fn () => $this->pendingActivation()),
+            'onboarded_by_us' => $this->onboarded_by_company_id !== null && $this->onboarded_by_company_id === app(\App\Support\Tenancy\CurrentCompany::class)->id(),
             'link' => $link ? [
                 'status' => $link->status->value,
                 'invited_at' => $link->invited_at?->toIso8601String(),

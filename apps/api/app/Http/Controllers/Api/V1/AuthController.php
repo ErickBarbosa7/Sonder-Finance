@@ -59,7 +59,8 @@ class AuthController extends Controller
         $status = Password::reset(
             $request->only('email', 'password', 'password_confirmation', 'token'),
             function (User $user, string $password) {
-                $user->forceFill(['password' => $password])->save();
+                // Spec 010 · CA-4: following the emailed link proves the address and activates the account.
+                $user->forceFill(['password' => $password, 'email_verified_at' => $user->email_verified_at ?? now()])->save();
                 $user->tokens()->delete();
             },
         );

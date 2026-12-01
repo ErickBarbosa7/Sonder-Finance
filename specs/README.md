@@ -31,5 +31,6 @@ Entonces <resultado observable>
 | 007 | [Notificaciones](007-notificaciones/spec.md) | todas | Hecha |
 | 008 | [Estilo del comparador](008-estilo-comparador/spec.md) | Business | Hecha |
 | 009 | [Roles simplificados](009-roles-simplificados/spec.md) | todas | Hecha |
+| 010 | [Alta de proveedores por la empresa](010-alta-proveedores/spec.md) | Business, Suppliers | Hecha |
 
 Plantilla: [`_template/spec.md`](_template/spec.md).

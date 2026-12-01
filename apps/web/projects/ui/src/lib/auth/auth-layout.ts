@@ -1,27 +1,33 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
-/** Layout de pantallas de acceso: panel de marca + formulario centrado. */
+const APPS: Record<string, { badge: string; phrase: string }> = {
+  Business: { badge: 'Empresas', phrase: 'Solicitudes, cotizaciones y órdenes de compra en un solo lugar.' },
+  Suppliers: { badge: 'Proveedores', phrase: 'Cotizaciones y órdenes de compra de tus clientes en un solo lugar.' },
+};
+
+/** Layout de pantallas de acceso (spec 011): marca "Sonder" grande + una frase, formulario a la derecha. */
 @Component({
   selector: 'sd-auth-layout',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'grid min-h-dvh lg:grid-cols-2' },
+  host: { class: 'grid min-h-dvh bg-slate-50 lg:grid-cols-[1.1fr_1fr]' },
   template: `
-    <section class="relative hidden overflow-hidden bg-navy-900 p-12 text-white lg:flex lg:flex-col lg:justify-between">
-      <div class="absolute -right-24 -top-24 size-96 rounded-full bg-primary-600/30 blur-3xl" aria-hidden="true"></div>
-      <div class="absolute -bottom-32 -left-16 size-96 rounded-full bg-violet-500/20 blur-3xl" aria-hidden="true"></div>
-      <p class="relative text-2xl font-bold tracking-tight">sonder<span class="text-primary-500">.</span>
-        <span class="ml-2 rounded-md bg-white/10 px-2 py-0.5 align-middle text-xs font-semibold uppercase tracking-wider">{{ product() }}</span>
-      </p>
-      <div class="relative max-w-md">
-        <h2 class="text-4xl font-semibold leading-tight tracking-tight">{{ headline() }}</h2>
-        <p class="mt-4 text-lg text-slate-300">{{ tagline() }}</p>
+    <section class="relative hidden overflow-hidden bg-gradient-to-br from-navy-900 via-navy-900 to-primary-700 px-16 text-white lg:flex lg:flex-col lg:justify-center">
+      <div class="pointer-events-none absolute inset-0 opacity-[0.07] [background-image:linear-gradient(white_1px,transparent_1px),linear-gradient(90deg,white_1px,transparent_1px)] [background-size:48px_48px]" aria-hidden="true"></div>
+      <div class="relative max-w-lg">
+        <span class="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-medium text-white/90">
+          <span class="size-1.5 rounded-full bg-primary-300" aria-hidden="true"></span>{{ app().badge }}
+        </span>
+        <p class="mt-6 text-7xl font-semibold tracking-tight xl:text-8xl">Sonder</p>
+        <p class="mt-5 text-lg text-white/70">{{ app().phrase }}</p>
       </div>
-      <p class="relative text-sm text-slate-400">© Sonder · Compras claras. Empresas conectadas.</p>
     </section>
 
     <section class="flex items-center justify-center px-6 py-12">
-      <div class="w-full max-w-sm">
-        <p class="mb-10 text-2xl font-bold tracking-tight text-navy-900 lg:hidden">sonder<span class="text-primary-600">.</span></p>
+      <div class="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+        <div class="mb-10 lg:hidden">
+          <p class="text-4xl font-semibold tracking-tight text-primary-700">Sonder</p>
+          <p class="mt-2 text-sm text-slate-500">{{ app().phrase }}</p>
+        </div>
         <ng-content />
       </div>
     </section>
@@ -29,6 +35,5 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 })
 export class SdAuthLayout {
   readonly product = input.required<string>();
-  readonly headline = input('Todas tus compras, en un solo lugar.');
-  readonly tagline = input('Solicitudes, cotizaciones y órdenes de compra con trazabilidad completa.');
+  protected readonly app = computed(() => APPS[this.product()] ?? APPS['Business']!);
 }

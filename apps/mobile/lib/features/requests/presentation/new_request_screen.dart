@@ -310,7 +310,7 @@ class _ItemCard extends StatelessWidget {
               textCapitalization: TextCapitalization.sentences,
               decoration: const InputDecoration(
                 labelText: 'Descripción',
-                hintText: 'Ej. Cemento gris 50 kg',
+                hintText: 'Ej. Papel bond carta, caja con 10 paquetes',
               ),
               validator: (v) => (v == null || v.trim().isEmpty)
                   ? 'Describe el artículo.'

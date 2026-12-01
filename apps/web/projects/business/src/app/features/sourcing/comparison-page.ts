@@ -302,7 +302,7 @@ import { QuoteFilter, countByFilter, filterQuotes, initials } from './comparison
             </p>
           }
           <sd-field class="mt-4 block" label="Motivo de la elección" for="reason" [hint]="q.badges.includes('best_price') ? 'Opcional.' : 'Recomendado.'">
-            <textarea sdInput id="reason" rows="2" [(ngModel)]="reason" placeholder="Ej. Entrega antes del colado programado."></textarea>
+            <textarea sdInput id="reason" rows="2" [(ngModel)]="reason" placeholder="Ej. Entrega antes de la fecha que necesitamos."></textarea>
           </sd-field>
         }
         <ng-container modalActions>

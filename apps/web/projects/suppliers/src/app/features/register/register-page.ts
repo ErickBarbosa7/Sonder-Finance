@@ -12,7 +12,7 @@ import { PortalApi } from '../portal/portal.api';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ReactiveFormsModule, RouterLink, SdAuthLayout, SdButton, SdField, SdInput, CompanyFields],
   template: `
-    <sd-auth-layout product="Suppliers" headline="Vende a más empresas." tagline="Regístrate gratis, recibe solicitudes de cotización y da seguimiento a tus órdenes en un solo lugar.">
+    <sd-auth-layout product="Suppliers">
       <p class="text-sm font-medium text-primary-600">Paso {{ step() + 1 }} de 2</p>
       <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-200" role="progressbar" aria-valuemin="1" aria-valuemax="2" [attr.aria-valuenow]="step() + 1">
         <div class="h-full rounded-full bg-primary-600 transition-all" [style.width.%]="(step() + 1) * 50"></div>

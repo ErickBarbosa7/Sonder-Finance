@@ -5,7 +5,7 @@ import { SdForgotPage, SdLoginPage, SdResetPage } from 'ui';
   selector: 'app-login-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [SdLoginPage],
-  template: `<sd-login-page product="Business" headline="Todas tus compras, en un solo lugar." tagline="Solicitudes, cotizaciones y órdenes de compra con trazabilidad completa." [volver]="volver()" [expirada]="expirada()" />`,
+  template: `<sd-login-page product="Business" [volver]="volver()" [expirada]="expirada()" />`,
 })
 export class LoginPage {
   readonly volver = input<string>();
