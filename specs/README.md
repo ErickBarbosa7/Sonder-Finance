@@ -29,6 +29,7 @@ Entonces <resultado observable>
 | 005 | [RFQ y cotizaciones](005-cotizaciones/spec.md) | Business, Suppliers | Hecha |
 | 006 | [Órdenes de compra y recepción](006-ordenes/spec.md) | Business, Suppliers | Hecha |
 | 007 | [Notificaciones](007-notificaciones/spec.md) | todas | Hecha |
+| 008 | [Estilo del comparador](008-estilo-comparador/spec.md) | Business | Hecha |
 | 009 | [Roles simplificados](009-roles-simplificados/spec.md) | todas | Hecha |
 
 Plantilla: [`_template/spec.md`](_template/spec.md).
