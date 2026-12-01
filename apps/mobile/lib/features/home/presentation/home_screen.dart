@@ -39,7 +39,7 @@ class HomeScreen extends ConsumerWidget {
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => context.go('/solicitudes'),
+        onPressed: () => context.push('/solicitudes/nueva'),
         icon: const Icon(Icons.add),
         label: const Text('Nueva solicitud'),
       ),

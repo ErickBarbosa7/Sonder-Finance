@@ -45,6 +45,7 @@ dependencies:
   lucide_icons_flutter: ^4.0.5
   intl: ^0.20.3
 
+  riverpod: any
 dev_dependencies:
   flutter_test:
     sdk: flutter
