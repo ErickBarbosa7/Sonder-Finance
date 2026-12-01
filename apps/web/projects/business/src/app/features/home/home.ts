@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { LucideCircleCheck, LucideClock, LucideScale, LucideWallet, LucideArrowRight } from '@lucide/angular';
-import { AuthStore, MoneyPipe, SdCard, SdEmptyState, SdPageHeader, SdSkeleton, SdStat } from 'ui';
+import { AuthStore, MoneyPipe, SdCard, SdEmptyState, SdPageHeader, SdSkeleton, SdStat, SdHelp } from 'ui';
 import { ApprovalCard } from '../requests/approval-card';
 import { DecisionController } from '../requests/decision';
 import { RejectModal } from '../requests/reject-modal';
@@ -12,10 +12,10 @@ import { RequestsApi } from '../requests/requests.api';
   selector: 'app-home',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [DecisionController],
-  imports: [RouterLink, SdPageHeader, SdStat, SdCard, SdSkeleton, SdEmptyState, ApprovalCard, RejectModal, MoneyPipe,
+  imports: [SdHelp, RouterLink, SdPageHeader, SdStat, SdCard, SdSkeleton, SdEmptyState, ApprovalCard, RejectModal, MoneyPipe,
     LucideArrowRight, LucideCircleCheck],
   template: `
-    <sd-page-header [title]="'Hola, ' + firstName()" [description]="today" />
+    <sd-page-header [title]="'Hola, ' + firstName()" [description]="today"><sd-help topic="home" /></sd-page-header>
 
     @if (dash.isLoading() && !dash.hasValue()) {
       <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">@for (i of [1,2,3,4]; track i) { <sd-skeleton class="h-28 rounded-xl" /> }</div>

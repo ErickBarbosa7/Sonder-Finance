@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { LucideHandshake, LucideMailOpen, LucideInbox, LucideArrowRight } from '@lucide/angular';
-import { AuthStore, SdCard, SdEmptyState, SdPageHeader, SdSkeleton, SdStat } from 'ui';
+import { AuthStore, SdCard, SdEmptyState, SdPageHeader, SdSkeleton, SdStat, SdHelp } from 'ui';
 import { InvitationsList } from '../portal/invitations-list';
 import { PortalApi } from '../portal/portal.api';
 import { SupplierRfqsApi, supplierRfqState } from '../rfqs/rfqs.api';
@@ -10,9 +10,9 @@ import { SupplierRfqsApi, supplierRfqState } from '../rfqs/rfqs.api';
 @Component({
   selector: 'app-home',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, SdPageHeader, SdStat, SdCard, SdSkeleton, SdEmptyState, InvitationsList, LucideInbox, LucideArrowRight],
+  imports: [SdHelp, RouterLink, SdPageHeader, SdStat, SdCard, SdSkeleton, SdEmptyState, InvitationsList, LucideInbox, LucideArrowRight],
   template: `
-    <sd-page-header [title]="'Hola, ' + firstName()" [description]="auth.user()?.supplier?.name ?? ''" />
+    <sd-page-header [title]="'Hola, ' + firstName()" [description]="auth.user()?.supplier?.name ?? ''"><sd-help topic="home" /></sd-page-header>
 
     <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
       @if (dash.value(); as d) {

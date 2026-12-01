@@ -4,8 +4,7 @@ import { Router } from '@angular/router';
 import { LucideClipboardList, LucideSearch } from '@lucide/angular';
 import {
   MoneyPipe, RelativePipe, SdButton, SdCard, SdEmptyState, SdInput, SdPageHeader, SdPriorityBadge, SdSegmented, SdSkeleton,
-  SdStatusBadge, SdTable, SegmentOption,
-} from 'ui';
+  SdStatusBadge, SdTable, SegmentOption, SdHelp } from 'ui';
 import { RequestsApi } from './requests.api';
 
 const FILTERS: SegmentOption[] = [
@@ -19,10 +18,10 @@ const FILTERS: SegmentOption[] = [
 @Component({
   selector: 'app-requests-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SdPageHeader, SdCard, SdTable, SdSkeleton, SdEmptyState, SdButton, SdInput, SdSegmented, SdStatusBadge, SdPriorityBadge,
+  imports: [SdHelp, SdPageHeader, SdCard, SdTable, SdSkeleton, SdEmptyState, SdButton, SdInput, SdSegmented, SdStatusBadge, SdPriorityBadge,
     MoneyPipe, RelativePipe, LucideSearch, LucideClipboardList],
   template: `
-    <sd-page-header title="Solicitudes de compra" description="Todo lo que tu equipo ha pedido. Los empleados las crean desde la app móvil." />
+    <sd-page-header title="Solicitudes de compra" description="Todo lo que tu equipo ha pedido. Los empleados las crean desde la app móvil."><sd-help topic="requests" /></sd-page-header>
 
     <div class="mb-4 flex flex-wrap items-center gap-3">
       <sd-segmented [options]="filters" [value]="status()" (valueChange)="setQuery({ estado: $event || null, pagina: null })" />

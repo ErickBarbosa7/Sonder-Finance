@@ -66,3 +66,7 @@
   }
 }
 
+
+/* Panel de ayuda (spec 014): entra deslizándose suave. */
+@keyframes help-in { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
+dialog.help-sheet[open] { animation: help-in 180ms ease-out; }

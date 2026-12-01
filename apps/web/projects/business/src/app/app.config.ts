@@ -1,9 +1,10 @@
+import { BUSINESS_HELP } from './core/help-content';
 import { ApplicationConfig, LOCALE_ID, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { registerLocaleData } from '@angular/common';
 import localeEsMx from '@angular/common/locales/es-MX';
-import { API_URL, CLIENT_APP, authInterceptor } from 'ui';
+import { API_URL, CLIENT_APP, authInterceptor, HELP_CONTENT } from 'ui';
 import { routes } from './app.routes';
 import { environment } from '../environments/environment';
 
@@ -16,6 +17,7 @@ export const appConfig: ApplicationConfig = {
     provideHttpClient(withFetch(), withInterceptors([authInterceptor])),
     { provide: CLIENT_APP, useValue: 'business' },
     { provide: LOCALE_ID, useValue: 'es-MX' },
+    { provide: HELP_CONTENT, useValue: BUSINESS_HELP },
     { provide: API_URL, useValue: environment.apiUrl },
   ],
 };

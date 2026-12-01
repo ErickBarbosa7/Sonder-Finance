@@ -4,8 +4,7 @@ import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { LucideBuilding2, LucidePlus, LucideSearch } from '@lucide/angular';
 import {
-  AuthStore, SdButton, SdCard, SdEmptyState, SdInput, SdPageHeader, SdSegmented, SdSkeleton, SupplierProfile, ToastService, toApiError,
-} from 'ui';
+  AuthStore, SdButton, SdCard, SdEmptyState, SdInput, SdPageHeader, SdSegmented, SdSkeleton, SupplierProfile, ToastService, toApiError, SdHelp } from 'ui';
 import { OnboardSupplierModal } from './onboard-supplier-modal';
 import { SupplierCard } from './supplier-card';
 import { SuppliersApi } from './suppliers.api';
@@ -13,9 +12,10 @@ import { SuppliersApi } from './suppliers.api';
 @Component({
   selector: 'app-suppliers-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SdPageHeader, SdSegmented, SdCard, SdEmptyState, SdSkeleton, SdInput, SdButton, SupplierCard, OnboardSupplierModal, LucideSearch, LucideBuilding2, LucidePlus],
+  imports: [SdHelp, SdPageHeader, SdSegmented, SdCard, SdEmptyState, SdSkeleton, SdInput, SdButton, SupplierCard, OnboardSupplierModal, LucideSearch, LucideBuilding2, LucidePlus],
   template: `
     <sd-page-header title="Proveedores" description="Tus proveedores y el directorio de Sonder para encontrar nuevos.">
+      <sd-help topic="suppliers" />
       @if (canInvite()) {
         <button sdButton (click)="openOnboard()"><svg lucidePlus size="16" aria-hidden="true"></svg> Agregar proveedor</button>
       }

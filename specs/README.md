@@ -35,5 +35,6 @@ Entonces <resultado observable>
 | 011 | [Pantallas de acceso](011-login/spec.md) | Business, Suppliers | Hecha |
 | 012 | [Cotización capturada por compras](012-cotizacion-capturada/spec.md) | Business, Suppliers | Aprobada |
 | 013 | [Comparador visual](013-comparador-visual/spec.md) | Business | Hecha |
+| 014 | [Ayuda en pantalla](014-ayuda/spec.md) | Business, Suppliers | En progreso |
 
 Plantilla: [`_template/spec.md`](_template/spec.md).

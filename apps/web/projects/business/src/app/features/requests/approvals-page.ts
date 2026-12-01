@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { LucideCircleCheck } from '@lucide/angular';
-import { MoneyPipe, SdButton, SdCard, SdEmptyState, SdPageHeader, SdSkeleton } from 'ui';
+import { MoneyPipe, SdButton, SdCard, SdEmptyState, SdPageHeader, SdSkeleton, SdHelp } from 'ui';
 import { ApprovalCard } from './approval-card';
 import { DecisionController } from './decision';
 import { RejectModal } from './reject-modal';
@@ -11,9 +11,9 @@ import { RequestsApi } from './requests.api';
   selector: 'app-approvals-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [DecisionController],
-  imports: [SdPageHeader, SdCard, SdSkeleton, SdEmptyState, SdButton, ApprovalCard, RejectModal, MoneyPipe, LucideCircleCheck],
+  imports: [SdHelp, SdPageHeader, SdCard, SdSkeleton, SdEmptyState, SdButton, ApprovalCard, RejectModal, MoneyPipe, LucideCircleCheck],
   template: `
-    <sd-page-header title="Aprobaciones" description="Solicitudes de compra que esperan tu decisión, de la más antigua a la más reciente." />
+    <sd-page-header title="Aprobaciones" description="Solicitudes de compra que esperan tu decisión, de la más antigua a la más reciente."><sd-help topic="approvals" /></sd-page-header>
 
     @if (list.isLoading() && !list.hasValue()) {
       <div class="space-y-4">@for (i of [1,2]; track i) { <sd-skeleton class="h-40 rounded-xl" /> }</div>

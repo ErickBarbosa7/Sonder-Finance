@@ -10,8 +10,7 @@ import {
 } from '@lucide/angular';
 import {
   MoneyPipe, RelativePipe, SdButton, SdCard, SdDatePipe, SdEmptyState, SdField, SdInput, SdModal, SdPriorityBadge, SdSkeleton, SdStatusBadge,
-  SdTimeline, ToastService, formatMoney, toApiError,
-} from 'ui';
+  SdTimeline, ToastService, formatMoney, toApiError, SdHelp, SdTerm } from 'ui';
 import { OrdersApi } from '../orders/orders.api';
 import { QuoteCard, SourcingApi } from './sourcing.api';
 import { QuoteFilter, countByFilter, filterQuotes, initials } from './comparison-filters';
@@ -22,7 +21,7 @@ import { buildBars, buildVerdict, diffVsBest, estimatePct } from './comparison-i
 @Component({
   selector: 'app-comparison-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, RouterLink, SdCard, SdButton, SdSkeleton, SdEmptyState, SdStatusBadge, SdPriorityBadge, SdModal, SdField, SdInput, SdTimeline,
+  imports: [SdTerm, SdHelp, FormsModule, RouterLink, SdCard, SdButton, SdSkeleton, SdEmptyState, SdStatusBadge, SdPriorityBadge, SdModal, SdField, SdInput, SdTimeline,
     MoneyPipe, SdDatePipe, RelativePipe, LucideArrowLeft, LucideTrophy, LucideTruck, LucideCalendarClock, 
     LucideBadgeCheck, LucideHourglass, LucideChevronRight, LucideSearch, DecimalPipe],
   template: `
@@ -69,6 +68,7 @@ import { buildBars, buildVerdict, diffVsBest, estimatePct } from './comparison-i
             <button sdButton [loading]="busy()" (click)="issueOrder()">Generar orden de compra</button>
           }
         }
+        <sd-help topic="comparison" />
       </header>
 
       <!-- Resumen: una franja de 4 KPIs (spec 008 · CA-1) -->
@@ -120,7 +120,7 @@ import { buildBars, buildVerdict, diffVsBest, estimatePct } from './comparison-i
           @if (bars().length > 1) {
             <div class="px-5 py-4">
               <div class="mb-2 hidden grid-cols-[minmax(9rem,12rem)_1fr_9rem] gap-4 text-xs text-slate-500 md:grid">
-                <span>Proveedor</span><span>Total con IVA</span><span>Entrega</span>
+                <span>Proveedor</span><span class="inline-flex items-center gap-1">Total con IVA <sd-term term="iva" /></span><span>Entrega</span>
               </div>
               <ul class="divide-y divide-slate-100">
                 @for (b of bars(); track b.quotationId) {
@@ -149,7 +149,7 @@ import { buildBars, buildVerdict, diffVsBest, estimatePct } from './comparison-i
               @if (estimateLine() !== null) {
                 <p class="mt-3 text-xs text-slate-500">
                   <span class="mr-1 inline-block h-3 -mb-0.5 border-l border-dashed border-slate-500" aria-hidden="true"></span>
-                  Línea punteada: lo que se estimó gastar ({{ c.summary.estimated_total | money }}).
+                  Línea punteada: lo que se estimó gastar <sd-term term="estimado" /> ({{ c.summary.estimated_total | money }}).
                 </p>
               }
             </div>
@@ -186,8 +186,8 @@ import { buildBars, buildVerdict, diffVsBest, estimatePct } from './comparison-i
                 <th scope="col" class="px-3 py-2.5 text-right">Total</th>
                 <th scope="col" class="px-3 py-2.5 text-right">Vs mejor</th>
                 <th scope="col" class="px-3 py-2.5">Entrega</th>
-                <th scope="col" class="px-3 py-2.5">Pago</th>
-                <th scope="col" class="px-3 py-2.5">Vigencia</th>
+                <th scope="col" class="px-3 py-2.5"><span class="inline-flex items-center gap-1">Pago <sd-term term="pago" /></span></th>
+                <th scope="col" class="px-3 py-2.5"><span class="inline-flex items-center gap-1">Vigencia <sd-term term="vigencia" /></span></th>
                 <th scope="col" class="px-3 py-2.5">Insignias</th>
                 <th scope="col" class="py-2.5 pl-3 pr-4 text-right">Acciones</th>
               </tr>

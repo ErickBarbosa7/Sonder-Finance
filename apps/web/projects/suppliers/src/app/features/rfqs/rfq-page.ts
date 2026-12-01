@@ -5,8 +5,7 @@ import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { LucideArrowLeft, LucideCalendarClock, LucidePartyPopper, LucideSend } from '@lucide/angular';
 import {
-  MoneyPipe, RelativePipe, SdButton, SdCard, SdDatePipe, SdEmptyState, SdField, SdInput, SdModal, SdSkeleton, ToastService, toApiError,
-} from 'ui';
+  MoneyPipe, RelativePipe, SdButton, SdCard, SdDatePipe, SdEmptyState, SdField, SdInput, SdModal, SdSkeleton, ToastService, toApiError, SdHelp, SdTerm } from 'ui';
 import { STATE_CLASS, SupplierRfqsApi, supplierRfqState } from './rfqs.api';
 
 const PAYMENT_PRESETS = ['Contado contra entrega', 'Anticipo 50% y resto contra entrega', 'Crédito 15 días', 'Crédito 30 días'];
@@ -20,7 +19,7 @@ function inDays(n: number) {
 @Component({
   selector: 'app-rfq-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, RouterLink, SdCard, SdButton, SdSkeleton, SdEmptyState, SdField, SdInput, SdModal, MoneyPipe, SdDatePipe, RelativePipe,
+  imports: [SdTerm, SdHelp, FormsModule, RouterLink, SdCard, SdButton, SdSkeleton, SdEmptyState, SdField, SdInput, SdModal, MoneyPipe, SdDatePipe, RelativePipe,
     LucideArrowLeft, LucideCalendarClock, LucideSend, LucidePartyPopper],
   template: `
     <a routerLink="/rfqs" class="mb-4 inline-flex items-center gap-1 text-sm font-medium text-slate-500 hover:text-slate-800">
@@ -44,6 +43,7 @@ function inDays(n: number) {
           </p>
         </div>
         <span [class]="'rounded-full px-3 py-1 text-sm font-semibold ring-1 ring-inset ' + stateCls()">{{ state().label }}</span>
+        <sd-help topic="quote" />
       </header>
 
       @if (r.quotation?.status === 'selected') {
@@ -95,7 +95,7 @@ function inDays(n: number) {
           </div>
           <dl class="ml-auto w-full max-w-xs space-y-1.5 border-t border-slate-100 px-5 py-4 text-sm">
             <div class="flex justify-between"><dt class="text-slate-500">Subtotal</dt><dd class="tabular">{{ totals().subtotal | money }}</dd></div>
-            <div class="flex justify-between"><dt class="text-slate-500">IVA {{ taxRate() }}%</dt><dd class="tabular">{{ totals().tax | money }}</dd></div>
+            <div class="flex justify-between"><dt class="inline-flex items-center gap-1 text-slate-500">IVA {{ taxRate() }}% <sd-term term="iva" /></dt><dd class="tabular">{{ totals().tax | money }}</dd></div>
             <div class="flex justify-between border-t border-slate-200 pt-1.5 text-base font-semibold text-navy-900"><dt>Total</dt><dd class="tabular">{{ totals().total | money }}</dd></div>
           </dl>
         </sd-card>
@@ -135,7 +135,7 @@ function inDays(n: number) {
             <dl class="grid gap-4 text-sm sm:grid-cols-3">
               <div><dt class="text-slate-500">Entrega</dt><dd class="font-medium">{{ q.delivery_days }} días</dd></div>
               <div><dt class="text-slate-500">Pago</dt><dd class="font-medium">{{ q.payment_terms }}</dd></div>
-              <div><dt class="text-slate-500">Vigencia</dt><dd class="font-medium">{{ q.valid_until | sdDate }}</dd></div>
+              <div><dt class="inline-flex items-center gap-1 text-slate-500">Vigencia <sd-term term="vigencia" /></dt><dd class="font-medium">{{ q.valid_until | sdDate }}</dd></div>
             </dl>
             @if (q.notes) { <p class="mt-3 text-sm text-slate-600">“{{ q.notes }}”</p> }
           </sd-card>

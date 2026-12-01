@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { LucideChevronsUpDown, LucideLogOut, LucideCheck } from '@lucide/angular';
+import { LucideChevronsUpDown, LucideLogOut, LucideCheck, LucideCircleHelp } from '@lucide/angular';
+import { HelpStore } from '../help/help';
 import { AuthStore } from './auth.store';
 import { ROLE_LABELS } from './auth.models';
 
@@ -7,7 +8,7 @@ import { ROLE_LABELS } from './auth.models';
 @Component({
   selector: 'sd-user-menu',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [LucideChevronsUpDown, LucideLogOut, LucideCheck],
+  imports: [LucideChevronsUpDown, LucideLogOut, LucideCheck, LucideCircleHelp],
   host: { class: 'relative block' },
   template: `
     <button type="button" (click)="open.set(!open())" [attr.aria-expanded]="open()" aria-haspopup="menu"
@@ -33,6 +34,10 @@ import { ROLE_LABELS } from './auth.models';
           }
           <hr class="my-1 border-slate-100" />
         }
+        <button type="button" role="menuitem" (click)="resetHelp()"
+          class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-slate-50">
+          <svg lucideCircleHelp size="16" aria-hidden="true"></svg> Volver a ver las ayudas
+        </button>
         <button type="button" role="menuitem" (click)="auth.logout()"
           class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-danger-600 hover:bg-danger-50">
           <svg lucideLogOut size="16" aria-hidden="true"></svg> Cerrar sesión
@@ -44,6 +49,13 @@ import { ROLE_LABELS } from './auth.models';
 export class SdUserMenu {
   protected readonly auth = inject(AuthStore);
   protected readonly open = signal(false);
+  private readonly help = inject(HelpStore);
+
+  protected resetHelp(): void {
+    this.help.reset();
+    this.open.set(false);
+    location.reload();
+  }
   protected readonly subtitle = computed(() => {
     const c = this.auth.company();
     const supplier = this.auth.user()?.supplier;

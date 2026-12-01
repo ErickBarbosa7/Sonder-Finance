@@ -5,8 +5,7 @@ import { firstValueFrom } from 'rxjs';
 import { LucideUserPlus, LucideUsers, LucideSearch } from '@lucide/angular';
 import {
   AuthStore, CompanyRole, ROLE_LABELS, SdButton, SdCard, SdEmptyState, SdField, SdInput, SdModal, SdPageHeader, SdSkeleton, SdTable,
-  ToastService, toApiError,
-} from 'ui';
+  ToastService, toApiError, SdHelp } from 'ui';
 import { CompanyUser, SettingsApi } from './settings.api';
 
 const ASSIGNABLE: CompanyRole[] = ['admin', 'buyer', 'requester'];
@@ -19,10 +18,11 @@ const ROLE_HINT: Record<string, string> = {
 @Component({
   selector: 'app-users-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, SdPageHeader, SdCard, SdButton, SdTable, SdSkeleton, SdEmptyState, SdModal, SdField, SdInput,
+  imports: [SdHelp, ReactiveFormsModule, SdPageHeader, SdCard, SdButton, SdTable, SdSkeleton, SdEmptyState, SdModal, SdField, SdInput,
     LucideUserPlus, LucideUsers, LucideSearch],
   template: `
     <sd-page-header title="Usuarios" description="Personas de tu empresa, sus roles y departamento.">
+      <sd-help topic="users" />
       <button sdButton (click)="openInvite()"><svg lucideUserPlus size="16" aria-hidden="true"></svg> Invitar usuario</button>
     </sd-page-header>
 
