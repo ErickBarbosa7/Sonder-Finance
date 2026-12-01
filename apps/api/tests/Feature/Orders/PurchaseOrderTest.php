@@ -230,3 +230,68 @@ it('links request and RFQ to their order', function () {
     $rfq = actingInCompany($this->buyer, $this->company)->getJson('/api/v1/rfqs')->json('data.0.id');
     actingInCompany($this->buyer, $this->company)->getJson("/api/v1/rfqs/{$rfq}")->assertJsonPath('data.purchase_request.purchase_order_id', $orderId);
 });
+
+// ── Spec 022 · Órdenes y entregas del proveedor ──────────────────────────────
+
+function deliveredByCementos(?string $note = null): int
+{
+    $id = directOrder()->json('data.id');
+    Sanctum::actingAs(test()->cementos->users->first());
+    foreach (['accepted', 'in_progress'] as $step) {
+        test()->postJson("/api/v1/supplier/purchase-orders/{$id}/status", ['status' => $step])->assertOk();
+    }
+    test()->postJson("/api/v1/supplier/purchase-orders/{$id}/status", ['status' => 'delivered', 'note' => $note])->assertOk();
+
+    return $id;
+}
+
+it('keeps a delivery note that the company sees in the timeline and in the notification (022 · CA-3)', function () {
+    $id = deliveredByCementos('Guía DHL 4455 · 3 tarimas');
+
+    $timeline = actingInCompany($this->buyer, $this->company)->getJson("/api/v1/purchase-orders/{$id}")->assertOk()->json('data.timeline');
+    expect(collect($timeline)->firstWhere('status', 'delivered')['comment'])->toBe('Guía DHL 4455 · 3 tarimas');
+    Notification::assertSentTo($this->buyer, AppNotification::class, fn ($n) => $n->kind === 'order_delivered' && str_contains($n->toArray($this->buyer)['body'], 'Guía DHL 4455'));
+});
+
+it('works without a delivery note and ignores notes on other steps (022 · CA-3)', function () {
+    $id = directOrder()->json('data.id');
+    Sanctum::actingAs($this->cementos->users->first());
+    $this->postJson("/api/v1/supplier/purchase-orders/{$id}/status", ['status' => 'accepted', 'note' => 'esto no se guarda'])->assertOk();
+    $timeline = $this->getJson("/api/v1/supplier/purchase-orders/{$id}")->json('data.timeline');
+    expect(collect($timeline)->pluck('comment')->filter()->all())->toBe([]);
+});
+
+it('limits the delivery note to 300 characters (022 · CA-3)', function () {
+    $id = directOrder()->json('data.id');
+    Sanctum::actingAs($this->cementos->users->first());
+    $this->postJson("/api/v1/supplier/purchase-orders/{$id}/status", ['status' => 'accepted', 'note' => str_repeat('a', 301)])
+        ->assertUnprocessable()->assertJsonValidationErrors('note');
+});
+
+it('shows the supplier what the company received and what is still missing (022 · CA-2, CA-4)', function () {
+    $id = deliveredByCementos();
+    $items = actingInCompany($this->buyer, $this->company)->getJson("/api/v1/purchase-orders/{$id}")->json('data.items');
+    receive($id, [40, 5])->assertOk();
+
+    Sanctum::actingAs($this->cementos->users->first());
+    $data = $this->getJson("/api/v1/supplier/purchase-orders/{$id}")->assertOk()->json('data');
+    expect($data['receipts'])->toHaveCount(1)->and($data['receipts'][0]['status'])->toBe('partial')
+        ->and(collect($data['items'])->pluck('received_quantity')->map(fn ($q) => (float) $q)->all())->toBe([40.0, 5.0])
+        ->and(collect($data['items'])->pluck('pending_quantity')->map(fn ($q) => (float) $q)->all())->toBe([60.0, 5.0])
+        ->and(collect($data['timeline'])->pluck('comment'))->toContain('Recepción parcial registrada.');
+    expect($items)->toHaveCount(2);
+
+    receive($id, [60, 5])->assertOk();
+    Sanctum::actingAs($this->cementos->users->first());
+    $closed = $this->getJson("/api/v1/supplier/purchase-orders/{$id}")->json('data');
+    expect($closed['status'])->toBe('closed')->and($closed['receipts'])->toHaveCount(2);
+});
+
+it('never shows another supplier the receipts of an order (022 · RN aislamiento)', function () {
+    $id = deliveredByCementos();
+    receive($id, [10, 1])->assertOk();
+
+    Sanctum::actingAs($this->aceros->users->first());
+    $this->getJson("/api/v1/supplier/purchase-orders/{$id}")->assertNotFound();
+    expect($this->getJson('/api/v1/supplier/purchase-orders')->json('data'))->toBe([]);
+});
