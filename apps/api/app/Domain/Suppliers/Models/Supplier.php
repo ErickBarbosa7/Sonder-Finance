@@ -1,0 +1,56 @@
+<?php
+
+namespace App\Domain\Suppliers\Models;
+
+use App\Domain\Companies\Models\Company;
+use App\Models\User;
+use Database\Factories\SupplierFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+
+/**
+ * @property int $id
+ * @property string $name
+ * @property string $legal_name
+ * @property string $rfc
+ * @property string $email
+ * @property string $phone
+ * @property string|null $address
+ * @property string|null $city
+ * @property list<string> $categories
+ * @property string|null $description
+ */
+class Supplier extends Model
+{
+    /** @use HasFactory<SupplierFactory> */
+    use HasFactory;
+
+    protected static function newFactory(): SupplierFactory
+    {
+        return SupplierFactory::new();
+    }
+
+    protected $guarded = ['id'];
+
+    protected function casts(): array
+    {
+        return ['categories' => 'array'];
+    }
+
+    /** @return BelongsToMany<User, $this> */
+    public function users(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class)->withTimestamps();
+    }
+
+    /** @return BelongsToMany<Company, $this, CompanySupplier, 'link'> */
+    public function companies(): BelongsToMany
+    {
+        return $this->belongsToMany(Company::class)
+            ->using(CompanySupplier::class)
+            ->as('link')
+            ->withPivot(['id', 'status', 'invited_by', 'invited_at', 'responded_at'])
+            ->withTimestamps();
+    }
+}

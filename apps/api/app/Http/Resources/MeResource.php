@@ -20,6 +20,7 @@ class MeResource extends JsonResource
             'email' => $this->email,
             'phone' => $this->phone,
             'type' => $this->type->value,
+            'supplier' => ($supplier = $this->supplier()) ? ['id' => $supplier->id, 'name' => $supplier->name] : null,
             'companies' => $this->activeCompanies()->map(fn (Company $company) => [
                 'id' => $company->id,
                 'name' => $company->name,

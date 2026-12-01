@@ -6,6 +6,7 @@ use App\Domain\Requests\Models\PurchaseRequest;
 use App\Domain\Requests\Policies\PurchaseRequestPolicy;
 use App\Models\User;
 use App\Support\Tenancy\CurrentCompany;
+use App\Support\Tenancy\CurrentSupplier;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
@@ -20,6 +21,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->scoped(CurrentCompany::class);
+        $this->app->scoped(CurrentSupplier::class);
     }
 
     public function boot(): void

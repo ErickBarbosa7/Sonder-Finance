@@ -2,11 +2,14 @@
 
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CompanyController;
+use App\Http\Controllers\Api\V1\CompanySupplierController;
 use App\Http\Controllers\Api\V1\CompanyUserController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\DepartmentController;
 use App\Http\Controllers\Api\V1\PurchaseRequestController;
+use App\Http\Controllers\Api\V1\SupplierPortalController;
 use App\Http\Middleware\ResolveCompany;
+use App\Http\Middleware\ResolveSupplier;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
@@ -21,6 +24,19 @@ Route::prefix('v1')->group(function () {
             Route::get('/me', [AuthController::class, 'me']);
             Route::post('/logout', [AuthController::class, 'logout']);
         });
+    });
+
+    Route::get('/supplier-categories', [SupplierPortalController::class, 'categories']);
+    Route::post('/supplier/register', [SupplierPortalController::class, 'register'])->middleware('throttle:login');
+
+    // Portal de proveedores.
+    Route::middleware(['auth:sanctum', ResolveSupplier::class])->prefix('supplier')->group(function () {
+        Route::get('/dashboard', [SupplierPortalController::class, 'dashboard']);
+        Route::get('/profile', [SupplierPortalController::class, 'profile']);
+        Route::put('/profile', [SupplierPortalController::class, 'updateProfile']);
+        Route::get('/invitations', [SupplierPortalController::class, 'invitations']);
+        Route::post('/invitations/{link}/{decision}', [SupplierPortalController::class, 'respond'])
+            ->whereNumber('link')->whereIn('decision', ['accept', 'reject']);
     });
 
     // Rutas de empresa: requieren empresa activa (X-Company-Id).
@@ -40,5 +56,9 @@ Route::prefix('v1')->group(function () {
         Route::post('/purchase-requests/{purchaseRequest}/approve', [PurchaseRequestController::class, 'approve']);
         Route::post('/purchase-requests/{purchaseRequest}/reject', [PurchaseRequestController::class, 'reject']);
         Route::post('/purchase-requests/{purchaseRequest}/cancel', [PurchaseRequestController::class, 'cancel']);
+
+        Route::get('/supplier-directory', [CompanySupplierController::class, 'directory']);
+        Route::get('/suppliers', [CompanySupplierController::class, 'index']);
+        Route::post('/suppliers/{supplier}/invite', [CompanySupplierController::class, 'invite']);
     });
 });

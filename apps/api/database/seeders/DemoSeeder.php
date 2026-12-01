@@ -6,6 +6,7 @@ use App\Domain\Companies\Models\Company;
 use App\Domain\Companies\Models\Department;
 use App\Domain\Requests\Actions\CreatePurchaseRequest;
 use App\Domain\Requests\Enums\RequestStatus;
+use App\Domain\Suppliers\Models\Supplier;
 use App\Models\User;
 use App\Support\Tenancy\CurrentCompany;
 use Illuminate\Database\Seeder;
@@ -33,6 +34,7 @@ class DemoSeeder extends Seeder
         $maria = $this->user($bajio, 'María López', 'maria@sonder.test', ['requester'], $obra);
 
         $this->requests($bajio, $juan, $maria, $approver);
+        $this->suppliers($bajio);
 
         $hotel = Company::create(['name' => 'Hotel Sierra Azul', 'rfc' => 'HSA180101XY2']);
         $this->user($hotel, 'Ana Torres', 'hotel@sonder.test', ['owner', 'admin'], $this->department($hotel, 'Gerencia'));
@@ -41,6 +43,35 @@ class DemoSeeder extends Seeder
     private function department(Company $company, string $name): Department
     {
         return Department::withoutGlobalScopes()->forceCreate(['company_id' => $company->id, 'name' => $name]);
+    }
+
+    private function suppliers(Company $bajio): void
+    {
+        $data = [
+            ['Aceros del Centro', 'ACE150312AB1', 'León', ['construction', 'hardware'], 'proveedor@sonder.test', 'Pedro Ruiz', 'active'],
+            ['Cementos y Agregados León', 'CAL120505XY3', 'León', ['construction'], 'cementos@sonder.test', 'Sofía Herrera', 'active'],
+            ['Seguridad Industrial Bajío', 'SIB180901QW2', 'Irapuato', ['safety'], 'seguridad@sonder.test', 'Luis Mora', 'active'],
+            ['Ferretería La Tuerca', 'FLT110210ZZ9', 'Silao', ['hardware', 'electrical', 'plumbing'], 'tuerca@sonder.test', 'Ana Ríos', 'invited'],
+            ['Papelería Lux', 'PLU200101AA1', 'Guanajuato', ['office'], 'lux@sonder.test', 'Jorge Lux', null],
+        ];
+
+        foreach ($data as [$name, $rfc, $city, $categories, $email, $contact, $link]) {
+            $supplier = Supplier::create([
+                'name' => $name, 'legal_name' => "{$name} S.A. de C.V.", 'rfc' => $rfc, 'city' => $city,
+                'email' => $email, 'phone' => '477'.random_int(1000000, 9999999), 'categories' => $categories,
+                'description' => "Proveedor de {$city} con entregas en todo el Bajío.",
+            ]);
+            $supplier->users()->attach(User::factory()->supplier()->create([
+                'name' => $contact, 'email' => $email, 'password' => 'password',
+            ])->id);
+
+            if ($link) {
+                $bajio->suppliers()->attach($supplier->id, [
+                    'status' => $link, 'invited_at' => now()->subDays(10),
+                    'responded_at' => $link === 'active' ? now()->subDays(9) : null,
+                ]);
+            }
+        }
     }
 
     private function requests(Company $company, User $juan, User $maria, User $approver): void

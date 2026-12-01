@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\ResolveCompany;
+use App\Http\Middleware\ResolveSupplier;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -20,6 +21,10 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->prependToPriorityList(
             before: SubstituteBindings::class,
             prepend: ResolveCompany::class,
+        );
+        $middleware->prependToPriorityList(
+            before: SubstituteBindings::class,
+            prepend: ResolveSupplier::class,
         );
     })
     ->withExceptions(function (Exceptions $exceptions): void {
