@@ -1,9 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { LucideArrowLeft, LucideCheck, LucideX } from '@lucide/angular';
+import { LucideArrowLeft, LucideCheck, LucideScale, LucideX } from '@lucide/angular';
+import { NewRfqModal } from '../sourcing/new-rfq-modal';
 import {
-  MoneyPipe, SdButton, SdCard, SdDatePipe, SdEmptyState, SdPriorityBadge, SdSkeleton, SdStatusBadge, SdTable, SdTimeline,
+  AuthStore, MoneyPipe, SdButton, SdCard, SdDatePipe, SdEmptyState, SdPriorityBadge, SdSkeleton, SdStatusBadge, SdTable, SdTimeline,
 } from 'ui';
 import { DecisionController } from './decision';
 import { RejectModal } from './reject-modal';
@@ -14,7 +15,7 @@ import { RequestsApi } from './requests.api';
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [DecisionController],
   imports: [RouterLink, SdCard, SdButton, SdSkeleton, SdEmptyState, SdStatusBadge, SdPriorityBadge, SdTable, SdTimeline, MoneyPipe, SdDatePipe,
-    RejectModal, LucideArrowLeft, LucideCheck, LucideX],
+    RejectModal, NewRfqModal, LucideArrowLeft, LucideCheck, LucideX, LucideScale],
   template: `
     <a routerLink="/solicitudes" class="mb-4 inline-flex items-center gap-1 text-sm font-medium text-slate-500 hover:text-slate-800">
       <svg lucideArrowLeft size="16" aria-hidden="true"></svg> Solicitudes
@@ -39,6 +40,10 @@ import { RequestsApi } from './requests.api';
             {{ r.requester?.name }} · {{ r.department?.name ?? 'Sin departamento' }} · creada el {{ r.created_at | sdDate }}
           </p>
         </div>
+        @if (r.status === 'approved' && auth.hasAnyRole('owner', 'admin', 'buyer')) {
+          <button sdButton (click)="rfqOpen.set(true)"><svg lucideScale size="16" aria-hidden="true"></svg> Solicitar cotizaciones</button>
+          <app-new-rfq-modal [requestId]="r.id" [requestFolio]="r.folio" [requestTitle]="r.title" [(open)]="rfqOpen" />
+        }
         @if (r.can?.decide) {
           <div class="flex gap-2">
             <button sdButton variant="secondary" class="!text-danger-600" (click)="d.openReject(r)"><svg lucideX size="16" aria-hidden="true"></svg> Rechazar</button>
@@ -95,6 +100,8 @@ export class RequestDetailPage {
   readonly id = input.required<string>();
   private readonly api = inject(RequestsApi);
   protected readonly d = inject(DecisionController);
+  protected readonly auth = inject(AuthStore);
+  protected readonly rfqOpen = signal(false);
   protected readonly res = rxResource({ params: () => Number(this.id()), stream: ({ params }) => this.api.get(params) });
   protected readonly r = computed(() => this.res.value()?.data);
 
