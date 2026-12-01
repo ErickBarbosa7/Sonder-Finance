@@ -53,31 +53,32 @@ Sonder/
 
 ## Arranque en local
 
-Requisitos: Docker, PHP 8.5 con `pdo_pgsql`, Composer, Node 26, Flutter 3.50.
+Requisitos: Docker, Node 26, Flutter 3.50. PHP local no es necesario: la API corre en Docker.
 
 ```bash
-# 1. Servicios (PostgreSQL :5432, MinIO :9000/:9001, Mailpit :8025)
-docker compose up -d
+# 1. API (Laravel en :8000), PostgreSQL (:5432) y Mailpit (:8025)
+cp apps/api/.env.example apps/api/.env
+docker compose up -d --build
+docker compose exec api composer install
+docker compose exec api php artisan key:generate
+docker compose exec api php artisan migrate
+# → http://localhost:8000/api/v1/health
 
-# 2. API → http://localhost:8000/api/v1/health
-cd apps/api
-cp .env.example .env && composer install && php artisan key:generate
-php artisan migrate
-php artisan serve
-
-# 3. Web
+# 2. Web
 cd apps/web && npm install
 npx ng serve business     # http://localhost:4200
 npx ng serve suppliers    # http://localhost:4300
 
-# 4. Móvil (emulador Android)
+# 3. Móvil (emulador Android)
 cd apps/mobile && flutter pub get && flutter run
 ```
+
+Comandos artisan, composer y pest: `docker compose exec api <comando>`.
 
 ## Calidad
 
 | App | Lint | Pruebas |
 |-----|------|---------|
-| api | `./vendor/bin/pint --test` · `./vendor/bin/phpstan analyse` | `./vendor/bin/pest` |
+| api | `docker compose exec api ./vendor/bin/pint --test` · `... ./vendor/bin/phpstan analyse` | `docker compose exec api ./vendor/bin/pest` |
 | web | — | `npx ng test business --watch=false` |
 | mobile | `flutter analyze` | `flutter test` |
