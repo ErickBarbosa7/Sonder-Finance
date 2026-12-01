@@ -8,4 +8,4 @@
 - [x] T6 Pruebas CA-1 a CA-7, RN y aislamiento
 - [x] T7 Business web: Órdenes, detalle con recepción, compra directa, generar OC desde RFQ
 - [x] T8 Suppliers web: Órdenes y detalle
-- [ ] T9 Datos demo de órdenes
+- [x] T9 Datos demo de órdenes

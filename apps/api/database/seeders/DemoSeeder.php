@@ -4,6 +4,9 @@ namespace Database\Seeders;
 
 use App\Domain\Companies\Models\Company;
 use App\Domain\Companies\Models\Department;
+use App\Domain\Orders\Actions\IssueOrder;
+use App\Domain\Orders\Actions\RegisterReceipt;
+use App\Domain\Orders\Enums\OrderStatus;
 use App\Domain\Requests\Actions\CreatePurchaseRequest;
 use App\Domain\Requests\Enums\RequestStatus;
 use App\Domain\Requests\Models\PurchaseRequest;
@@ -39,6 +42,7 @@ class DemoSeeder extends Seeder
         $this->requests($bajio, $juan, $maria, $approver);
         $this->suppliers($bajio);
         $this->sourcing($bajio, $approver);
+        $this->orders($bajio, $juan, $approver);
 
         $hotel = Company::create(['name' => 'Hotel Sierra Azul', 'rfc' => 'HSA180101XY2']);
         $this->user($hotel, 'Ana Torres', 'hotel@sonder.test', ['owner', 'admin'], $this->department($hotel, 'Gerencia'));
@@ -81,6 +85,46 @@ class DemoSeeder extends Seeder
         // Segunda solicitud aprobada sin RFQ: para crear una en vivo durante la demo.
         PurchaseRequest::where('title', 'Equipo de protección personal')->firstOrFail()
             ->transitionTo(RequestStatus::Approved, $approver, 'Urgente, adelante.');
+    }
+
+    /** Dos OC de compra directa con Aceros: una por aceptar y otra en proceso con recepción parcial. */
+    private function orders(Company $bajio, User $juan, User $approver): void
+    {
+        app(CurrentCompany::class)->set($bajio);
+        $buyer = User::firstWhere('email', 'compras@sonder.test');
+        $aceros = Supplier::firstWhere('rfc', 'ACE150312AB1');
+        $supplierUser = $aceros->users()->firstOrFail();
+        $create = app(CreatePurchaseRequest::class);
+        $issue = app(IssueOrder::class);
+
+        $order = function (string $title, array $items, array $prices, string $terms, int $days) use ($create, $issue, $juan, $approver, $buyer, $aceros) {
+            $request = $create->handle($juan, [
+                'title' => $title, 'priority' => 'normal', 'needed_by' => now()->addDays(8)->toDateString(), 'items' => $items,
+            ]);
+            $request->transitionTo(RequestStatus::Approved, $approver);
+
+            return $issue->direct($buyer, [
+                'purchase_request_id' => $request->id, 'supplier_id' => $aceros->id, 'tax_rate' => 16,
+                'delivery_days' => $days, 'payment_terms' => $terms,
+                'items' => $request->items()->get()->values()->map(fn ($item, $i) => ['purchase_request_item_id' => $item->id, 'unit_price' => $prices[$i]])->all(),
+            ]);
+        };
+
+        $order('Malla electrosoldada para firme', [
+            ['description' => 'Malla 6x6-10/10 rollo', 'quantity' => 4, 'unit' => 'rollo', 'estimated_unit_price' => 2100],
+        ], [2050], 'Crédito 30 días', 3);
+
+        $alambre = $order('Alambre y clavos para cimbra', [
+            ['description' => 'Alambre recocido calibre 16', 'quantity' => 50, 'unit' => 'kg', 'estimated_unit_price' => 38],
+            ['description' => 'Clavo para madera 2.5"', 'quantity' => 25, 'unit' => 'kg', 'estimated_unit_price' => 42],
+        ], [36, 40], 'Contado contra entrega', 2);
+        $alambre->transitionTo(OrderStatus::Accepted, $supplierUser);
+        $alambre->transitionTo(OrderStatus::InProgress, $supplierUser);
+        $items = $alambre->items()->get();
+        app(RegisterReceipt::class)->handle($alambre, $buyer, [
+            ['purchase_order_item_id' => $items[0]->id, 'quantity' => 50],
+            ['purchase_order_item_id' => $items[1]->id, 'quantity' => 15],
+        ], 'Faltaron 10 kg de clavo, llegan mañana.');
     }
 
     private function suppliers(Company $bajio): void
