@@ -6,8 +6,10 @@ use App\Domain\Requests\Enums\RequestStatus;
 use App\Domain\Requests\Models\PurchaseRequest;
 use App\Models\User;
 use App\Support\Folio\Folio;
+use App\Support\Notifications\AppNotification;
 use App\Support\Tenancy\CurrentCompany;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 
 class CreatePurchaseRequest
 {
@@ -21,7 +23,7 @@ class CreatePurchaseRequest
         $company = $this->current->require();
         $membership = $company->users()->whereKey($requester->id)->first()?->getRelation('pivot');
 
-        return DB::transaction(function () use ($company, $requester, $data, $membership) {
+        $request = DB::transaction(function () use ($company, $requester, $data, $membership) {
             $total = collect($data['items'])->sum(fn ($i) => (float) $i['quantity'] * (float) ($i['estimated_unit_price'] ?? 0));
 
             $request = PurchaseRequest::create([
@@ -44,5 +46,25 @@ class CreatePurchaseRequest
 
             return $request;
         });
+
+        $this->notifyApprovers($request, $requester, $membership?->department_id);
+
+        return $request;
+    }
+
+    /** RN-3 (007): aprobadores del departamento, más owner y admin; nunca el solicitante. */
+    private function notifyApprovers(PurchaseRequest $request, User $requester, ?int $departmentId): void
+    {
+        $company = $this->current->require();
+        $recipients = $company->users()->wherePivot('is_active', true)->whereKeyNot($requester->id)->get()
+            ->filter(fn (User $u) => $u->hasAnyRole(['owner', 'admin'])
+                || ($u->hasRole('approver') && $departmentId !== null && $u->getRelation('pivot')->department_id === $departmentId));
+
+        Notification::send($recipients, new AppNotification(
+            'request_submitted',
+            "{$requester->name} envió la solicitud {$request->folio}",
+            ["{$request->title} · $".number_format((float) $request->total_estimated, 2).' estimado.'],
+            AppNotification::BUSINESS, '/aprobaciones', $company->id,
+        ));
     }
 }

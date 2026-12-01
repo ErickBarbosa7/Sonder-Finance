@@ -1,6 +1,6 @@
 # 005 · RFQ y cotizaciones
 
-**Estado:** Borrador · **Apps:** Business, Suppliers · **Depende de:** 003, 004
+**Estado:** Hecha · **Apps:** Business, Suppliers · **Depende de:** 003, 004
 
 ## Historias de usuario
 - Como comprador, quiero crear una RFQ desde una solicitud aprobada e invitar proveedores.
@@ -17,6 +17,17 @@
 **CA-7** Dado selecciono una cotización, Entonces queda `selected`, las demás `discarded`, RFQ `awarded`, y se notifica a todos los proveedores.
 **CA-8** Dado proveedor rechaza participar, Entonces su estado es `declined`.
 
+**CA-9** Dado un proveedor sin vínculo activo con la empresa, Cuando se intenta invitarlo a una RFQ, Entonces la API responde 422 (CA-7 de la spec 004).
+**CA-10** Dado que cancelo una RFQ abierta, Entonces la solicitud regresa a `approved`.
+
 ## Reglas de negocio
-- RN-1 IVA por defecto 16%, editable.
-- RN-2 Cotización enviada no se edita.
+- RN-1 IVA por defecto 16%, editable (0, 8 o 16).
+- RN-2 Una cotización enviada no se edita.
+- RN-3 Solo owner, admin o buyer crean RFQ y adjudican.
+- RN-4 La cotización debe incluir precio para todos los artículos de la solicitud.
+- RN-5 Cada proveedor envía una sola cotización por RFQ.
+- RN-6 En el comparador, "Mejor precio" = menor total; "Entrega más rápida" = menos días. Se muestra la diferencia de cada cotización contra el mejor total.
+
+## UX
+- Business: botón "Solicitar cotizaciones" en una solicitud aprobada; página Cotizaciones con la lista de RFQ; detalle de RFQ = comparador (tarjetas resumen por proveedor + matriz artículos × proveedores con el mejor precio por artículo resaltado); confirmación antes de adjudicar.
+- Suppliers: bandeja de solicitudes de cotización con fecha límite resaltada; formulario por artículo con totales en vivo; confirmación antes de enviar.

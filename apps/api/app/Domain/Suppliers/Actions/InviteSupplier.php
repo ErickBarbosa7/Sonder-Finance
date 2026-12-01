@@ -5,8 +5,8 @@ namespace App\Domain\Suppliers\Actions;
 use App\Domain\Companies\Models\Company;
 use App\Domain\Suppliers\Enums\LinkStatus;
 use App\Domain\Suppliers\Models\Supplier;
-use App\Domain\Suppliers\Notifications\InvitedBySupplierCompany;
 use App\Models\User;
+use App\Support\Notifications\AppNotification;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\ValidationException;
 
@@ -28,6 +28,11 @@ class InviteSupplier
             ? $company->suppliers()->attach($supplier->id, $attrs)
             : $company->suppliers()->updateExistingPivot($supplier->id, $attrs); // RN-3 re-invitar tras rechazo
 
-        Notification::send($supplier->users, new InvitedBySupplierCompany($company));
+        Notification::send($supplier->users, (new AppNotification(
+            'supplier_invited',
+            "{$company->name} quiere trabajar contigo en Sonder",
+            ["{$company->name} te invitó a ser su proveedor. Al aceptar podrás recibir sus solicitudes de cotización."],
+            AppNotification::SUPPLIERS, '/invitaciones', $company->id,
+        ))->withMail('Ver invitación'));
     }
 }

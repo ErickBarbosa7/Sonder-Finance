@@ -23,6 +23,7 @@ class PurchaseRequestResource extends JsonResource
             'justification' => $this->justification,
             'priority' => $this->priority->value,
             'status' => $this->status->value,
+            'purchase_order_id' => $this->whenLoaded('purchaseOrder', fn () => $this->purchaseOrder?->id),
             'needed_by' => $this->needed_by->toDateString(),
             'total_estimated' => $this->total_estimated,
             'created_at' => $this->created_at->toIso8601String(),

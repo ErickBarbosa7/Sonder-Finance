@@ -5,6 +5,7 @@ import { LucideHandshake, LucideMailOpen, LucideInbox, LucideArrowRight } from '
 import { AuthStore, SdCard, SdEmptyState, SdPageHeader, SdSkeleton, SdStat } from 'ui';
 import { InvitationsList } from '../portal/invitations-list';
 import { PortalApi } from '../portal/portal.api';
+import { SupplierRfqsApi, supplierRfqState } from '../rfqs/rfqs.api';
 
 @Component({
   selector: 'app-home',
@@ -17,7 +18,7 @@ import { PortalApi } from '../portal/portal.api';
       @if (dash.value(); as d) {
         <sd-stat label="Invitaciones por responder" [value]="d.data.invitations_pending" [icon]="icons.mail" tone="amber" />
         <sd-stat label="Empresas cliente" [value]="d.data.clients" [icon]="icons.handshake" tone="green" />
-        <sd-stat label="Solicitudes de cotización abiertas" value="—" [icon]="icons.inbox" tone="blue" />
+        <sd-stat label="Solicitudes por cotizar" [value]="toQuote()" [icon]="icons.inbox" tone="blue" />
       } @else {
         @for (i of [1,2,3]; track i) { <sd-skeleton class="h-28 rounded-xl" /> }
       }
@@ -43,8 +44,11 @@ import { PortalApi } from '../portal/portal.api';
 export class Home {
   protected readonly auth = inject(AuthStore);
   private readonly api = inject(PortalApi);
+  private readonly rfqApi = inject(SupplierRfqsApi);
   protected readonly dash = rxResource({ stream: () => this.api.dashboard() });
   protected readonly inv = rxResource({ stream: () => this.api.invitations() });
+  private readonly rfqs = rxResource({ stream: () => this.rfqApi.list() });
+  protected readonly toQuote = computed(() => (this.rfqs.value()?.data ?? []).filter((r) => supplierRfqState(r).tone === 'action').length);
   protected readonly pending = computed(() => (this.inv.value()?.data ?? []).filter((i) => i.status === 'invited'));
   protected readonly firstName = computed(() => this.auth.user()?.name.split(' ')[0] ?? '');
   protected readonly icons = { mail: LucideMailOpen, handshake: LucideHandshake, inbox: LucideInbox };

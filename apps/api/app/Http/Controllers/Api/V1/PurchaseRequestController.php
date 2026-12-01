@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Requests\StorePurchaseRequestRequest;
 use App\Http\Resources\PurchaseRequestResource;
 use App\Models\User;
+use App\Support\Notifications\AppNotification;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -65,6 +66,7 @@ class PurchaseRequestController extends Controller
         $data = $request->validate(['comment' => ['nullable', 'string', 'max:1000']]);
 
         DB::transaction(fn () => $purchaseRequest->transitionTo(RequestStatus::Approved, $request->user(), $data['comment'] ?? null));
+        $this->notifyRequester($purchaseRequest, 'request_approved', "Tu solicitud {$purchaseRequest->folio} fue aprobada", $data['comment'] ?? null);
 
         return new PurchaseRequestResource($this->loadDetail($purchaseRequest));
     }
@@ -77,6 +79,7 @@ class PurchaseRequestController extends Controller
         ]);
 
         DB::transaction(fn () => $purchaseRequest->transitionTo(RequestStatus::Rejected, $request->user(), $data['comment']));
+        $this->notifyRequester($purchaseRequest, 'request_rejected', "Tu solicitud {$purchaseRequest->folio} fue rechazada", $data['comment']);
 
         return new PurchaseRequestResource($this->loadDetail($purchaseRequest));
     }
@@ -91,8 +94,16 @@ class PurchaseRequestController extends Controller
         return new PurchaseRequestResource($this->loadDetail($purchaseRequest));
     }
 
+    private function notifyRequester(PurchaseRequest $pr, string $kind, string $title, ?string $comment): void
+    {
+        $pr->requester()->firstOrFail()->notify(new AppNotification(
+            $kind, $title, array_values(array_filter([$pr->title, $comment ? "“{$comment}”" : null])),
+            AppNotification::BUSINESS, "/solicitudes/{$pr->id}", $pr->company_id,
+        ));
+    }
+
     private function loadDetail(PurchaseRequest $pr): PurchaseRequest
     {
-        return $pr->load(['items', 'requester', 'department', 'statusHistory.user']);
+        return $pr->load(['items', 'requester', 'department', 'statusHistory.user', 'purchaseOrder']);
     }
 }
