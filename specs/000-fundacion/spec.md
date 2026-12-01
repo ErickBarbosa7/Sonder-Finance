@@ -1,6 +1,6 @@
 # 000 · Fundación del proyecto
 
-**Estado:** Borrador · **Apps:** todas · **Depende de:** —
+**Estado:** En progreso · **Apps:** todas · **Depende de:** —
 
 ## Objetivo
 Dejar las cuatro apps creadas, conectadas y con el sistema de diseño base, para que las specs siguientes solo agreguen funcionalidad.
