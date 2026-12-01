@@ -36,6 +36,12 @@ Complementa `docs/04-ux-ui.md`. Si hay conflicto, **este documento manda en lo v
 - **Franja inferior:** banda azul muy tenue con 5 métricas secundarias en línea (ciclo promedio de compra, ahorro, contratos por vencer, facturas vencidas, gasto vs mes anterior), cada una con ícono de línea.
 - **Sensación:** azul como color de acción, fondo gris-azulado muy claro, tarjetas blancas con borde sutil, densidad de información media-alta pero ordenada en cuadrícula de 3 columnas.
 
+### Referencia C · Tabla de staff (`prototipos/image.png`)
+- **Resumen:** una sola tarjeta con 4 KPIs separados por líneas verticales; cada uno con ícono en círculo tenue, etiqueta, número grande y nota gris.
+- **Filtros:** píldoras con punto de color y borde sutil; "All" activa. A la derecha, botón "Filter" y buscador.
+- **Tabla:** encabezados grises pequeños, filas compactas con avatar, chips con borde de color, estado en chip tenue y acción "View ›" en botón azul claro. Grupos de filas con subtítulo gris.
+- **Paginación** centrada abajo. **Sensación:** densa, limpia, bordes finos, mucho blanco.
+
 ## Lenguaje visual
 - **SaaS claro y aireado.** Fondo `slate-50`, superficies blancas, bordes `slate-200` de 1 px, sombras casi nulas.
 - **Barra lateral clara** (blanca), no oscura. Ítem activo: fondo `primary-50`, texto `primary-700` y una barra de 3 px a la izquierda. Grupos con título pequeño en mayúsculas (PRINCIPAL, ABASTECIMIENTO, ADMINISTRACIÓN). Contador junto al ítem cuando hay pendientes (p. ej. "Aprobaciones 8").
