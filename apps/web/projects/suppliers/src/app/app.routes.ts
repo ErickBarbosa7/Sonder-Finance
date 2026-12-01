@@ -6,6 +6,8 @@ const PRODUCT = { product: 'Suppliers' };
 export const routes: Routes = [
   { path: 'login', title: 'Iniciar sesión · Sonder', canActivate: [guestGuard], data: PRODUCT,
     loadComponent: () => import('./core/auth-pages').then((m) => m.LoginPage) },
+  { path: 'registro', title: 'Registro de proveedor · Sonder', canActivate: [guestGuard],
+    loadComponent: () => import('./features/register/register-page').then((m) => m.RegisterPage) },
   { path: 'recuperar', title: 'Recuperar acceso · Sonder', canActivate: [guestGuard],
     loadComponent: () => import('./core/auth-pages').then((m) => m.ForgotPage) },
   { path: 'restablecer', title: 'Nueva contraseña · Sonder',
@@ -17,6 +19,8 @@ export const routes: Routes = [
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'inicio' },
       { path: 'inicio', title: 'Inicio · Sonder', loadComponent: () => import('./features/home/home').then((m) => m.Home) },
+      { path: 'invitaciones', title: 'Empresas · Sonder', loadComponent: () => import('./features/portal/invitations-page').then((m) => m.InvitationsPage) },
+      { path: 'perfil', title: 'Perfil · Sonder', loadComponent: () => import('./features/portal/profile-page').then((m) => m.ProfilePage) },
     ],
   },
   { path: '**', redirectTo: '' },

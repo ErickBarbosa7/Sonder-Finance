@@ -46,6 +46,8 @@ export class SdUserMenu {
   protected readonly open = signal(false);
   protected readonly subtitle = computed(() => {
     const c = this.auth.company();
+    const supplier = this.auth.user()?.supplier;
+    if (supplier) return `Proveedor · ${supplier.name}`;
     if (!c) return this.auth.user()?.email ?? '';
     return `${ROLE_LABELS[c.roles[0]!] ?? ''} · ${c.name}`;
   });

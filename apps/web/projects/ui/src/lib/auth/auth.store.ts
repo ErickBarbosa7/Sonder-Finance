@@ -40,6 +40,11 @@ export class AuthStore {
     const res = await firstValueFrom(
       this.http.post<LoginResponse>(`${this.base}/auth/login`, { email, password, client: this.client }),
     );
+    this.authenticate(res);
+  }
+
+  /** Abre sesión con una respuesta de login o registro. */
+  authenticate(res: LoginResponse): void {
     this.setToken(res.token);
     this.user.set(res.user);
   }

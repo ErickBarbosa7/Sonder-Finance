@@ -1,6 +1,6 @@
 # 004 · Proveedores y vinculación
 
-**Estado:** Aprobada · **Apps:** Suppliers, Business · **Depende de:** 001
+**Estado:** Hecha · **Apps:** Suppliers, Business · **Depende de:** 001
 
 ## Historias de usuario
 - Como proveedor, quiero registrarme gratis y completar mi perfil.
@@ -13,7 +13,7 @@
 **CA-3** Dado el directorio en Business, Cuando busco por nombre o categoría, Entonces veo proveedores con datos básicos y si ya están vinculados.
 **CA-4** Dado invito a un proveedor registrado, Entonces se crea `company_supplier` en `invited` y le llega notificación.
 **CA-6** Dado acepto la invitación, Entonces el vínculo pasa a `active` y la empresa puede invitarme a RFQs.
-**CA-7** Dado proveedor no vinculado, Entonces no puede ser invitado a RFQs de esa empresa.
+**CA-7** Dado proveedor no vinculado, Entonces no puede ser invitado a RFQs de esa empresa. _(se valida en spec 005 al crear la RFQ)_
 
 ## Reglas de negocio
 - RN-1 RFC único por proveedor (12 o 13 caracteres).

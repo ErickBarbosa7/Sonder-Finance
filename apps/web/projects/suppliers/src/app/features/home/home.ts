@@ -1,48 +1,53 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { HealthApi, SdButton, SdCard, SdPageHeader, SdSkeleton, SdStatusBadge, ToastService } from 'ui';
+import { RouterLink } from '@angular/router';
+import { LucideHandshake, LucideMailOpen, LucideInbox, LucideArrowRight } from '@lucide/angular';
+import { AuthStore, SdCard, SdEmptyState, SdPageHeader, SdSkeleton, SdStat } from 'ui';
+import { InvitationsList } from '../portal/invitations-list';
+import { PortalApi } from '../portal/portal.api';
 
-/** Pantalla temporal (spec 000): verifica conexión con la API y muestra el sistema de diseño. */
 @Component({
   selector: 'app-home',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SdPageHeader, SdCard, SdButton, SdStatusBadge, SdSkeleton],
+  imports: [RouterLink, SdPageHeader, SdStat, SdCard, SdSkeleton, SdEmptyState, InvitationsList, LucideInbox, LucideArrowRight],
   template: `
-    <sd-page-header title="Inicio" description="Estado del sistema y componentes base.">
-      <button sdButton variant="secondary" (click)="health.reload()">Reintentar</button>
-    </sd-page-header>
+    <sd-page-header [title]="'Hola, ' + firstName()" [description]="auth.user()?.supplier?.name ?? ''" />
 
-    <div class="grid gap-6 md:grid-cols-2">
-      <sd-card title="Conexión con la API">
-        @if (health.isLoading()) {
-          <sd-skeleton class="h-6 w-40" />
-        } @else if (health.error()) {
-          <p class="text-sm text-danger-600" role="alert">No pudimos conectar con la API. Verifica que esté corriendo en el puerto 8000.</p>
+    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      @if (dash.value(); as d) {
+        <sd-stat label="Invitaciones por responder" [value]="d.data.invitations_pending" [icon]="icons.mail" tone="amber" />
+        <sd-stat label="Empresas cliente" [value]="d.data.clients" [icon]="icons.handshake" tone="green" />
+        <sd-stat label="Solicitudes de cotización abiertas" value="—" [icon]="icons.inbox" tone="blue" />
+      } @else {
+        @for (i of [1,2,3]; track i) { <sd-skeleton class="h-28 rounded-xl" /> }
+      }
+    </div>
+
+    <section class="mt-8" aria-labelledby="inv-title">
+      <div class="mb-4 flex items-center justify-between">
+        <h2 id="inv-title" class="text-lg font-semibold text-navy-900">Invitaciones de empresas</h2>
+        <a routerLink="/invitaciones" class="inline-flex items-center gap-1 text-sm font-medium text-primary-600">Ver todas <svg lucideArrowRight size="16"></svg></a>
+      </div>
+      <sd-card [padded]="false">
+        @if (pending().length === 0) {
+          <sd-empty-state title="Sin invitaciones nuevas" description="Cuando una empresa te invite a ser su proveedor, aparecerá aquí.">
+            <svg emptyIcon lucideInbox size="22"></svg>
+          </sd-empty-state>
         } @else {
-          <p class="flex items-center gap-2 text-sm text-slate-700">
-            <span class="size-2 rounded-full bg-success-600" aria-hidden="true"></span>
-            API en línea · estado: <strong>{{ health.value()?.status }}</strong>
-          </p>
+          <app-invitations-list [items]="pending()" (changed)="reload()" />
         }
       </sd-card>
-
-      <sd-card title="Componentes">
-        <div class="flex flex-wrap gap-2">
-          @for (s of statuses; track s) { <sd-status-badge [status]="s" /> }
-        </div>
-        <div class="mt-5 flex flex-wrap gap-3">
-          <button sdButton (click)="toast.success('Cotización enviada correctamente.')">Primario</button>
-          <button sdButton variant="secondary">Secundario</button>
-          <button sdButton variant="danger" (click)="toast.error('No se pudo rechazar la solicitud.')">Peligro</button>
-          <button sdButton [loading]="true">Guardando</button>
-        </div>
-      </sd-card>
-    </div>
+    </section>
   `,
 })
 export class Home {
-  private readonly api = inject(HealthApi);
-  protected readonly toast = inject(ToastService);
-  protected readonly health = rxResource({ stream: () => this.api.check() });
-  protected readonly statuses = ['pending', 'in_sourcing', 'submitted', 'selected', 'rejected', 'completed'];
+  protected readonly auth = inject(AuthStore);
+  private readonly api = inject(PortalApi);
+  protected readonly dash = rxResource({ stream: () => this.api.dashboard() });
+  protected readonly inv = rxResource({ stream: () => this.api.invitations() });
+  protected readonly pending = computed(() => (this.inv.value()?.data ?? []).filter((i) => i.status === 'invited'));
+  protected readonly firstName = computed(() => this.auth.user()?.name.split(' ')[0] ?? '');
+  protected readonly icons = { mail: LucideMailOpen, handshake: LucideHandshake, inbox: LucideInbox };
+
+  protected reload() { this.dash.reload(); this.inv.reload(); }
 }
