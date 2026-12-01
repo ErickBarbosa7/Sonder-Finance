@@ -10,14 +10,18 @@ import { OrdersApi } from './orders.api';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, SdPageHeader, SdSegmented, SdCard, SdTable, SdSkeleton, SdEmptyState, SdButton, SdStatusBadge, SdDatePipe, MoneyPipe, LucidePackage],
   template: `
-    <sd-page-header title="Órdenes de compra" description="Órdenes enviadas a proveedores y lo que ya se recibió." />
-    <sd-segmented class="mb-4" [options]="filters" [value]="estado() ?? ''" (valueChange)="router.navigate([], { queryParams: { estado: $event || null } })" />
+    @if (receiving()) {
+      <sd-page-header title="Recepciones" description="Órdenes abiertas con mercancía por recibir. Abre una para registrar lo que llegó." />
+    } @else {
+      <sd-page-header title="Órdenes de compra" description="Órdenes enviadas a proveedores y lo que ya se recibió." />
+      <sd-segmented class="mb-4" [options]="filters" [value]="estado() ?? ''" (valueChange)="router.navigate([], { queryParams: { estado: $event || null } })" />
+    }
 
     <sd-card [padded]="false">
       @if (list.isLoading() && !list.hasValue()) {
         <div class="space-y-3 p-5">@for (i of [1,2,3]; track i) { <sd-skeleton class="h-10" /> }</div>
       } @else if (rows().length === 0) {
-        <sd-empty-state title="Aún no hay órdenes de compra" description="Genera una desde una cotización adjudicada o con compra directa en una solicitud aprobada.">
+        <sd-empty-state [title]="receiving() ? 'Nada por recibir' : 'Aún no hay órdenes de compra'" description="Genera una desde una cotización adjudicada o con compra directa en una solicitud aprobada.">
           <svg emptyIcon lucidePackage size="22"></svg>
           <a sdButton routerLink="/cotizaciones" [queryParams]="{ estado: 'awarded' }">Ver cotizaciones adjudicadas</a>
         </sd-empty-state>
@@ -45,12 +49,18 @@ import { OrdersApi } from './orders.api';
 })
 export class OrdersPage {
   readonly estado = input<string>();
+  /** Modo Recepciones: solo órdenes abiertas, entregadas primero. */
+  readonly receiving = input(false);
   protected readonly router = inject(Router);
   private readonly api = inject(OrdersApi);
   protected readonly filters = [
     { value: '', label: 'Todas' }, { value: 'issued', label: 'Emitidas' }, { value: 'accepted', label: 'Aceptadas' },
     { value: 'in_progress', label: 'En proceso' }, { value: 'delivered', label: 'Entregadas' }, { value: 'closed', label: 'Cerradas' },
   ];
-  protected readonly list = rxResource({ params: () => this.estado() ?? '', stream: ({ params }) => this.api.list(params) });
-  protected readonly rows = computed(() => this.list.value()?.data ?? []);
+  protected readonly list = rxResource({ params: () => (this.receiving() ? '' : this.estado() ?? ''), stream: ({ params }) => this.api.list(params) });
+  protected readonly rows = computed(() => {
+    const all = this.list.value()?.data ?? [];
+    if (!this.receiving()) return all;
+    return all.filter((o) => o.status !== 'closed').sort((a, b) => Number(b.status === 'delivered') - Number(a.status === 'delivered'));
+  });
 }
