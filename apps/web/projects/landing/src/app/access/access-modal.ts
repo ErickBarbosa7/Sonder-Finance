@@ -17,10 +17,10 @@ import { SupplierSignupForm } from './supplier-signup-form';
   imports: [LucideX, LoginForm, ForgotForm, ResetForm, CompanySignupForm, SupplierSignupForm],
   host: { '(document:keydown.escape)': 'close()' },
   template: `
-    <dialog #dialog class="m-auto w-full max-w-[26rem] rounded-2xl p-0 max-sm:m-0 max-sm:h-dvh max-sm:max-h-dvh max-sm:max-w-none max-sm:rounded-none"
-      style="background: var(--as-card); border: 1px solid var(--as-border); box-shadow: var(--as-shadow); max-height: min(92dvh, 46rem);"
+    <dialog #dialog class="m-auto max-h-[min(92dvh,48rem)] w-full max-w-[36rem] rounded-2xl p-0 max-sm:m-0 max-sm:h-dvh max-sm:max-h-dvh max-sm:max-w-none max-sm:rounded-none"
+      style="background: var(--as-card); border: 1px solid var(--as-border); box-shadow: var(--as-shadow); overflow: hidden;"
       aria-labelledby="access-title" (click)="onBackdropClick($event)" (close)="request.set(null)">
-      <div class="max-h-[inherit] overflow-y-auto">
+      <div class="max-h-[min(92dvh,48rem)] overflow-y-auto overscroll-contain max-sm:max-h-dvh">
         <div class="flex items-center justify-between px-6 pt-5 sm:px-8">
           <span class="text-base font-bold" style="color: var(--as-text); letter-spacing: -0.03em;">Sonder</span>
           <button type="button" (click)="close()" aria-label="Cerrar" class="grid size-9 place-items-center rounded-lg transition-colors sd-link" style="color: var(--as-text-secondary);">
