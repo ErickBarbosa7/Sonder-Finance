@@ -2,31 +2,73 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Domain\Auth\Enums\UserType;
+use App\Domain\Companies\Models\Company;
+use App\Domain\Companies\Models\Membership;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
+use Spatie\Permission\Traits\HasRoles;
 
-#[Fillable(['name', 'email', 'password'])]
+/**
+ * @property int $id
+ * @property string $name
+ * @property string $email
+ * @property UserType $type
+ * @property string|null $phone
+ */
+#[Fillable(['name', 'email', 'password', 'type', 'phone'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasApiTokens, HasFactory, HasRoles, Notifiable;
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'type' => UserType::class,
         ];
+    }
+
+    /** @return BelongsToMany<Company, $this, Membership, 'membership'> */
+    public function companies(): BelongsToMany
+    {
+        return $this->belongsToMany(Company::class)
+            ->using(Membership::class)
+            ->as('membership')
+            ->withPivot(['id', 'department_id', 'is_active'])
+            ->withTimestamps();
+    }
+
+    /** @return Collection<int, Company> */
+    public function activeCompanies(): Collection
+    {
+        return $this->companies()->wherePivot('is_active', true)->get();
+    }
+
+    /**
+     * Roles del usuario dentro de una empresa concreta.
+     *
+     * @return list<string>
+     */
+    public function rolesIn(Company $company): array
+    {
+        $previous = getPermissionsTeamId();
+        setPermissionsTeamId($company->id);
+        $this->unsetRelation('roles');
+        $roles = $this->roles()->pluck('name')->values()->all();
+        setPermissionsTeamId($previous);
+        $this->unsetRelation('roles');
+
+        return $roles;
     }
 }

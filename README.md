@@ -82,3 +82,17 @@ Comandos artisan, composer y pest: `docker compose exec api <comando>`.
 | api | `docker compose exec api ./vendor/bin/pint --test` · `... ./vendor/bin/phpstan analyse` | `docker compose exec api ./vendor/bin/pest` |
 | web | — | `npx ng test business --watch=false` |
 | mobile | `flutter analyze` | `flutter test` |
+
+## Cuentas demo
+
+Ejecuta `docker compose exec api php artisan migrate:fresh --seed`. La contraseña de todas las cuentas es `password`.
+
+| Correo | Empresa | Roles |
+|--------|---------|-------|
+| owner@sonder.test | Constructora del Bajío | Propietario, Administrador |
+| compras@sonder.test | Constructora del Bajío | Comprador |
+| aprobador@sonder.test | Constructora del Bajío | Aprobador |
+| empleado@sonder.test | Constructora del Bajío | Solicitante (app móvil) |
+| hotel@sonder.test | Hotel Sierra Azul | Propietario, Administrador |
+
+Los correos de invitación y recuperación de contraseña llegan a Mailpit: http://localhost:8025

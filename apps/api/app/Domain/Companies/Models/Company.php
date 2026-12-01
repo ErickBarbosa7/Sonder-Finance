@@ -1,0 +1,38 @@
+<?php
+
+namespace App\Domain\Companies\Models;
+
+use App\Models\User;
+use Database\Factories\CompanyFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+#[Fillable(['name', 'legal_name', 'rfc', 'address', 'phone'])]
+class Company extends Model
+{
+    /** @use HasFactory<CompanyFactory> */
+    use HasFactory;
+
+    protected static function newFactory(): CompanyFactory
+    {
+        return CompanyFactory::new();
+    }
+
+    /** @return BelongsToMany<User, $this, Membership> */
+    public function users(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class)
+            ->using(Membership::class)
+            ->withPivot(['id', 'department_id', 'is_active'])
+            ->withTimestamps();
+    }
+
+    /** @return HasMany<Department, $this> */
+    public function departments(): HasMany
+    {
+        return $this->hasMany(Department::class);
+    }
+}

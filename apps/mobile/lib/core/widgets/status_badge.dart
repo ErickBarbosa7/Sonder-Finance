@@ -3,11 +3,26 @@ import 'package:sonder_mobile/core/theme/sonder_colors.dart';
 
 typedef _Style = ({String label, Color bg, Color fg});
 
-const ({Color bg, Color fg}) _warning = (bg: SonderColors.warning50, fg: SonderColors.warning800);
-const ({Color bg, Color fg}) _info = (bg: SonderColors.primary50, fg: SonderColors.primary700);
-const ({Color bg, Color fg}) _success = (bg: SonderColors.success50, fg: SonderColors.success600);
-const ({Color bg, Color fg}) _danger = (bg: SonderColors.danger50, fg: SonderColors.danger600);
-const ({Color bg, Color fg}) _neutral = (bg: SonderColors.gray100, fg: SonderColors.gray500);
+const ({Color bg, Color fg}) _warning = (
+  bg: SonderColors.warning50,
+  fg: SonderColors.warning800,
+);
+const ({Color bg, Color fg}) _info = (
+  bg: SonderColors.primary50,
+  fg: SonderColors.primary700,
+);
+const ({Color bg, Color fg}) _success = (
+  bg: SonderColors.success50,
+  fg: SonderColors.success600,
+);
+const ({Color bg, Color fg}) _danger = (
+  bg: SonderColors.danger50,
+  fg: SonderColors.danger600,
+);
+const ({Color bg, Color fg}) _neutral = (
+  bg: SonderColors.gray100,
+  fg: SonderColors.gray500,
+);
 
 /// Estado del dominio → etiqueta en español y colores.
 final Map<String, _Style> _styles = {
