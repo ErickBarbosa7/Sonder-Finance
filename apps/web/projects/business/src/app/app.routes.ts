@@ -29,6 +29,7 @@ export const routes: Routes = [
       { path: 'ordenes/:id', title: 'Orden de compra · Sonder', loadComponent: () => import('./features/orders/order-detail-page').then((m) => m.OrderDetailPage) },
       { path: 'recepciones', title: 'Recepciones · Sonder', data: { receiving: true }, loadComponent: () => import('./features/orders/orders-page').then((m) => m.OrdersPage) },
       { path: 'proveedores', title: 'Proveedores · Sonder', loadComponent: () => import('./features/suppliers/suppliers-page').then((m) => m.SuppliersPage) },
+      { path: 'empresa', title: 'Mi empresa · Sonder', loadComponent: () => import('./features/company/company-page').then((m) => m.CompanyPage) },
       { path: 'usuarios', title: 'Usuarios · Sonder', loadComponent: () => import('./features/settings/users-page').then((m) => m.UsersPage) },
       { path: 'departamentos', title: 'Departamentos · Sonder', loadComponent: () => import('./features/settings/departments-page').then((m) => m.DepartmentsPage) },
     ],

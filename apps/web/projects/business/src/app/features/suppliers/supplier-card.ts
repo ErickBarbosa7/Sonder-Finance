@@ -5,6 +5,7 @@ import { SdButton, SupplierProfile } from 'ui';
 const LINK: Record<string, { label: string; cls: string }> = {
   active: { label: 'Proveedor activo', cls: 'bg-success-50 text-success-800 ring-success-600/30' },
   invited: { label: 'Invitación enviada', cls: 'bg-warning-50 text-warning-800 ring-warning-500/40' },
+  requested: { label: 'Te pidió conexión', cls: 'bg-primary-50 text-primary-700 ring-primary-500/30' },
   rejected: { label: 'Rechazó la invitación', cls: 'bg-slate-100 text-slate-600 ring-slate-300' },
   removed: { label: 'Quitado de tus proveedores', cls: 'bg-slate-100 text-slate-600 ring-slate-300' },
 };

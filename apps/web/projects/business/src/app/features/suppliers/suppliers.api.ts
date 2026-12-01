@@ -2,6 +2,14 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { API_URL, Category, SupplierProfile } from 'ui';
 
+/** Spec 028 · CA-4: solicitud de un proveedor que pide conexión. */
+export interface ConnectionRequest {
+  id: number;
+  message: string | null;
+  sent_at: string | null;
+  supplier: { id: number; name: string; city: string | null; description: string | null; categories: { value: string; label: string }[] };
+}
+
 @Injectable({ providedIn: 'root' })
 export class SuppliersApi {
   private readonly http = inject(HttpClient);
@@ -24,4 +32,8 @@ export class SuppliersApi {
   remove(id: number) { return this.http.delete<{ message: string }>(`${this.base}/suppliers/${id}`); }
   resendInvite(id: number) { return this.http.post<{ message: string }>(`${this.base}/suppliers/${id}/resend-invite`, {}); }
   invite(id: number) { return this.http.post<{ message: string }>(`${this.base}/suppliers/${id}/invite`, {}); }
+  requests() { return this.http.get<{ data: ConnectionRequest[] }>(`${this.base}/supplier-requests`); }
+  respond(id: number, decision: 'accept' | 'reject') {
+    return this.http.post<{ data: { id: number; status: string }; message: string }>(`${this.base}/supplier-requests/${id}/${decision}`, {});
+  }
 }

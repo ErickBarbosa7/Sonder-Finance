@@ -8,12 +8,13 @@ import {
   AuthStore, SdButton, SdCard, SdEmptyState, SdInput, SdPageHeader, SdSegmented, SdSkeleton, SupplierProfile, ToastService, toApiError, SdHelp, SdSelect, SelectOption, SdModal } from 'ui';
 import { OnboardSupplierModal } from './onboard-supplier-modal';
 import { SupplierCard } from './supplier-card';
+import { SupplierRequests } from './supplier-requests';
 import { SuppliersApi } from './suppliers.api';
 
 @Component({
   selector: 'app-suppliers-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SdModal, SdSelect, FormsModule, SdHelp, SdPageHeader, SdSegmented, SdCard, SdEmptyState, SdSkeleton, SdInput, SdButton, SupplierCard, OnboardSupplierModal, LucideSearch, LucideBuilding2, LucidePlus],
+  imports: [SdModal, SdSelect, FormsModule, SdHelp, SdPageHeader, SdSegmented, SdCard, SdEmptyState, SdSkeleton, SdInput, SdButton, SupplierCard, SupplierRequests, OnboardSupplierModal, LucideSearch, LucideBuilding2, LucidePlus],
   template: `
     <sd-page-header title="Proveedores" description="Tus proveedores y el directorio de Sonder para encontrar nuevos.">
       <sd-help topic="suppliers" />
@@ -22,7 +23,7 @@ import { SuppliersApi } from './suppliers.api';
       }
     </sd-page-header>
 
-    <sd-segmented class="mb-5" [options]="tabs()" [value]="tab()" (valueChange)="go({ vista: $event === 'mine' ? null : $event, q: null, categoria: null })" />
+    <sd-segmented class="mb-5" [options]="tabs()" [value]="tab()" (valueChange)="go({ vista: $event === 'mine' ? null : $event === 'requests' ? 'solicitudes' : $event, q: null, categoria: null })" />
 
     @if (tab() === 'directory') {
       <div class="mb-5 flex flex-wrap gap-3">
@@ -38,7 +39,9 @@ import { SuppliersApi } from './suppliers.api';
       </div>
     }
 
-    @if (loading()) {
+    @if (tab() === 'requests') {
+      <app-supplier-requests [canRespond]="canInvite()" (answered)="mine.reload(); directory.reload()" />
+    } @else if (loading()) {
       <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">@for (i of [1,2,3]; track i) { <sd-skeleton class="h-52 rounded-xl" /> }</div>
     } @else if (list().length === 0) {
       <sd-card>
@@ -81,7 +84,7 @@ export class SuppliersPage {
   private readonly toast = inject(ToastService);
   private readonly auth = inject(AuthStore);
 
-  protected readonly tab = computed(() => (this.vista() === 'directory' ? 'directory' : 'mine'));
+  protected readonly tab = computed(() => (this.vista() === 'directory' ? 'directory' : this.vista() === 'solicitudes' ? 'requests' : 'mine'));
   protected readonly canInvite = computed(() => this.auth.hasAnyRole('admin', 'buyer'));
   protected readonly categories = rxResource({ stream: () => this.api.categories() });
   protected readonly categoryOptions = computed<SelectOption<string>[]>(() => [
@@ -95,8 +98,10 @@ export class SuppliersPage {
   });
   protected readonly tabs = computed(() => [
     { value: 'mine', label: 'Mis proveedores', count: this.mine.value()?.data.length },
+    { value: 'requests', label: 'Solicitudes', count: this.requests.value()?.data.length },
     { value: 'directory', label: 'Directorio Sonder' },
   ]);
+  protected readonly requests = rxResource({ stream: () => this.api.requests() });
   protected readonly list = computed<SupplierProfile[]>(() =>
     (this.tab() === 'mine' ? this.mine.value()?.data : this.directory.value()?.data) ?? [],
   );
