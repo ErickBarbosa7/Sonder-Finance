@@ -1,3 +1,3 @@
 # Diseño
-- `referencias/`: capturas de inspiración (paneles de procurement, portales de proveedores, apps de solicitudes).
+- `design.md`: dirección visual con las referencias descritas en texto.
 - `prototipos/`: exports de Figma por app.

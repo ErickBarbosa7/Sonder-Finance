@@ -8,8 +8,8 @@ Plataforma de gestión de compras empresariales (Procurement) que conecta emplea
 
 | # | Aplicación | Tecnología | Usuarios | Carpeta |
 |---|-----------|-----------|----------|---------|
-| 01 | Sonder Business — panel empresarial | Angular | Administrador, comprador, aprobador | `apps/business` |
-| 02 | Sonder Suppliers — portal de proveedores | Angular | Proveedores | `apps/suppliers` |
+| 01 | Sonder Business — panel empresarial | Angular | Administrador, comprador, aprobador | `apps/web/projects/business` |
+| 02 | Sonder Suppliers — portal de proveedores | Angular | Proveedores | `apps/web/projects/suppliers` |
 | 03 | Sonder Mobile — app de empleados | Flutter | Empleados solicitantes | `apps/mobile` |
 | — | Sonder API — backend común | Laravel + PostgreSQL | Todas las apps | `apps/api` |
 
@@ -32,11 +32,11 @@ Sonder/
 │   ├── 05-buenas-practicas.md  Backend, Angular, Flutter, Git, pruebas
 │   └── 06-glosario.md       Términos del dominio
 ├── specs/               Specs SDD (una carpeta por funcionalidad)
-├── design/              Referencias visuales y prototipos (Figma exports)
+├── design/              design.md + referencias visuales y prototipos
 └── apps/
-    ├── api/             Laravel 12
-    ├── business/        Angular 20
-    ├── suppliers/       Angular 20
+    ├── api/             Laravel 13
+    ├── web/             Angular 22 workspace
+    │   └── projects/    business · suppliers · ui (librería compartida)
     └── mobile/          Flutter 3
 ```
 
@@ -50,3 +50,34 @@ Sonder/
 6. Se genera orden de compra (PDF).
 7. Proveedor actualiza estado de entrega; empresa registra recepción.
 8. Orden cerrada. Empleado ve el resultado en **Mobile**.
+
+## Arranque en local
+
+Requisitos: Docker, PHP 8.5 con `pdo_pgsql`, Composer, Node 26, Flutter 3.50.
+
+```bash
+# 1. Servicios (PostgreSQL :5432, MinIO :9000/:9001, Mailpit :8025)
+docker compose up -d
+
+# 2. API → http://localhost:8000/api/v1/health
+cd apps/api
+cp .env.example .env && composer install && php artisan key:generate
+php artisan migrate
+php artisan serve
+
+# 3. Web
+cd apps/web && npm install
+npx ng serve business     # http://localhost:4200
+npx ng serve suppliers    # http://localhost:4300
+
+# 4. Móvil (emulador Android)
+cd apps/mobile && flutter pub get && flutter run
+```
+
+## Calidad
+
+| App | Lint | Pruebas |
+|-----|------|---------|
+| api | `./vendor/bin/pint --test` · `./vendor/bin/phpstan analyse` | `./vendor/bin/pest` |
+| web | — | `npx ng test business --watch=false` |
+| mobile | `flutter analyze` | `flutter test` |

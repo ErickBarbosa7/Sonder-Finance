@@ -15,14 +15,14 @@ Una sola API. Toda regla de negocio vive en el backend.
 
 | Capa | Tecnología | Notas |
 |------|-----------|-------|
-| Backend | Laravel 12, PHP 8.3+ | API REST `/api/v1` |
+| Backend | Laravel 13, PHP 8.5 | API REST `/api/v1` |
 | Auth | Laravel Sanctum | Tokens Bearer (web y móvil) |
 | Permisos | spatie/laravel-permission con teams | `team_id` = `company_id` |
 | BD | PostgreSQL 16 | |
 | Archivos | Filesystem S3 (MinIO local) | URLs firmadas temporales |
 | PDF | barryvdh/laravel-dompdf | Orden de compra |
 | Docs API | Scribe | `/docs` |
-| Web | Angular 20 (standalone, signals) + Tailwind CSS 4 | Dos apps en un workspace |
+| Web | Angular 22 (standalone, signals, zoneless) + Tailwind CSS 4 | Dos apps en un workspace |
 | Móvil | Flutter 3 + Riverpod + go_router + dio | Android prioritario |
 | Contenedores | Docker Compose (postgres, minio, mailpit) | Desarrollo local |
 
@@ -51,10 +51,10 @@ app/
 tests/Feature/               Un test por criterio de aceptación de la spec
 ```
 
-### `apps/web` → `apps/business` y `apps/suppliers` (Angular)
+### `apps/web` (Angular)
 Workspace Angular con dos proyectos y una librería compartida:
 ```
-apps/business/  (workspace raíz web; contiene ambos proyectos)
+apps/web/
 ├── projects/
 │   ├── business/src/app/
 │   │   ├── core/            auth, interceptors, guards, layout
@@ -63,7 +63,7 @@ apps/business/  (workspace raíz web; contiene ambos proyectos)
 │   ├── suppliers/src/app/   misma estructura
 │   └── ui/                  Librería compartida: componentes, tokens, api-client
 ```
-> Decisión: `apps/suppliers` contiene solo un README que apunta al proyecto dentro del workspace, para compartir la librería `ui` sin duplicar código. Son dos apps desplegables independientes.
+> Decisión: un solo workspace con dos aplicaciones, para compartir la librería `ui` sin duplicar código. Son dos apps desplegables independientes.
 
 ### `apps/mobile` (Flutter)
 ```
