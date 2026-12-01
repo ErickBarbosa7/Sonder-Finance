@@ -119,4 +119,4 @@ Bottom navigation de 4 destinos: **Inicio**, **Solicitudes**, **Notificaciones**
 - Montos: `$21,000.00 MXN`.
 
 ## Identidad del panel
-El `sd-shell` muestra bajo el logo un bloque "Panel de **Proveedores**" (ícono de camión) o "Panel de **Empresa**" (ícono de edificio), y en móvil el nombre junto al botón de menú. Así quien tiene ambas cuentas sabe en qué panel está.
+El `sd-shell` muestra bajo el logo un bloque "Panel de **Proveedores**" (ícono de camión) o "Panel de **Empresas**" (ícono de edificio), y en móvil el nombre junto al botón de menú. Así quien tiene ambas cuentas sabe en qué panel está.

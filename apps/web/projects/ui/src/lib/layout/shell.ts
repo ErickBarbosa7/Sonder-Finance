@@ -91,5 +91,5 @@ export class SdShell {
 
 /** Nombre visible del panel, en español, a partir del producto. */
 export function panelName(product: string): string {
-  return product === 'Suppliers' ? 'Proveedores' : 'Empresa';
+  return product === 'Suppliers' ? 'Proveedores' : 'Empresas';
 }
