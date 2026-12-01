@@ -99,4 +99,13 @@ describe('AccessModal (spec 029)', () => {
     f.detectChanges();
     expect(f.componentInstance.request()).toBeNull();
   });
+
+  it('is wider only to create an account; signing in keeps the average width', () => {
+    const create = open({ view: 'crear', type: 'business' });
+    expect(create.el.querySelector('dialog')!.classList.contains('max-w-[36rem]')).toBe(true);
+    const signIn = open({ view: 'entrar', type: 'business' });
+    const dialog = signIn.el.querySelector('dialog')!;
+    expect(dialog.classList.contains('max-w-[27rem]')).toBe(true);
+    expect(dialog.classList.contains('max-w-[36rem]')).toBe(false);
+  });
 });

@@ -11,7 +11,7 @@ const BARS = ['bg-danger-600', 'bg-danger-600', 'bg-warning-500', 'bg-primary-60
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [TextField, PasswordField],
   template: `
-    <div class="space-y-4">
+    <div class="space-y-5">
       <app-text-field inputId="signup-name" label="Tu nombre" autocomplete="name" placeholder="Nombre y apellido" [(value)]="name" [error]="errors()['name']" />
       <app-text-field inputId="signup-email" label="Correo de trabajo" type="email" autocomplete="email" placeholder="nombre@empresa.com" [(value)]="email" [error]="errors()['email']" />
       <div>

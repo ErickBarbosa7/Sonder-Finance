@@ -22,7 +22,7 @@ const STEPS = ['Tu empresa', 'Tu cuenta'];
     }
     <form (submit)="next($event)" novalidate>
       @if (step() === 0) {
-        <div class="space-y-4">
+        <div class="space-y-5">
           <app-text-field inputId="signup-company" label="Nombre de la empresa" autocomplete="organization" placeholder="Ej. Cafetería La Esquina" [(value)]="company" [error]="errors()['company.name'] ?? null" />
           <app-text-field inputId="signup-rfc" label="RFC" [optional]="true" [upper]="true" [maxlength]="13" placeholder="12 o 13 caracteres" hint="Lo puedes agregar después." [(value)]="rfc" [error]="errors()['company.rfc'] ?? null" />
         </div>
@@ -33,7 +33,7 @@ const STEPS = ['Tu empresa', 'Tu cuenta'];
           <p class="mt-2 text-xs"><button type="button" class="font-medium underline sd-link" style="color: var(--as-accent);" (click)="go.emit('entrar')">Entrar a tu cuenta</button></p>
         }
       }
-      <div class="mt-6 flex gap-3">
+      <div class="mt-8 flex gap-3">
         @if (step() === 1) {
           <button type="button" (click)="step.set(0)" class="sd-btn-ghost inline-flex h-11 items-center px-5 text-sm font-semibold transition-all"
             style="border: 1px solid var(--as-border-strong); border-radius: 999px; color: var(--as-text); background: transparent;">Atrás</button>

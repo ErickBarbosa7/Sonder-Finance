@@ -24,11 +24,11 @@ interface LoginResponse { token: string; user: { type: 'company' | 'supplier' } 
       @if (error()) {
         <p class="mb-5 rounded-xl px-4 py-3 text-sm" style="border: 1px solid rgba(180,50,50,.22); background: rgba(180,50,50,.06); color: var(--as-text);" role="alert">{{ error() }}</p>
       }
-      <form (submit)="submit($event)" class="space-y-4" novalidate>
+      <form (submit)="submit($event)" class="space-y-5" novalidate>
         <app-password-field inputId="reset-password" label="Contraseña nueva" autocomplete="new-password" hint="Mínimo 8 caracteres, con letras y números." [(value)]="password" [error]="fieldError()" />
         <app-password-field inputId="reset-confirm" label="Repite la contraseña" autocomplete="new-password" [(value)]="confirm" />
         <button type="submit" [disabled]="loading()"
-          class="sd-btn-primary inline-flex h-12 w-full items-center justify-center text-sm font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-60"
+          class="sd-btn-primary mt-3 inline-flex h-12 w-full items-center justify-center text-sm font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-60"
           style="background: var(--as-accent); color: var(--as-accent-text); border-radius: 999px;">
           {{ loading() ? 'Guardando…' : 'Guardar contraseña' }}
         </button>

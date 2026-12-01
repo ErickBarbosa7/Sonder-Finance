@@ -32,7 +32,7 @@ interface Category { value: string; label: string }
           }
         }
         @case (1) {
-          <div class="space-y-4">
+          <div class="space-y-5">
             <app-text-field inputId="sup-name" label="Nombre con el que te conocen tus clientes" autocomplete="organization" placeholder="Ej. Blancos del Centro" [(value)]="bizName" [error]="errors()['supplier.name'] ?? null" />
             <app-text-field inputId="sup-legal" label="Razón social" placeholder="Ej. Blancos del Centro S.A. de C.V." [(value)]="legalName" [error]="errors()['supplier.legal_name'] ?? null" />
             <app-text-field inputId="sup-rfc" label="RFC" [upper]="true" [maxlength]="13" placeholder="12 o 13 caracteres" [(value)]="rfc" [error]="errors()['supplier.rfc'] ?? null" />
@@ -58,7 +58,7 @@ interface Category { value: string; label: string }
           </fieldset>
         }
       }
-      <div class="mt-6 flex gap-3">
+      <div class="mt-8 flex gap-3">
         @if (step() > 0) {
           <button type="button" (click)="step.set(step() - 1)" class="sd-btn-ghost inline-flex h-11 items-center px-5 text-sm font-semibold transition-all"
             style="border: 1px solid var(--as-border-strong); border-radius: 999px; color: var(--as-text); background: transparent;">Atrás</button>

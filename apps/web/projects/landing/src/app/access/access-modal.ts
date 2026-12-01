@@ -17,9 +17,9 @@ import { SupplierSignupForm } from './supplier-signup-form';
   imports: [LucideX, LoginForm, ForgotForm, ResetForm, CompanySignupForm, SupplierSignupForm],
   host: { '(document:keydown.escape)': 'close()' },
   template: `
-    <dialog #dialog class="m-auto max-h-[min(92dvh,48rem)] w-full max-w-[36rem] rounded-2xl p-0 max-sm:m-0 max-sm:h-dvh max-sm:max-h-dvh max-sm:max-w-none max-sm:rounded-none"
+    <dialog #dialog class="m-auto max-h-[min(92dvh,48rem)] w-full rounded-2xl p-0 transition-[max-width] max-sm:m-0 max-sm:h-dvh max-sm:max-h-dvh max-sm:max-w-none max-sm:rounded-none"
       style="background: var(--as-card); border: 1px solid var(--as-border); box-shadow: var(--as-shadow); overflow: hidden;"
-      aria-labelledby="access-title" (click)="onBackdropClick($event)" (close)="request.set(null)">
+      [class.max-w-[36rem]]="view() === 'crear'" [class.max-w-[27rem]]="view() !== 'crear'" aria-labelledby="access-title" (click)="onBackdropClick($event)" (close)="request.set(null)">
       <div class="max-h-[min(92dvh,48rem)] overflow-y-auto overscroll-contain max-sm:max-h-dvh">
         <div class="flex items-center justify-between px-6 pt-5 sm:px-8">
           <span class="text-base font-bold" style="color: var(--as-text); letter-spacing: -0.03em;">Sonder</span>
