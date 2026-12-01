@@ -80,3 +80,12 @@ it('shows the result without exposing other suppliers (CA-6)', function () {
         ->assertJsonPath('data.quotation.can_revise', false)->getContent();
     expect($json)->not->toContain('Proveedor B')->not->toContain('"80');
 });
+
+it('shows the buyer the revision date and the per-item notes in the comparison (CA-3, CA-5)', function () {
+    quoteAs($this->a, 100, 'Flete incluido')->assertCreated();
+    quoteAs($this->a, 95)->assertCreated();
+
+    $cmp = actingInCompany($this->buyer, $this->company)->getJson("/api/v1/rfqs/{$this->rfq}/comparison")->assertOk()->json('data');
+    $q = collect($cmp['quotations'])->firstWhere('supplier.name', 'Proveedor A');
+    expect($q['revised_at'])->not->toBeNull()->and(json_encode($cmp))->toContain('Marca X');
+});
