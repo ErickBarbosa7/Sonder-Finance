@@ -245,6 +245,9 @@ html.dark {
 }
 html.dark .bg-white, html.dark select[sdinput], html.dark select[sdinput] option { background-color: var(--surface); }
 html.dark .to-white { --tw-gradient-to: var(--surface); }
+/* Variantes de bg-white que la regla anterior no alcanza: barra superior translúcida, foco y hover. */
+html.dark .bg-white\/85 { background-color: color-mix(in srgb, var(--surface) 85%, transparent); }
+html.dark .focus\:bg-white:focus, html.dark .hover\:bg-white:hover { background-color: var(--surface); }
 /* Botones y paneles que usan azul marino como fondo siguen siendo oscuros. */
 html.dark .bg-navy-900 { background-color: #1e3a8a; }
 html.dark .hover\:bg-navy-800:hover { background-color: #1d4ed8; }
