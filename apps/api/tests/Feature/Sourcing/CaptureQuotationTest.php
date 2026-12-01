@@ -72,7 +72,7 @@ it('captures a quotation with source and attachment that competes normally (CA-2
     expect(collect($timeline)->pluck('comment')->implode(' '))->toContain('Capturó la cotización de Mercería Doña Lupe · Teléfono.');
 });
 
-it('keeps one quotation per supplier and lets the supplier correct a captured one (CA-5, RN-1)', function () {
+it('keeps one quotation per supplier and lets the supplier correct a captured one (CA-5, RN-1; 021 allows further corrections)', function () {
     captureFor($this->portal)->assertCreated();
     captureFor($this->portal)->assertStatus(409);
 
@@ -84,12 +84,6 @@ it('keeps one quotation per supplier and lets the supplier correct a captured on
 
     $q = Rfq::find($this->rfq)->quotations()->where('supplier_id', $this->portal->id)->sole();
     expect($q->captured_by_id)->toBeNull()->and((float) $q->total)->toBe(986.0);
-
-    Sanctum::actingAs($this->portal->users->first());
-    $this->postJson("/api/v1/supplier/rfqs/{$this->rfq}/quotation", [
-        'tax_rate' => 16, 'delivery_days' => 2, 'payment_terms' => 'X', 'valid_until' => now()->addDays(10)->toDateString(),
-        'items' => [['purchase_request_item_id' => $this->itemId, 'unit_price' => 80]],
-    ])->assertStatus(409);
 });
 
 it('allows capture after the deadline while the RFQ is open (CA-6)', function () {
