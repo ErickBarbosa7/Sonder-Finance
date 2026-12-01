@@ -1,0 +1,33 @@
+# Specs — Spec-Driven Development
+
+## Ciclo
+1. **Spec** (`spec.md`): qué y por qué. Historias, criterios de aceptación, reglas, UX. Sin código.
+2. **Plan** (`plan.md`): cómo. Migraciones, endpoints, componentes, pantallas por app.
+3. **Tareas** (`tasks.md`): lista ordenada y verificable, cada una ≤ 1 día.
+4. **Implementar** siguiendo tareas. Cada criterio de aceptación → al menos un test.
+5. **Verificar**: demo del criterio, checklist cerrado, estado `Hecha`.
+
+Estados de una spec: `Borrador` → `Aprobada` → `En progreso` → `Hecha`.
+
+## Formato de criterios
+Gherkin en español:
+```
+Dado <contexto>
+Cuando <acción>
+Entonces <resultado observable>
+```
+
+## Índice (orden de implementación)
+
+| # | Spec | Apps | Estado |
+|---|------|------|-------|
+| 000 | [Fundación del proyecto](000-fundacion/spec.md) | todas | Borrador |
+| 001 | [Autenticación y empresas](001-autenticacion/spec.md) | todas | Borrador |
+| 002 | [Solicitudes de compra](002-solicitudes/spec.md) | Mobile, Business | Borrador |
+| 003 | [Aprobaciones](003-aprobaciones/spec.md) | Business, Mobile | Borrador |
+| 004 | [Proveedores y vinculación](004-proveedores/spec.md) | Suppliers, Business | Borrador |
+| 005 | [RFQ y cotizaciones](005-cotizaciones/spec.md) | Business, Suppliers | Borrador |
+| 006 | [Órdenes de compra y recepción](006-ordenes/spec.md) | Business, Suppliers | Borrador |
+| 007 | [Notificaciones](007-notificaciones/spec.md) | todas | Borrador |
+
+Plantilla: [`_template/spec.md`](_template/spec.md).

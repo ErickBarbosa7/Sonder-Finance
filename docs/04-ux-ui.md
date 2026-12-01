@@ -1,0 +1,104 @@
+# 04 · UX/UI y sistema de diseño
+
+## Principios
+1. **Claridad sobre decoración.** Cada pantalla responde: ¿dónde estoy?, ¿qué está pendiente?, ¿qué hago ahora?
+2. **Estado siempre visible.** Cada solicitud, cotización y orden muestra su estado con badge + línea de tiempo.
+3. **Una acción principal por pantalla.** Un solo botón primario.
+4. **Prevenir errores antes que mostrarlos.** Validación en línea, valores por defecto, confirmar acciones destructivas.
+5. **Feedback inmediato.** Toda acción muestra carga, éxito o error en < 100 ms (estado optimista o skeleton).
+6. **Accesible por defecto.** WCAG 2.2 AA.
+
+## Marca
+- Nombre: **Sonder**. Tono: profesional, cercano, directo. Tutear al usuario ("Crea tu solicitud").
+- Logotipo: wordmark `sonder.` en minúsculas, peso 700.
+
+## Tokens de diseño
+Definidos una vez y compartidos: CSS variables / Tailwind `@theme` en web; `ThemeData` en Flutter.
+
+### Color
+| Token | Hex | Uso |
+|------|-----|-----|
+| `navy-900` | `#0B1B3A` | Sidebar, encabezados, texto fuerte |
+| `primary-600` | `#2563EB` | Acción primaria, links, foco |
+| `primary-50` | `#EFF6FF` | Fondos seleccionados |
+| `gray-50` / `gray-100` | `#F8FAFC` / `#F1F5F9` | Fondo de app / superficies |
+| `gray-500` | `#64748B` | Texto secundario |
+| `gray-900` | `#0F172A` | Texto principal |
+| `success-600` | `#16A34A` | Aprobado, entregado |
+| `warning-500` | `#F59E0B` | Pendiente, por vencer |
+| `danger-600` | `#DC2626` | Rechazado, error |
+
+Contraste mínimo 4.5:1 en texto. El color nunca es el único indicador: badges llevan texto e ícono.
+
+### Estados → badge
+| Estado | Color | Texto |
+|-------|-------|------|
+| draft | gris | Borrador |
+| pending | ámbar | Pendiente |
+| changes_requested | ámbar | Cambios solicitados |
+| approved / selected / accepted | verde | Aprobada / Seleccionada / Aceptada |
+| rejected / cancelled | rojo | Rechazada / Cancelada |
+| in_sourcing / in_progress | azul | En cotización / En proceso |
+| delivered / completed / closed | verde oscuro | Entregada / Completada / Cerrada |
+
+### Tipografía
+Inter. Escala: 12 / 14 (cuerpo web) / 16 (cuerpo móvil) / 20 / 24 / 30. Números tabulares (`font-variant-numeric: tabular-nums`) en montos y tablas.
+
+### Espaciado y forma
+Escala de 4 px (4, 8, 12, 16, 24, 32, 48). Radio: 8 px controles, 12 px tarjetas. Sombras suaves solo en elementos flotantes.
+
+### Íconos
+Lucide (web: `lucide-angular`; Flutter: `lucide_icons_flutter`). Trazo 1.5–2 px, 20 px por defecto.
+
+## Web (Business y Suppliers)
+
+### Layout
+- Sidebar izquierda fija (navy) colapsable + topbar con búsqueda, selector de empresa, notificaciones y avatar.
+- Contenido máx. 1280 px. Breadcrumbs en pantallas de detalle.
+- Responsive: usable en tablet (≥ 768 px); en móvil, sidebar en drawer.
+
+### Patrones
+| Patrón | Regla |
+|-------|------|
+| Listas | Tabla con filtros arriba (estado, fecha, búsqueda), paginación, fila clicable al detalle. Filtros persistidos en URL |
+| Detalle | Encabezado (folio, estado, acciones) + pestañas o secciones + panel lateral de línea de tiempo/comentarios |
+| Formularios | Una columna, labels arriba, ayuda debajo, error en línea al salir del campo, botón primario a la derecha abajo |
+| Comparador | Tabla con proveedores en columnas, filas por ítem + total, entrega, pago. Resaltar mejor precio y mejor entrega, sin seleccionar automático |
+| Estados vacíos | Ilustración simple + texto explicativo + acción ("Aún no tienes proveedores. Invita al primero") |
+| Carga | Skeletons, no spinners de página completa |
+| Confirmaciones | Modal solo para destructivo/irreversible. Rechazo exige motivo |
+| Notificaciones | Toast (éxito 4 s, error persiste hasta cerrar) + campana con contador |
+
+### Dashboard Business
+KPIs (solicitudes pendientes de aprobar, cotizaciones abiertas, órdenes en curso, gasto del mes) + lista "Requiere tu atención" + actividad reciente.
+
+### Suppliers — onboarding
+Registro en 2 pasos (cuenta → datos de empresa) con barra de progreso. Tras registro, checklist "Completa tu perfil".
+
+## Móvil (Sonder Mobile)
+
+### Navegación
+Bottom navigation de 4 destinos: **Inicio**, **Solicitudes**, **Notificaciones**, **Perfil**. FAB "+ Nueva solicitud" en Inicio y Solicitudes.
+
+### Reglas móviles
+- Áreas táctiles ≥ 48×48 dp. Texto base 16 sp. Respeta tamaño de fuente del sistema.
+- Acción principal en zona inferior (alcance del pulgar).
+- Nueva solicitud como flujo de pasos: 1) Qué necesitas (ítems) 2) Detalles (prioridad, fecha, justificación) 3) Adjuntos 4) Revisar y enviar.
+- Guardado automático de borrador.
+- Adjuntar desde cámara o galería; comprimir imagen antes de subir (máx. 1600 px).
+- Pull-to-refresh en listas. Estados vacíos, error con "Reintentar" y sin conexión.
+- Detalle de solicitud con línea de tiempo vertical de estados (quién y cuándo).
+- Material 3 con tokens de Sonder. Modo oscuro opcional.
+
+## Pantallas MVP
+| App | Pantallas |
+|-----|----------|
+| Business | Login, Dashboard, Solicitudes (lista/detalle), RFQ (crear/detalle/comparar), Órdenes (lista/detalle/recepción), Proveedores (directorio/invitar), Usuarios, Departamentos, Empresa |
+| Suppliers | Registro, Login, Dashboard, Perfil, Invitaciones, RFQ (lista/detalle/cotizar), Órdenes (lista/detalle) |
+| Mobile | Splash, Login, Recuperar acceso, Inicio, Nueva solicitud (4 pasos), Mis solicitudes, Detalle, Notificaciones, Perfil |
+
+## Microcopy
+- Botones con verbo: "Aprobar solicitud", no "Aceptar".
+- Errores dicen qué pasó y cómo resolver: "La cantidad debe ser mayor a 0".
+- Fechas relativas en listas ("hace 2 h"), absolutas en detalle ("30 nov 2026, 14:20").
+- Montos: `$21,000.00 MXN`.

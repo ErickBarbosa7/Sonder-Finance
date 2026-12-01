@@ -1,0 +1,32 @@
+# Env & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Claude local
+.claude/settings.local.json
+
+# Laravel
+apps/api/vendor/
+apps/api/storage/*.key
+apps/api/public/storage
+apps/api/public/hot
+
+# Node / Angular
+node_modules/
+dist/
+.angular/
+
+# Flutter
+apps/mobile/build/
+apps/mobile/.dart_tool/
+apps/mobile/.flutter-plugins*

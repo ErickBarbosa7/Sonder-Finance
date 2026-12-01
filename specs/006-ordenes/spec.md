@@ -1,0 +1,18 @@
+# 006 · Órdenes de compra y recepción
+
+**Estado:** Borrador · **Apps:** Business, Suppliers, Mobile (ver estado) · **Depende de:** 005
+
+## Historias de usuario
+- Como comprador, quiero generar la orden de compra desde la cotización seleccionada y descargarla en PDF.
+- Como comprador, quiero hacer compra directa desde una solicitud aprobada (sin RFQ).
+- Como proveedor, quiero aceptar la orden y actualizar su estado de entrega.
+- Como comprador, quiero registrar lo recibido, incluyendo faltantes.
+
+## Criterios de aceptación
+**CA-1** Dado cotización `selected`, Cuando genero OC, Entonces se crea `OC-#####` en `issued` con ítems y precios copiados, PDF generado y proveedor notificado; solicitud pasa a `ordered`.
+**CA-2** Dado compra directa, Cuando capturo proveedor y precios, Entonces se crea OC sin cotización.
+**CA-3** Dado proveedor con OC `issued`, Cuando acepta, Entonces `accepted`; luego puede marcar `in_progress` y `delivered`.
+**CA-4** Dado registro recepción con cantidades menores a lo ordenado, Entonces recepción `partial` y OC sigue abierta.
+**CA-5** Dado lo recibido acumulado = lo ordenado, Entonces OC pasa a `closed` y solicitud a `completed`; empleado notificado.
+**CA-6** Dado cualquier cambio de estado, Entonces aparece en la línea de tiempo con usuario y fecha.
+**CA-7** Dado el PDF, Entonces contiene datos de empresa, proveedor, folio, ítems, totales y condiciones.
