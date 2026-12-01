@@ -23,6 +23,10 @@ class InviteSupplier
             throw ValidationException::withMessages(['supplier' => 'Ya enviaste una invitación a este proveedor.']);
         }
 
+        if ($link?->status === LinkStatus::Requested) { // 028: ya pidió conexión, basta aceptar.
+            throw ValidationException::withMessages(['supplier' => 'Este proveedor ya te pidió conexión. Acéptalo en Proveedores, pestaña Solicitudes.']);
+        }
+
         if ($link?->status === LinkStatus::Removed) { // 016 · CA-6: ya trabajaban juntos, vuelve directo a activo.
             app(ManageCompanySupplier::class)->restore($company, $supplier, $by);
 

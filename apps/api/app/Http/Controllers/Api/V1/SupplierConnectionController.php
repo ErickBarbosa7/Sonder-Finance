@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Companies\Models\Company;
 use App\Domain\Suppliers\Actions\RequestConnection;
+use App\Domain\Suppliers\Actions\RespondConnectionRequest;
 use App\Domain\Suppliers\Enums\LinkStatus;
 use App\Domain\Suppliers\Enums\SupplierCategory;
 use App\Domain\Suppliers\Models\CompanySupplier;
@@ -49,16 +50,25 @@ class SupplierConnectionController extends Controller
         return response()->json(['data' => ['id' => $link->id, 'status' => $link->status->value], 'message' => "Enviamos tu solicitud a {$company->name}."], 201);
     }
 
+    /** RN-2: retirar una solicitud pendiente. */
+    public function cancel(int $link, RespondConnectionRequest $respond): JsonResponse
+    {
+        $respond->cancel($this->current->require()->id, $link);
+
+        return response()->json(['message' => 'Retiramos tu solicitud.']);
+    }
+
     /** CA-3: solicitudes que envié, con su resultado. */
     public function sent(): JsonResponse
     {
         $links = CompanySupplier::with('company')->where('supplier_id', $this->current->require()->id)
-            ->where('initiated_by', 'supplier')->latest('invited_at')->get();
+            ->where('initiated_by', 'supplier')->whereIn('status', [LinkStatus::Requested->value, LinkStatus::Active->value, LinkStatus::Rejected->value])
+            ->latest('invited_at')->get();
 
         return response()->json(['data' => $links->map(fn (CompanySupplier $l) => [
             'id' => $l->id,
             'status' => match ($l->status) {
-                LinkStatus::Requested => 'pending', LinkStatus::Active => 'accepted', LinkStatus::Rejected => 'rejected', default => 'cancelled',
+                LinkStatus::Requested => 'pending', LinkStatus::Active => 'accepted', default => 'rejected',
             },
             'message' => $l->request_message,
             'sent_at' => $l->invited_at?->toIso8601String(),

@@ -47,6 +47,7 @@ Route::prefix('v1')->group(function () {
         Route::get('/company-directory', [SupplierConnectionController::class, 'directory']);
         Route::post('/companies/{company}/request', [SupplierConnectionController::class, 'request'])->whereNumber('company')->middleware('throttle:20,1');
         Route::get('/requests', [SupplierConnectionController::class, 'sent']);
+        Route::delete('/requests/{link}', [SupplierConnectionController::class, 'cancel'])->whereNumber('link');
         Route::get('/rfqs', [SupplierRfqController::class, 'index']);
         Route::get('/rfqs/{rfq}', [SupplierRfqController::class, 'show'])->whereNumber('rfq');
         Route::post('/rfqs/{rfq}/quotation', [SupplierRfqController::class, 'submit'])->whereNumber('rfq');
@@ -84,6 +85,8 @@ Route::prefix('v1')->group(function () {
         Route::post('/purchase-requests/{purchaseRequest}/cancel', [PurchaseRequestController::class, 'cancel']);
 
         Route::get('/supplier-directory', [CompanySupplierController::class, 'directory']);
+        Route::get('/supplier-requests', [CompanySupplierController::class, 'requests']);
+        Route::post('/supplier-requests/{link}/{decision}', [CompanySupplierController::class, 'respond'])->whereNumber('link')->whereIn('decision', ['accept', 'reject']);
         Route::get('/suppliers', [CompanySupplierController::class, 'index']);
         Route::post('/suppliers', [CompanySupplierController::class, 'store']);
         Route::post('/suppliers/{supplier}/invite', [CompanySupplierController::class, 'invite']);

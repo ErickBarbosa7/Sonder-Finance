@@ -60,7 +60,7 @@ class ManageCompanySupplier
     public function remove(Company $company, Supplier $supplier, User $by): bool
     {
         $link = $company->suppliers()->whereKey($supplier->id)->first()?->getRelation('link');
-        abort_if($link === null || $link->status === LinkStatus::Removed, 404);
+        abort_if($link === null || in_array($link->status, [LinkStatus::Removed, LinkStatus::Requested], true), 404);
 
         $open = $this->openWork($company, $supplier);
         if ($open > 0) {

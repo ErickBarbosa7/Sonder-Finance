@@ -61,6 +61,7 @@ class SupplierPortalController extends Controller
     {
         $links = CompanySupplier::with('company')
             ->where('supplier_id', $current->require()->id)
+            ->where('initiated_by', 'company') // 028: lo que el proveedor pidió va en "Enviadas"
             ->orderByRaw("case status when 'invited' then 0 when 'active' then 1 else 2 end")
             ->latest('invited_at')
             ->get();
