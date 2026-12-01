@@ -53,6 +53,7 @@ Objetivo: llevar la app de proveedores al mismo nivel de UX que Business. Base y
 | 023 | [Equipo del proveedor](023-equipo-proveedor/spec.md) | Suppliers | Aprobada |
 | 024 | [Clientes del proveedor](024-clientes-proveedor/spec.md) | Suppliers | Aprobada |
 | 026 | [Plantilla visual de Supplier](026-plantilla-proveedores/spec.md) | Suppliers, UI | En progreso |
+| 027 | [Mobile · Home del solicitante](027-mobile-home/spec.md) | Mobile | Hecha |
 
 Prioridad sugerida: 026 → 021 → 020 → 022 → 024 → 023 (la plantilla primero; cotizar alimenta el comparador de Business).
 

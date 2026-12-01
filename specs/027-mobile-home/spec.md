@@ -1,6 +1,6 @@
 # 027 · Mobile — Home dashboard del solicitante
 
-**Estado:** Aprobada · **App:** Mobile (Flutter) · **Depende de:** 002, 001
+**Estado:** Hecha · **App:** Mobile (Flutter) · **Depende de:** 002, 001
 
 ## Objetivo
 
