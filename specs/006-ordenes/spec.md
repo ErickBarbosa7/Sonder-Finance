@@ -1,6 +1,6 @@
 # 006 · Órdenes de compra y recepción
 
-**Estado:** Aprobada · **Apps:** Business, Suppliers (Mobile en una spec posterior) · **Depende de:** 005
+**Estado:** Hecha · **Apps:** Business, Suppliers (Mobile en una spec posterior) · **Depende de:** 005
 
 ## Historias de usuario
 - Como comprador, quiero generar la orden de compra desde la cotización seleccionada y descargarla en PDF.

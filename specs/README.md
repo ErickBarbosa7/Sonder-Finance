@@ -26,8 +26,8 @@ Entonces <resultado observable>
 | 002 | [Solicitudes de compra](002-solicitudes/spec.md) (recortada) | Mobile, Business | Hecha |
 | 003 | [Aprobaciones](003-aprobaciones/spec.md) (recortada) | Business, Mobile | Hecha |
 | 004 | [Proveedores y vinculación](004-proveedores/spec.md) (recortada) | Suppliers, Business | Hecha |
-| 005 | [RFQ y cotizaciones](005-cotizaciones/spec.md) | Business, Suppliers | En progreso |
-| 006 | [Órdenes de compra y recepción](006-ordenes/spec.md) | Business, Suppliers | Borrador |
-| 007 | [Notificaciones](007-notificaciones/spec.md) | todas | Borrador |
+| 005 | [RFQ y cotizaciones](005-cotizaciones/spec.md) | Business, Suppliers | Hecha |
+| 006 | [Órdenes de compra y recepción](006-ordenes/spec.md) | Business, Suppliers | Hecha |
+| 007 | [Notificaciones](007-notificaciones/spec.md) | todas | Hecha |
 
 Plantilla: [`_template/spec.md`](_template/spec.md).

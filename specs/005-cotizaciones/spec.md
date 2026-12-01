@@ -1,6 +1,6 @@
 # 005 · RFQ y cotizaciones
 
-**Estado:** Aprobada · **Apps:** Business, Suppliers · **Depende de:** 003, 004
+**Estado:** Hecha · **Apps:** Business, Suppliers · **Depende de:** 003, 004
 
 ## Historias de usuario
 - Como comprador, quiero crear una RFQ desde una solicitud aprobada e invitar proveedores.

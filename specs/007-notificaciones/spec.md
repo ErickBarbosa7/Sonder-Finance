@@ -1,6 +1,6 @@
 # 007 · Notificaciones
 
-**Estado:** Aprobada · **Apps:** Business, Suppliers (Mobile en una spec posterior) · **Depende de:** 002–006
+**Estado:** Hecha · **Apps:** Business, Suppliers (Mobile en una spec posterior) · **Depende de:** 002–006
 
 ## Criterios de aceptación
 **CA-1** Dado un evento de la tabla, Entonces se crea notificación in-app para los destinatarios.
