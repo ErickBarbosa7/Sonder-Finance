@@ -1,10 +1,10 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sonder_mobile/core/format/format.dart';
 import 'package:sonder_mobile/core/network/api_exception.dart';
 import 'package:sonder_mobile/core/theme/sonder_colors.dart';
+import 'package:sonder_mobile/core/validation/validators.dart';
 import 'package:sonder_mobile/features/requests/data/requests_repository.dart';
 import 'package:sonder_mobile/features/requests/domain/purchase_request.dart';
 
@@ -196,6 +196,7 @@ class _NewRequestScreenState extends ConsumerState<NewRequestScreen> {
         children: [
           TextFormField(
             controller: _title,
+            maxLength: Limits.title,
             textCapitalization: TextCapitalization.sentences,
             decoration: const InputDecoration(
               labelText: 'Título de la solicitud',
@@ -238,6 +239,7 @@ class _NewRequestScreenState extends ConsumerState<NewRequestScreen> {
           TextFormField(
             controller: _justification,
             maxLines: 3,
+            maxLength: Limits.justification,
             textCapitalization: TextCapitalization.sentences,
             decoration: const InputDecoration(
               labelText: 'Justificación (opcional)',
@@ -282,9 +284,7 @@ class _ItemCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final decimals = [
-      FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}')),
-    ];
+    final decimals = moneyFormatters();
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(SonderSpacing.lg),
@@ -307,6 +307,7 @@ class _ItemCard extends StatelessWidget {
             ),
             TextFormField(
               controller: item.description,
+              maxLength: Limits.itemDescription,
               textCapitalization: TextCapitalization.sentences,
               decoration: const InputDecoration(
                 labelText: 'Descripción',
@@ -329,9 +330,8 @@ class _ItemCard extends StatelessWidget {
                     inputFormatters: decimals,
                     decoration: const InputDecoration(labelText: 'Cantidad'),
                     onChanged: (_) => onChanged(),
-                    validator: (v) => (double.tryParse(v ?? '') ?? 0) <= 0
-                        ? 'Mayor a 0'
-                        : null,
+                    validator: (v) =>
+                        amountError(v, max: Limits.maxQuantity.toDouble()),
                   ),
                 ),
                 const SizedBox(width: SonderSpacing.md),
@@ -356,6 +356,11 @@ class _ItemCard extends StatelessWidget {
               ),
               inputFormatters: decimals,
               onChanged: (_) => onChanged(),
+              validator: (v) => amountError(
+                v,
+                max: Limits.maxUnitPrice.toDouble(),
+                required: false,
+              ),
               decoration: const InputDecoration(
                 labelText: 'Precio unitario estimado (opcional)',
                 prefixText: r'$ ',

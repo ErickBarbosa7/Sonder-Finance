@@ -29,7 +29,7 @@ it('lets a supplier register with a category of its own (030)', function () {
 
 it('shows a custom category as it was written and keeps the six-category limit (030)', function () {
     Sanctum::actingAs($this->supplier->users->first());
-    $base = ['name' => 'Blancos', 'legal_name' => 'Blancos SA', 'rfc' => 'BDC160404TT1', 'email' => 'v@b.mx', 'phone' => '473'];
+    $base = ['name' => 'Blancos', 'legal_name' => 'Blancos SA', 'rfc' => 'BDC160404TT1', 'email' => 'v@b.mx', 'phone' => '4731112233'];
     $this->putJson('/api/v1/supplier/profile', [...$base, 'categories' => ['cleaning', 'Cortinas a medida']])->assertOk()
         ->assertJsonPath('data.categories.1.label', 'Cortinas a medida')->assertJsonPath('data.categories.1.value', 'Cortinas a medida');
     $this->putJson('/api/v1/supplier/profile', [...$base, 'categories' => ['a1', 'b2', 'c3', 'd4', 'e5', 'f6', 'g7']])->assertUnprocessable()->assertJsonValidationErrors('categories');

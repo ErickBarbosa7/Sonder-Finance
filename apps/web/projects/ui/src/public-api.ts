@@ -32,3 +32,4 @@ export * from './lib/components/select';
 export * from './lib/settings/preferences';
 export * from './lib/settings/settings-page';
 export * from './lib/auth/handoff';
+export * from './lib/validation';

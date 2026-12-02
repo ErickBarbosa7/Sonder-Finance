@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Suppliers;
 
 use App\Domain\Suppliers\Support\Categories;
+use App\Rules\PersonName;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rules\Password;
 
@@ -21,7 +22,7 @@ class RegisterSupplierRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'user.name' => ['required', 'string', 'max:120'],
+            'user.name' => ['required', 'string', 'max:120', new PersonName],
             'user.email' => ['required', 'email', 'max:160', 'unique:users,email'],
             'user.password' => ['required', 'confirmed', Password::defaults()],
             ...SupplierProfileRules::rules('supplier.'),

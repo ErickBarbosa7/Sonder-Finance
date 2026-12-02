@@ -8,9 +8,7 @@ import {
   LucideArrowLeft, LucideBadgeCheck, LucideCalendarClock, LucideTrophy, LucideTruck,
   LucideHourglass, LucideChevronRight, LucideSearch, LucidePaperclip,
 } from '@lucide/angular';
-import {
-  MoneyPipe, RelativePipe, SdButton, SdCard, SdDatePipe, SdEmptyState, SdField, SdInput, SdModal, SdPriorityBadge, SdSkeleton, SdStatusBadge,
-  SdTimeline, ToastService, formatMoney, toApiError, SdHelp, SdTerm } from 'ui';
+import { MoneyPipe, RelativePipe, SdButton, SdCard, SdDatePipe, SdEmptyState, SdField, SdInput, SdModal, SdPriorityBadge, SdSkeleton, SdStatusBadge, SdTimeline, ToastService, formatMoney, toApiError, SdHelp, SdTerm } from 'ui';
 import { OrdersApi } from '../orders/orders.api';
 import { QuoteCard, SourcingApi } from './sourcing.api';
 import { CaptureQuoteModal } from './capture-quote-modal';
@@ -194,7 +192,7 @@ import { buildBars, buildVerdict, diffVsBest, estimatePct } from './comparison-i
           <label class="relative block w-full sm:w-64">
             <span class="sr-only">Buscar proveedor</span>
             <svg lucideSearch size="15" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true"></svg>
-            <input type="search" [ngModel]="query()" (ngModelChange)="query.set($event)" placeholder="Buscar proveedor por nombre"
+            <input type="search" [ngModel]="query()" (ngModelChange)="query.set($event)" maxlength="100" placeholder="Buscar proveedor por nombre"
               class="h-8 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-3 text-sm placeholder:text-slate-400 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20" />
           </label>
         </div>
@@ -379,7 +377,7 @@ import { buildBars, buildVerdict, diffVsBest, estimatePct } from './comparison-i
             </p>
           }
           <sd-field class="mt-4 block" label="Motivo de la elección" for="reason" [hint]="q.badges.includes('best_price') ? 'Opcional.' : 'Recomendado.'">
-            <textarea sdInput id="reason" rows="2" [(ngModel)]="reason" placeholder="Ej. Entrega antes de la fecha que necesitamos."></textarea>
+            <textarea sdInput id="reason" rows="2" maxlength="1000" [(ngModel)]="reason" placeholder="Ej. Entrega antes de la fecha que necesitamos."></textarea>
           </sd-field>
         }
         <ng-container modalActions>

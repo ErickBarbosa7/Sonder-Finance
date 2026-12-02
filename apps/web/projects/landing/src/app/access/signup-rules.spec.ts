@@ -18,7 +18,7 @@ describe('signup rules (spec 029)', () => {
   it('CA-4 supplier business step requires RFC, legal name, sales email and phone', () => {
     const errors = supplierBusinessErrors({ name: '', legal_name: '', rfc: 'x', email: '', phone: '' });
     expect(Object.keys(errors).sort()).toEqual(['supplier.email', 'supplier.legal_name', 'supplier.name', 'supplier.phone', 'supplier.rfc']);
-    expect(supplierBusinessErrors({ name: 'Blancos', legal_name: 'Blancos SA', rfc: 'BDC160404TT1', email: 'v@b.mx', phone: '473' })).toEqual({});
+    expect(supplierBusinessErrors({ name: 'Blancos', legal_name: 'Blancos SA', rfc: 'BDC160404TT1', email: 'v@b.mx', phone: '4771234567' })).toEqual({});
   });
 
   it('CA-4 supplier needs between 1 and 6 categories', () => {
@@ -38,5 +38,13 @@ describe('signup rules (spec 029)', () => {
     expect(stepOfError(['supplier.rfc'], map)).toBe(1);
     expect(stepOfError(['supplier.rfc', 'user.email'], map)).toBe(0);
     expect(stepOfError(['otro'], map)).toBe(0);
+  });
+
+  it('spec 031: rejects digits in person names and phones that are not 10 digits', () => {
+    const ok = { name: 'Ana', email: 'ana@mail.mx', password: 'secreto123', confirm: 'secreto123' };
+    expect(accountErrors({ ...ok, name: 'Ana 2' }, 'user')['user.name']).toBe('Solo letras y espacios.');
+    const biz = { name: 'Blancos', legal_name: 'Blancos SA', rfc: 'BDC160404TT1', email: 'v@b.mx', phone: '4771234567' };
+    expect(supplierBusinessErrors(biz)).toEqual({});
+    expect(supplierBusinessErrors({ ...biz, phone: '477-123' })['supplier.phone']).toBe('Escribe 10 dígitos.');
   });
 });

@@ -4,14 +4,14 @@ import { HttpClient } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { LucideUserPlus, LucideUsers } from '@lucide/angular';
-import { API_URL, SdButton, SdCard, SdEmptyState, SdField, SdInput, SdModal, SdPageHeader, SdSkeleton, ToastService, toApiError } from 'ui';
+import { API_URL, SdButton, SdCard, SdEmptyState, SdField, SdInput, SdModal, SdPageHeader, SdSkeleton, ToastService, toApiError, SdPersonName, SdPhone, personNameValidator, phoneValidator, MESSAGES } from 'ui';
 import { STATE_LABEL, TeamMember, initials, memberActions, memberState } from './team';
 
 /** Spec 023 · CA-1, CA-3: equipo del proveedor. Todas las personas ven lo mismo; aquí se invita y se desactiva. */
 @Component({
   selector: 'app-team-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, SdPageHeader, SdCard, SdButton, SdSkeleton, SdEmptyState, SdModal, SdField, SdInput, LucideUserPlus, LucideUsers],
+  imports: [SdPersonName, SdPhone, ReactiveFormsModule, SdPageHeader, SdCard, SdButton, SdSkeleton, SdEmptyState, SdModal, SdField, SdInput, LucideUserPlus, LucideUsers],
   template: `
     <sd-page-header title="Equipo" description="Las personas que usan la cuenta de tu empresa. Todas ven las mismas solicitudes, cotizaciones y órdenes.">
       <button sdButton (click)="openInvite()"><svg lucideUserPlus size="16" aria-hidden="true"></svg> Invitar persona</button>
@@ -50,12 +50,12 @@ import { STATE_LABEL, TeamMember, initials, memberActions, memberState } from '.
     <sd-modal title="Invitar persona" description="Le enviaremos un correo para que cree su contraseña. Entrará a la misma cuenta de tu empresa." [(open)]="inviteOpen">
       <form [formGroup]="form" (ngSubmit)="invite()" class="space-y-4" novalidate id="invite-form">
         <sd-field label="Nombre" for="m-name" [required]="true" [error]="err('name')">
-          <input sdInput id="m-name" formControlName="name" autocomplete="off" placeholder="Nombre y apellido" />
+          <input sdInput sdPersonName id="m-name" formControlName="name" autocomplete="off" maxlength="120" placeholder="Nombre y apellido" />
         </sd-field>
         <sd-field label="Correo" for="m-email" [required]="true" [error]="err('email')">
-          <input sdInput id="m-email" type="email" formControlName="email" autocomplete="off" placeholder="persona@tuempresa.com" />
+          <input sdInput id="m-email" type="email" formControlName="email" autocomplete="off" maxlength="160" placeholder="persona@tuempresa.com" />
         </sd-field>
-        <sd-field label="Teléfono" for="m-phone" hint="Opcional."><input sdInput id="m-phone" type="tel" formControlName="phone" autocomplete="off" /></sd-field>
+        <sd-field label="Teléfono" for="m-phone" hint="Opcional. 10 dígitos." [error]="err('phone')"><input sdInput sdPhone id="m-phone" type="tel" formControlName="phone" autocomplete="off" /></sd-field>
       </form>
       <ng-container modalActions>
         <button sdButton variant="secondary" type="button" (click)="inviteOpen.set(false)">Cancelar</button>
@@ -89,15 +89,17 @@ export class TeamPage {
   protected readonly errors = signal<Record<string, string>>({});
   protected readonly submitted = signal(false);
   protected readonly form = inject(FormBuilder).nonNullable.group({
-    name: ['', Validators.required], email: ['', [Validators.required, Validators.email]], phone: [''],
+    name: ['', [Validators.required, personNameValidator]], email: ['', [Validators.required, Validators.email]], phone: ['', phoneValidator],
   });
 
-  protected err(field: 'name' | 'email'): string | null {
+  protected err(field: 'name' | 'email' | 'phone'): string | null {
     const server = this.errors()[field];
     if (server) return server;
     if (!this.submitted()) return null;
     const c = this.form.controls[field];
+    if (field === 'name' && c.errors?.['personName']) return MESSAGES.personName;
     if (field === 'name' && c.invalid) return 'Escribe el nombre de la persona.';
+    if (field === 'phone' && c.invalid) return MESSAGES.phone;
     if (field === 'email' && c.invalid) return 'Escribe un correo válido.';
     return null;
   }

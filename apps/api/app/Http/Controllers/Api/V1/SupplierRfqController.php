@@ -94,7 +94,7 @@ class SupplierRfqController extends Controller
             'notes' => ['nullable', 'string', 'max:1000'],
             'items' => ['required', 'array', 'min:1'],
             'items.*.purchase_request_item_id' => ['required', 'integer', 'distinct'],
-            'items.*.unit_price' => ['required', 'numeric', 'gt:0', 'max:99999999'],
+            'items.*.unit_price' => ['required', 'numeric', 'decimal:0,2', 'gt:0', 'max:99999999'],
             'items.*.notes' => ['nullable', 'string', 'max:200'],
         ], [
             'items.*.unit_price.gt' => 'El precio debe ser mayor a 0.',

@@ -21,7 +21,7 @@ interface LoginResponse { token: string; user: { type: 'company' | 'supplier' } 
     <form (ngSubmit)="submit()" class="space-y-5" novalidate>
       <div>
         <label for="access-email" class="mb-1.5 block text-sm font-medium" style="color: var(--as-text);">Correo electrónico</label>
-        <input id="access-email" name="email" type="email" autocomplete="email" [(ngModel)]="email"
+        <input id="access-email" name="email" type="email" maxlength="160" autocomplete="email" [(ngModel)]="email"
           placeholder="nombre@empresa.com"
           class="sd-input block h-11 w-full px-3.5 text-[15px] transition-all"
           style="background: var(--as-surface); border: 1px solid var(--as-border-strong); border-radius: 8px; color: var(--as-text);" />

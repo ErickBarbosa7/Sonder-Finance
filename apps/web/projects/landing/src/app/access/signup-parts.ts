@@ -12,8 +12,8 @@ const BARS = ['bg-danger-600', 'bg-danger-600', 'bg-warning-500', 'bg-primary-60
   imports: [TextField, PasswordField],
   template: `
     <div class="space-y-5">
-      <app-text-field inputId="signup-name" label="Tu nombre" autocomplete="name" placeholder="Nombre y apellido" [(value)]="name" [error]="errors()['name']" />
-      <app-text-field inputId="signup-email" label="Correo de trabajo" type="email" autocomplete="email" placeholder="nombre@empresa.com" [(value)]="email" [error]="errors()['email']" />
+      <app-text-field inputId="signup-name" label="Tu nombre" autocomplete="name" kind="personName" [maxlength]="120" placeholder="Nombre y apellido" [(value)]="name" [error]="errors()['name']" />
+      <app-text-field inputId="signup-email" label="Correo de trabajo" type="email" [maxlength]="160" autocomplete="email" placeholder="nombre@empresa.com" [(value)]="email" [error]="errors()['email']" />
       <div>
         <app-password-field inputId="signup-password" label="Contraseña" autocomplete="new-password" [(value)]="password" [error]="errors()['password']" />
         <div class="mt-2 grid grid-cols-4 gap-1.5" aria-hidden="true">
