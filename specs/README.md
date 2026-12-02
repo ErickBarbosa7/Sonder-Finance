@@ -56,6 +56,7 @@ Objetivo: llevar la app de proveedores al mismo nivel de UX que Business. Base y
 | 027 | [Mobile · Home del solicitante](027-mobile-home/spec.md) | Mobile | Hecha |
 | 028 | [Conexión empresa–proveedor en ambos sentidos](028-conexion-bidireccional/spec.md) | Suppliers, Business, API | En progreso |
 | 029 | [Acceso único en el modal de la landing](029-acceso-unico-modal/spec.md) | Landing, Business, Suppliers | En progreso |
+| 030 | [Categorías propias](030-categorias-propias/spec.md) | Suppliers, Business, Landing, API | En progreso |
 
 Prioridad sugerida: 026 → 021 → 020 → 022 → 024 → 023 (la plantilla primero; cotizar alimenta el comparador de Business).
 

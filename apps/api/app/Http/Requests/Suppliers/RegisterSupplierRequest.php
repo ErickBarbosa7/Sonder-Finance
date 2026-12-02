@@ -2,11 +2,21 @@
 
 namespace App\Http\Requests\Suppliers;
 
+use App\Domain\Suppliers\Support\Categories;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rules\Password;
 
 class RegisterSupplierRequest extends FormRequest
 {
+    protected function prepareForValidation(): void
+    {
+        $supplier = $this->input('supplier');
+        if (is_array($supplier) && array_key_exists('categories', $supplier)) {
+            $supplier['categories'] = Categories::normalize($supplier['categories']);
+            $this->merge(['supplier' => $supplier]);
+        }
+    }
+
     /** @return array<string, mixed> */
     public function rules(): array
     {

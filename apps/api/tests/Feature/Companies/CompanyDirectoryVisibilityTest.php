@@ -35,10 +35,21 @@ it('refuses to publish without categories or description (CA-1)', function () {
     expect($this->company->fresh()->directory_visible)->toBeFalse();
 });
 
-it('rejects unknown categories (CA-1)', function () {
+it('accepts a category of its own and cleans it up (030)', function () {
     actingInCompany($this->admin, $this->company)->putJson('/api/v1/company', companyForm([
-        'directory_visible' => true, 'directory_description' => 'x', 'directory_categories' => ['nope'],
-    ]))->assertUnprocessable()->assertJsonValidationErrors(['directory_categories.0']);
+        'directory_visible' => true, 'directory_description' => 'Compramos uniformes.',
+        'directory_categories' => ['  Uniformes   industriales ', 'uniformes industriales', 'Limpieza', 'cleaning'],
+    ]))->assertOk()->assertJsonPath('data.directory_categories', ['Uniformes industriales', 'cleaning']);
+});
+
+it('rejects empty, too long or odd categories of its own (030)', function () {
+    $put = fn (array $cats) => actingInCompany($this->admin, $this->company)->putJson('/api/v1/company', companyForm([
+        'directory_visible' => true, 'directory_description' => 'x', 'directory_categories' => $cats,
+    ]));
+    $put([str_repeat('a', 41)])->assertUnprocessable()->assertJsonValidationErrors(['directory_categories.0']);
+    $put(['<script>alert(1)</script>'])->assertUnprocessable()->assertJsonValidationErrors(['directory_categories.0']);
+    $put(['a'])->assertUnprocessable()->assertJsonValidationErrors(['directory_categories.0']);
+    $put([['no' => 'texto']])->assertUnprocessable();
 });
 
 it('only an admin can change visibility (RN-1)', function () {
