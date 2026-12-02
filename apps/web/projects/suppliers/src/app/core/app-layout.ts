@@ -10,7 +10,7 @@ export const SUPPLIER_NAV: NavGroup[] = [
     { label: 'Órdenes', path: '/ordenes', icon: LucidePackage },
   ] },
   { title: 'Relación', items: [
-    { label: 'Empresas', path: '/invitaciones', icon: LucideHandshake },
+    { label: 'Clientes', path: '/clientes', icon: LucideHandshake },
   ] },
   { title: 'Cuenta', items: [
     { label: 'Perfil de empresa', path: '/perfil', icon: LucideBuilding2 },

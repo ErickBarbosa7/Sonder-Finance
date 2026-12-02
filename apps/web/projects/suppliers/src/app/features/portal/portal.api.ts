@@ -7,7 +7,27 @@ export interface Invitation {
   status: 'invited' | 'active' | 'rejected' | 'removed';
   invited_at: string | null;
   responded_at: string | null;
-  company: { id: number; name: string };
+  /** Desde cuándo trabajan juntos (024). */
+  since?: string | null;
+  stats?: ClientStats;
+  company: { id: number; name: string; city?: string | null };
+}
+
+/** Cifras de la relación con un cliente (spec 024 · CA-2). */
+export interface ClientStats { rfqs_received: number; quotations_won: number; orders_open: number }
+
+/** Detalle de un cliente (spec 024 · CA-3). */
+export interface ClientDetail {
+  company: { id: number; name: string; city: string | null };
+  link_status: 'invited' | 'active' | 'rejected' | 'removed';
+  since: string | null;
+  stats: ClientStats;
+  rfqs: {
+    id: number; folio: string; title: string; status: 'open' | 'awarded' | 'cancelled'; due_at: string; accepting_quotes: boolean;
+    invite_status: 'invited' | 'viewed' | 'quoted' | 'declined';
+    quotation: { id: number; status: 'submitted' | 'selected' | 'discarded'; total: string; revised_at?: string | null } | null;
+  }[];
+  orders: { id: number; folio: string; title: string; status: 'issued' | 'accepted' | 'in_progress' | 'delivered' | 'closed'; total: string; created_at: string }[];
 }
 
 export interface RegisterPayload {
@@ -72,6 +92,7 @@ export class PortalApi {
   requestConnection(companyId: number, message: string) {
     return this.http.post<{ data: { id: number; status: string }; message: string }>(`${this.base}/supplier/companies/${companyId}/request`, { message: message.trim() || null });
   }
+  client(companyId: number) { return this.http.get<{ data: ClientDetail }>(`${this.base}/supplier/clients/${companyId}`); }
   sentRequests() { return this.http.get<{ data: SentRequest[] }>(`${this.base}/supplier/requests`); }
   cancelRequest(id: number) { return this.http.delete<{ message: string }>(`${this.base}/supplier/requests/${id}`); }
   invitations() { return this.http.get<{ data: Invitation[] }>(`${this.base}/supplier/invitations`); }

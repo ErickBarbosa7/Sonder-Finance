@@ -132,3 +132,8 @@ El `sd-shell` muestra bajo el logo un bloque "Panel de **Proveedores**" (ícono 
 - Los textos dicen qué va a pasar («Entra a tu cuenta», «¿Aún no tienes cuenta? Crea tu cuenta de proveedor»). No se usan etiquetas internas como «Proveedor nuevo».
 - Business y Suppliers ya no tienen pantallas de acceso: `/login`, `/registro`, `/recuperar` y `/restablecer` redirigen a la landing conservando token, correo y `volver`.
 - En móvil el modal ocupa toda la pantalla y se desplaza.
+
+## Clientes del proveedor (spec 024)
+- Suppliers: "Clientes" reemplaza a "Empresas". Pestañas Activos, Invitaciones y Anteriores (rechazadas o quitadas), más Descubrir y Enviadas (028). La pestaña se puede enlazar con `?vista=`.
+- Cada cliente activo muestra desde cuándo trabajan juntos, solicitudes recibidas, cotizaciones ganadas y órdenes en curso. Al tocarlo se abre su detalle con sus solicitudes y órdenes.
+- La ruta `/invitaciones` redirige a `/clientes?vista=invitaciones` para no romper avisos guardados.

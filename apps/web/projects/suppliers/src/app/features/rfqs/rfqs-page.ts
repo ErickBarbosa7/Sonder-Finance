@@ -12,7 +12,7 @@ import { filterByQuery } from '../../core/search';
   selector: 'app-rfqs-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [SdHelp, SdPageHeader, SdSkeleton, SdEmptyState, SdListToolbar, SdRecordList, SdRecordRow,
-    MoneyPipe, RelativePipe, SdDatePipe, LucideInbox, LucideBuilding2, LucideCalendarClock],
+    MoneyPipe, RelativePipe, SdDatePipe, LucideInbox, LucideCalendarClock],
   template: `
     <sd-page-header title="Cotizaciones" description="Lo que tus clientes quieren comprar. Responde antes de la fecha límite."><sd-help topic="rfqs" /></sd-page-header>
 

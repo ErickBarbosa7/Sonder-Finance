@@ -7,11 +7,11 @@ describe('Supplier shell', () => {
 
   it('lists the five screens that exist today, including Configuración', () => {
     const labels = SUPPLIER_NAV.flatMap((g) => g.items.map((i) => i.label));
-    expect(labels).toEqual(['Inicio', 'Cotizaciones', 'Órdenes', 'Empresas', 'Perfil de empresa', 'Configuración']);
+    expect(labels).toEqual(['Inicio', 'Cotizaciones', 'Órdenes', 'Clientes', 'Perfil de empresa', 'Configuración']);
   });
 
   it('points every entry at a real route', () => {
     const paths = SUPPLIER_NAV.flatMap((g) => g.items.map((i) => i.path));
-    expect(paths).toEqual(['/inicio', '/rfqs', '/ordenes', '/invitaciones', '/perfil', '/configuracion']);
+    expect(paths).toEqual(['/inicio', '/rfqs', '/ordenes', '/clientes', '/perfil', '/configuracion']);
   });
 });
