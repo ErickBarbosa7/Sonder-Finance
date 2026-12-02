@@ -68,7 +68,7 @@ class BuildSupplierDashboard
     {
         $items = collect();
         foreach ($invites as $l) {
-            $items->push(['kind' => 'invitation', 'id' => $l->id, 'title' => 'Invitación de '.$l->company->name, 'company' => $l->company->name, 'due_at' => null, 'link' => '/invitaciones']);
+            $items->push(['kind' => 'invitation', 'id' => $l->id, 'title' => 'Invitación de '.$l->company->name, 'company' => $l->company->name, 'due_at' => null, 'link' => '/clientes?vista=invitaciones']);
         }
         foreach ($toQuote as $r) {
             $items->push(['kind' => 'quote', 'id' => $r->id, 'title' => $r->purchaseRequest->title, 'company' => $r->company->name, 'due_at' => $r->due_at->toIso8601String(), 'link' => "/rfqs/{$r->id}"]);
