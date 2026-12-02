@@ -2,9 +2,8 @@
 
 namespace App\Http\Requests\Suppliers;
 
-use App\Domain\Suppliers\Enums\SupplierCategory;
+use App\Domain\Suppliers\Support\Categories;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 /** Spec 010 · CA-1, CA-7. RFC and email uniqueness are checked in OnboardSupplier with friendlier messages. */
 class OnboardSupplierRequest extends FormRequest
@@ -12,6 +11,13 @@ class OnboardSupplierRequest extends FormRequest
     public function authorize(): bool
     {
         return (bool) $this->user()?->hasAnyRole(['admin', 'buyer']);
+    }
+
+    protected function prepareForValidation(): void
+    {
+        if ($this->has('categories')) {
+            $this->merge(['categories' => Categories::normalize($this->input('categories'))]);
+        }
     }
 
     /** @return array<string, mixed> */
@@ -27,7 +33,7 @@ class OnboardSupplierRequest extends FormRequest
             'phone' => ['nullable', 'string', 'max:30'],
             'city' => ['nullable', 'string', 'max:80'],
             'categories' => ['required', 'array', 'min:1', 'max:6'],
-            'categories.*' => [Rule::enum(SupplierCategory::class)],
+            'categories.*' => Categories::itemRules(),
         ];
     }
 
@@ -38,6 +44,7 @@ class OnboardSupplierRequest extends FormRequest
             'rfc.regex' => 'El RFC no tiene un formato válido.',
             'categories.required' => 'Elige al menos una categoría.',
             'categories.min' => 'Elige al menos una categoría.',
+            ...Categories::messages('categories.*'),
         ];
     }
 }

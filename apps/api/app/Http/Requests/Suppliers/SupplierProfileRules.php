@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests\Suppliers;
 
-use App\Domain\Suppliers\Enums\SupplierCategory;
+use App\Domain\Suppliers\Support\Categories;
 use Illuminate\Validation\Rule;
 
 /** Reglas compartidas entre registro y edición de perfil. */
@@ -22,7 +22,7 @@ final class SupplierProfileRules
             "{$prefix}address" => ['nullable', 'string', 'max:255'],
             "{$prefix}city" => ['nullable', 'string', 'max:80'],
             "{$prefix}categories" => ['required', 'array', 'min:1', 'max:6'],
-            "{$prefix}categories.*" => [Rule::enum(SupplierCategory::class)],
+            "{$prefix}categories.*" => Categories::itemRules(),
             "{$prefix}description" => ['nullable', 'string', 'max:1000'],
         ];
     }
@@ -35,6 +35,7 @@ final class SupplierProfileRules
             "{$prefix}rfc.unique" => 'Ya existe un proveedor registrado con este RFC.',
             "{$prefix}categories.required" => 'Elige al menos una categoría.',
             "{$prefix}categories.min" => 'Elige al menos una categoría.',
+            ...Categories::messages("{$prefix}categories.*"),
         ];
     }
 }

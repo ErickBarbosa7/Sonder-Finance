@@ -26,7 +26,7 @@ class SupplierConnectionController extends Controller
 
         $links = CompanySupplier::where('supplier_id', $supplier->id)->get()->keyBy('company_id');
         $companies = Company::where('directory_visible', true)
-            ->when($data['search'] ?? null, fn ($q, $s) => $q->where(fn ($w) => $w->where('name', 'ilike', "%{$s}%")->orWhere('city', 'ilike', "%{$s}%")))
+            ->when($data['search'] ?? null, fn ($q, $s) => $q->where(fn ($w) => $w->where('name', 'ilike', "%{$s}%")->orWhere('city', 'ilike', "%{$s}%")->orWhereRaw('directory_categories::text ilike ?', ["%{$s}%"])))
             ->orderBy('name')->get()
             ->when($data['category'] ?? null, fn ($c, $cat) => $c->filter(fn (Company $co) => in_array($cat, $co->directory_categories ?? [], true)))
             ->values();

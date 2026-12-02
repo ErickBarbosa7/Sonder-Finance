@@ -137,3 +137,8 @@ El `sd-shell` muestra bajo el logo un bloque "Panel de **Proveedores**" (ícono 
 - Suppliers: "Clientes" reemplaza a "Empresas". Pestañas Activos, Invitaciones y Anteriores (rechazadas o quitadas), más Descubrir y Enviadas (028). La pestaña se puede enlazar con `?vista=`.
 - Cada cliente activo muestra desde cuándo trabajan juntos, solicitudes recibidas, cotizaciones ganadas y órdenes en curso. Al tocarlo se abre su detalle con sus solicitudes y órdenes.
 - La ruta `/invitaciones` redirige a `/clientes?vista=invitaciones` para no romper avisos guardados.
+
+## Categorías propias (spec 030)
+- Donde se elige una categoría hay "+ Otra categoría": se escribe, se agrega como un chip más (2 a 40 caracteres, solo letras, números y espacios) y cuenta dentro del tope de 6 del proveedor.
+- Si lo escrito coincide con una categoría de la lista se usa esa; no se admiten repetidas. Los filtros por categoría siguen siendo los de la lista; la búsqueda por texto sí encuentra las propias.
+- Aplica al registro y perfil del proveedor, al alta de proveedor por la empresa y a "¿Qué compras?" de Mi empresa.

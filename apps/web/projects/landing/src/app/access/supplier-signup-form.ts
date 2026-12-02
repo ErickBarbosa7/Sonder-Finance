@@ -5,6 +5,7 @@ import { firstValueFrom, map } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { AccessView, handoffUrl } from './access-state';
 import { AccountFields } from './signup-parts';
+import { addCustomCategory } from 'ui';
 import { Errors, MAX_CATEGORIES, accountErrors, categoryErrors, stepOfError, supplierBusinessErrors } from './signup-rules';
 import { StepBar } from './step-bar';
 import { TextField } from './text-field';
@@ -44,7 +45,7 @@ interface Category { value: string; label: string }
         @default {
           <fieldset>
             <legend class="mb-1 text-sm font-medium" style="color: var(--as-text);">¿Qué vendes?</legend>
-            <p class="mb-3 text-xs" style="color: var(--as-text-secondary);">Elige hasta {{ max }}. Las empresas te encuentran por estas categorías.</p>
+            <p class="mb-3 text-xs" style="color: var(--as-text-secondary);">Elige hasta {{ max }}. Si la tuya no está, escríbela abajo.</p>
             <div class="flex flex-wrap gap-2">
               @for (c of categories.value() ?? []; track c.value) {
                 <button type="button" (click)="toggle(c.value)" [attr.aria-pressed]="selected().includes(c.value)"
@@ -53,6 +54,26 @@ interface Category { value: string; label: string }
                   [style.color]="selected().includes(c.value) ? 'var(--as-accent-text)' : 'var(--as-text)'"
                   [style.border]="selected().includes(c.value) ? '1px solid var(--as-accent)' : '1px solid var(--as-border-strong)'">{{ c.label }}</button>
               }
+            </div>
+            @if (selectedOwn().length) {
+              <div class="mt-2 flex flex-wrap gap-2">
+                @for (c of selectedOwn(); track c) {
+                  <button type="button" (click)="toggle(c)" [attr.aria-label]="'Quitar ' + c" class="rounded-full px-3.5 py-1.5 text-sm font-medium"
+                    style="background: var(--as-accent); color: var(--as-accent-text); border: 1px solid var(--as-accent);">{{ c }} ✕</button>
+                }
+              </div>
+            }
+            <div class="mt-3">
+              <label for="sup-other" class="mb-1.5 block text-sm font-medium" style="color: var(--as-text);">¿No está la tuya? Escríbela</label>
+              <div class="flex gap-2">
+                <input id="sup-other" type="text" maxlength="40" [value]="draft()" (input)="draft.set($any($event.target).value); otherError.set(null)"
+                  (keydown.enter)="$event.preventDefault(); addOther()" placeholder="Ej. Uniformes" class="sd-input block h-11 w-full px-3.5 text-[15px]"
+                  style="background: var(--as-surface); border: 1px solid var(--as-border-strong); border-radius: 8px; color: var(--as-text);"
+                  [attr.aria-invalid]="otherError() ? 'true' : null" />
+                <button type="button" (click)="addOther()" class="sd-btn-ghost h-11 shrink-0 px-4 text-sm font-semibold"
+                  style="border: 1px solid var(--as-border-strong); border-radius: 999px; color: var(--as-text); background: transparent;">Agregar</button>
+              </div>
+              @if (otherError()) { <p class="mt-1.5 text-xs" style="color: #dc2626;" role="alert">{{ otherError() }}</p> }
             </div>
             @if (errors()['supplier.categories']) { <p class="mt-2 text-xs" style="color: #dc2626;" role="alert">{{ errors()['supplier.categories'] }}</p> }
           </fieldset>
@@ -94,6 +115,17 @@ export class SupplierSignupForm {
   protected readonly categories = rxResource({
     stream: () => this.http.get<{ data: Category[] }>(`${environment.apiUrl}/supplier-categories`).pipe(map((r) => r.data)),
   });
+
+  protected readonly draft = signal('');
+  protected readonly otherError = signal<string | null>(null);
+  protected selectedOwn = () => this.selected().filter((v) => !(this.categories.hasValue() ? this.categories.value() : []).some((c) => c.value === v));
+
+  protected addOther() {
+    const res = addCustomCategory(this.selected(), this.draft(), this.categories.hasValue() ? this.categories.value() : [], MAX_CATEGORIES);
+    if (res.error) { this.otherError.set(res.error); return; }
+    this.selected.set(res.value);
+    this.draft.set('');
+  }
 
   protected toggle(value: string) {
     this.selected.update((s) => (s.includes(value) ? s.filter((v) => v !== value) : [...s, value]));

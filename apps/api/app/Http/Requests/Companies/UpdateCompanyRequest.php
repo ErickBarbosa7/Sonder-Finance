@@ -2,13 +2,19 @@
 
 namespace App\Http\Requests\Companies;
 
-use App\Domain\Suppliers\Enums\SupplierCategory;
+use App\Domain\Suppliers\Support\Categories;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 class UpdateCompanyRequest extends FormRequest
 {
     use ManagesCompany;
+
+    protected function prepareForValidation(): void
+    {
+        if ($this->has('directory_categories')) {
+            $this->merge(['directory_categories' => Categories::normalize($this->input('directory_categories'))]);
+        }
+    }
 
     /** @return array<string, mixed> */
     public function rules(): array
@@ -24,7 +30,7 @@ class UpdateCompanyRequest extends FormRequest
             'directory_visible' => ['sometimes', 'boolean'],
             'directory_description' => ['sometimes', 'nullable', 'string', 'max:300'],
             'directory_categories' => ['sometimes', 'array', 'max:12'],
-            'directory_categories.*' => ['string', Rule::enum(SupplierCategory::class), 'distinct'],
+            'directory_categories.*' => Categories::itemRules(),
         ];
     }
 
@@ -50,6 +56,6 @@ class UpdateCompanyRequest extends FormRequest
     /** @return array<string, string> */
     public function messages(): array
     {
-        return ['rfc.regex' => 'El RFC no tiene un formato válido.'];
+        return ['rfc.regex' => 'El RFC no tiene un formato válido.', ...Categories::messages('directory_categories.*')];
     }
 }

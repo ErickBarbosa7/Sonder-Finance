@@ -1,14 +1,14 @@
 import { ChangeDetectionStrategy, Component, inject, input, model, output, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
-import { Category, RFC_PATTERN, SupplierProfile, SdButton, SdField, SdInput, SdModal, ToastService, toApiError } from 'ui';
+import { Category, RFC_PATTERN, SupplierProfile, SdButton, SdCategoryPicker, SdField, SdInput, SdModal, ToastService, toApiError } from 'ui';
 import { SuppliersApi } from './suppliers.api';
 
 /** Spec 010 · CA-1: la empresa da de alta a un proveedor y lo invita por correo. */
 @Component({
   selector: 'app-onboard-supplier-modal',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, SdModal, SdField, SdInput, SdButton],
+  imports: [ReactiveFormsModule, SdModal, SdField, SdInput, SdButton, SdCategoryPicker],
   template: `
     <sd-modal [title]="editing() ? 'Editar proveedor' : 'Agregar proveedor'"
       [description]="editing() ? 'Si cambias el correo, le reenviamos la invitación a la nueva dirección.' : 'Le enviaremos un correo para que cree su contraseña. Podrás invitarlo a cotizar desde ahora.'" [(open)]="open">
@@ -47,13 +47,7 @@ import { SuppliersApi } from './suppliers.api';
         </div>
         <fieldset>
           <legend class="mb-1.5 text-sm font-medium text-slate-800">Categorías <span class="text-danger-600" aria-hidden="true">*</span></legend>
-          <div class="flex flex-wrap gap-2">
-            @for (c of categories(); track c.value) {
-              <label class="chip cursor-pointer border-slate-200 py-1 text-slate-700 has-checked:border-primary-600 has-checked:bg-primary-50 has-checked:text-primary-700">
-                <input type="checkbox" class="sr-only" [checked]="selected().includes(c.value)" (change)="toggle(c.value)" /> {{ c.label }}
-              </label>
-            }
-          </div>
+          <sd-category-picker [allowCustom]="true" [max]="6" [options]="categories()" [value]="selected()" (valueChange)="selected.set($event)" />
           @if (err('categories')) { <p class="mt-1.5 text-sm text-danger-600" role="alert">{{ err('categories') }}</p> }
         </fieldset>
       </form>
@@ -107,7 +101,6 @@ export class OnboardSupplierModal {
   }
 
   protected err(field: string) { return this.errors()[field] ?? this.errors()[field + '.0'] ?? null; }
-  protected toggle(v: string) { this.selected.update((s) => (s.includes(v) ? s.filter((x) => x !== v) : [...s, v])); }
 
   protected async save() {
     const v = this.form.getRawValue();

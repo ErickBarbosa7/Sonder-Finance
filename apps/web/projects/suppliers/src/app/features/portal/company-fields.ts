@@ -59,7 +59,7 @@ const MESSAGES: Record<string, string> = {
       <fieldset class="sm:col-span-2">
         <legend class="mb-1.5 text-sm font-medium text-slate-800">¿Qué vendes? <span class="text-danger-600" aria-hidden="true">*</span></legend>
         <p class="mb-3 text-sm text-slate-500">Las empresas te encuentran en el directorio por estas categorías.</p>
-        <sd-category-picker [options]="categories.value()?.data ?? []" [value]="form().controls.categories.value"
+        <sd-category-picker [allowCustom]="true" [max]="6" [options]="categories.value()?.data ?? []" [value]="form().controls.categories.value"
           (valueChange)="form().controls.categories.setValue($event); form().controls.categories.markAsTouched()" />
         @if (err('categories')) { <p class="mt-1.5 text-sm text-danger-600" role="alert">{{ err('categories') }}</p> }
       </fieldset>

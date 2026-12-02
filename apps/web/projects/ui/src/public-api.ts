@@ -26,6 +26,7 @@ export * from './lib/components/notification-bell';
 export * from './lib/components/segmented';
 export * from './lib/suppliers/suppliers.models';
 export * from './lib/suppliers/category-picker';
+export * from './lib/suppliers/category-input';
 export * from './lib/help/help';
 export * from './lib/components/select';
 export * from './lib/settings/preferences';

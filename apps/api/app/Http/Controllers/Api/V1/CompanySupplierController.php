@@ -35,7 +35,8 @@ class CompanySupplierController extends Controller
             ->where(fn ($q) => $q->where('has_portal', true)->orWhereHas('companies', fn ($c) => $c->where('companies.id', $companyId))) // 012 · RN-2
             ->with(['companies' => fn ($q) => $q->where('companies.id', $companyId)])
             ->when($request->input('search'), fn (Builder $q, string $s) => $q->where(fn ($w) => $w
-                ->where('name', 'ilike', "%{$s}%")->orWhere('legal_name', 'ilike', "%{$s}%")->orWhere('city', 'ilike', "%{$s}%")))
+                ->where('name', 'ilike', "%{$s}%")->orWhere('legal_name', 'ilike', "%{$s}%")->orWhere('city', 'ilike', "%{$s}%")
+                ->orWhereRaw('categories::text ilike ?', ["%{$s}%"]))) // 030: también por categoría propia
             ->when($request->input('category'), fn (Builder $q, string $c) => $q->whereJsonContains('categories', $c))
             ->orderBy('name')
             ->paginate(24);
