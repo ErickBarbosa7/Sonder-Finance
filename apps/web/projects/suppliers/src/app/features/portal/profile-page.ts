@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
@@ -17,10 +17,28 @@ import { PortalApi } from './portal.api';
     } @else {
       <form [formGroup]="form" (ngSubmit)="save()" novalidate>
         <sd-card>
-          <app-company-fields [form]="form" [submitted]="submitted()" [serverErrors]="serverErrors()" />
-          <div class="mt-6 flex justify-end border-t border-slate-100 pt-5">
-            <button sdButton type="submit" [loading]="saving()" [disabled]="form.pristine">Guardar cambios</button>
-          </div>
+          @if (!editing()) {
+            <div class="mb-5 flex justify-end">
+              <button sdButton variant="secondary" type="button" (click)="editing.set(true)">Editar</button>
+            </div>
+            <dl class="grid gap-x-8 gap-y-4 text-sm sm:grid-cols-2" aria-label="Datos de la empresa">
+              <div><dt class="text-slate-500">Nombre comercial</dt><dd class="mt-0.5 font-medium text-navy-900">{{ show(saved()?.name) }}</dd></div>
+              <div><dt class="text-slate-500">RFC</dt><dd class="mt-0.5 font-medium text-navy-900">{{ show(saved()?.rfc) }}</dd></div>
+              <div class="sm:col-span-2"><dt class="text-slate-500">Razón social</dt><dd class="mt-0.5 font-medium text-navy-900">{{ show(saved()?.legal_name) }}</dd></div>
+              <div><dt class="text-slate-500">Correo de ventas</dt><dd class="mt-0.5 font-medium text-navy-900">{{ show(saved()?.email) }}</dd></div>
+              <div><dt class="text-slate-500">Teléfono</dt><dd class="mt-0.5 font-medium text-navy-900">{{ show(saved()?.phone) }}</dd></div>
+              <div><dt class="text-slate-500">Ciudad</dt><dd class="mt-0.5 font-medium text-navy-900">{{ show(saved()?.city) }}</dd></div>
+              <div><dt class="text-slate-500">Dirección</dt><dd class="mt-0.5 font-medium text-navy-900">{{ show(saved()?.address) }}</dd></div>
+              <div class="sm:col-span-2"><dt class="text-slate-500">¿Qué vendes?</dt><dd class="mt-0.5 font-medium text-navy-900">{{ categoryLabels() }}</dd></div>
+              <div class="sm:col-span-2"><dt class="text-slate-500">Descripción</dt><dd class="mt-0.5 font-medium text-navy-900">{{ show(saved()?.description) }}</dd></div>
+            </dl>
+          } @else {
+            <app-company-fields [form]="form" [submitted]="submitted()" [serverErrors]="serverErrors()" />
+            <div class="mt-6 flex justify-end gap-3 border-t border-slate-100 pt-5">
+              <button sdButton variant="secondary" type="button" (click)="cancel()">Cancelar</button>
+              <button sdButton type="submit" [loading]="saving()">Guardar cambios</button>
+            </div>
+          }
         </sd-card>
       </form>
     }
@@ -32,17 +50,34 @@ export class ProfilePage {
   protected readonly form = buildCompanyForm(inject(FormBuilder));
   protected readonly profile = rxResource({ stream: () => this.api.profile() });
   protected readonly saving = signal(false);
+  protected readonly editing = signal(false);
+  protected readonly saved = computed(() => this.profile.value()?.data ?? null);
+  protected readonly categoryLabels = computed(() => this.saved()?.categories.map((c) => c.label).join(', ') || 'Sin registrar');
   protected readonly submitted = signal(false);
   protected readonly serverErrors = signal<Record<string, string>>({});
 
   constructor() {
     effect(() => {
-      const p = this.profile.value()?.data;
-      if (!p) return;
-      this.form.reset({
-        name: p.name, legal_name: p.legal_name, rfc: p.rfc ?? '', email: p.email ?? '', phone: p.phone ?? '',
-        city: p.city ?? '', address: p.address ?? '', categories: p.categories.map((c) => c.value), description: p.description ?? '',
-      });
+      if (this.profile.value()?.data) this.resetForm();
+    });
+  }
+
+  protected show(value: string | null | undefined): string { return value?.trim() ? value : 'Sin registrar'; }
+
+  /** Spec 034 · CA-5: descarta lo escrito y vuelve a la lectura. */
+  protected cancel() {
+    this.resetForm();
+    this.submitted.set(false);
+    this.serverErrors.set({});
+    this.editing.set(false);
+  }
+
+  private resetForm() {
+    const p = this.profile.value()?.data;
+    if (!p) return;
+    this.form.reset({
+      name: p.name, legal_name: p.legal_name, rfc: p.rfc ?? '', email: p.email ?? '', phone: p.phone ?? '',
+      city: p.city ?? '', address: p.address ?? '', categories: p.categories.map((c) => c.value), description: p.description ?? '',
     });
   }
 
@@ -55,6 +90,8 @@ export class ProfilePage {
       const v = this.form.getRawValue();
       await firstValueFrom(this.api.updateProfile({ ...v, rfc: v.rfc.toUpperCase() }));
       this.form.markAsPristine();
+      this.profile.reload();
+      this.editing.set(false);
       this.toast.success('Perfil actualizado.');
     } catch (e) {
       const err = toApiError(e);
