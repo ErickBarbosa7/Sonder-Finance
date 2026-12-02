@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Api\V1;
 use App\Domain\Suppliers\Actions\ManageSupplierMember;
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Rules\MexicanPhone;
+use App\Rules\PersonName;
 use App\Support\Tenancy\CurrentSupplier;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -26,9 +28,9 @@ class SupplierTeamController extends Controller
     public function store(Request $request, ManageSupplierMember $team): JsonResponse
     {
         $data = $request->validate([
-            'name' => ['required', 'string', 'max:120'],
+            'name' => ['required', 'string', 'max:120', new PersonName],
             'email' => ['required', 'email', 'max:160'],
-            'phone' => ['nullable', 'string', 'max:30'],
+            'phone' => ['nullable', 'string', new MexicanPhone],
         ], ['name.required' => 'Escribe el nombre de la persona.', 'email.required' => 'Escribe su correo.', 'email.email' => 'Escribe un correo válido.']);
         /** @var array{name: string, email: string, phone?: string|null} $data */
         $user = $team->invite($this->current->require(), $request->user(), $data);
@@ -42,8 +44,8 @@ class SupplierTeamController extends Controller
         $member = $this->find($user);
         $data = $request->validate([
             'is_active' => ['sometimes', 'boolean'],
-            'name' => ['sometimes', 'string', 'max:120'],
-            'phone' => ['sometimes', 'nullable', 'string', 'max:30'],
+            'name' => ['sometimes', 'string', 'max:120', new PersonName],
+            'phone' => ['sometimes', 'nullable', 'string', new MexicanPhone],
         ]);
         if (array_key_exists('is_active', $data)) {
             $team->setActive($this->current->require(), $member, (bool) $data['is_active']);

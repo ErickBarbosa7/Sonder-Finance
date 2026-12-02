@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Companies;
 
+use App\Rules\MexicanPhone;
 use App\Domain\Suppliers\Support\Categories;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -24,7 +25,7 @@ class UpdateCompanyRequest extends FormRequest
             'legal_name' => ['nullable', 'string', 'max:200'],
             'rfc' => ['nullable', 'string', 'regex:/^[A-ZÑ&]{3,4}\d{6}[A-Z\d]{3}$/i'],
             'address' => ['nullable', 'string', 'max:255'],
-            'phone' => ['nullable', 'string', 'max:30'],
+            'phone' => ['nullable', 'string', new MexicanPhone],
             // Spec 028 · CA-1: datos que ven los proveedores. Solo se envían los que cambian.
             'city' => ['sometimes', 'nullable', 'string', 'max:80'],
             'directory_visible' => ['sometimes', 'boolean'],

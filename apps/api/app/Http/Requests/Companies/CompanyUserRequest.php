@@ -3,6 +3,8 @@
 namespace App\Http\Requests\Companies;
 
 use App\Domain\Companies\Enums\CompanyRole;
+use App\Rules\MexicanPhone;
+use App\Rules\PersonName;
 use App\Support\Tenancy\CurrentCompany;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -17,9 +19,9 @@ class CompanyUserRequest extends FormRequest
         $creating = $this->isMethod('POST');
 
         return [
-            'name' => [$creating ? 'required' : 'sometimes', 'string', 'max:120'],
+            'name' => [$creating ? 'required' : 'sometimes', 'string', 'max:120', new PersonName],
             'email' => [$creating ? 'required' : 'prohibited', 'email', 'max:160'],
-            'phone' => ['nullable', 'string', 'max:30'],
+            'phone' => ['nullable', 'string', new MexicanPhone],
             'department_id' => [
                 'nullable',
                 Rule::exists('departments', 'id')->where('company_id', app(CurrentCompany::class)->id()),

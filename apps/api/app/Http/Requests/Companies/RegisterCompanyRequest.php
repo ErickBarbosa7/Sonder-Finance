@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Companies;
 
 use App\Http\Requests\Suppliers\SupplierProfileRules;
+use App\Rules\PersonName;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rules\Password;
 
@@ -24,7 +25,7 @@ class RegisterCompanyRequest extends FormRequest
         return [
             'company.name' => ['required', 'string', 'max:160'],
             'company.rfc' => ['nullable', 'string', 'regex:'.SupplierProfileRules::RFC_REGEX],
-            'user.name' => ['required', 'string', 'max:120'],
+            'user.name' => ['required', 'string', 'max:120', new PersonName],
             'user.email' => ['required', 'email', 'max:160', 'unique:users,email'],
             'user.password' => ['required', 'confirmed', Password::defaults()],
         ];

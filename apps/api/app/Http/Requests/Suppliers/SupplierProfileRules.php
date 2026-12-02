@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Suppliers;
 
 use App\Domain\Suppliers\Support\Categories;
+use App\Rules\MexicanPhone;
 use Illuminate\Validation\Rule;
 
 /** Reglas compartidas entre registro y edición de perfil. */
@@ -18,7 +19,7 @@ final class SupplierProfileRules
             "{$prefix}legal_name" => ['required', 'string', 'max:200'],
             "{$prefix}rfc" => ['required', 'string', 'regex:'.self::RFC_REGEX, Rule::unique('suppliers', 'rfc')->ignore($ignoreId)],
             "{$prefix}email" => ['required', 'email', 'max:160'],
-            "{$prefix}phone" => ['required', 'string', 'max:30'],
+            "{$prefix}phone" => ['required', 'string', new MexicanPhone],
             "{$prefix}address" => ['nullable', 'string', 'max:255'],
             "{$prefix}city" => ['nullable', 'string', 'max:80'],
             "{$prefix}categories" => ['required', 'array', 'min:1', 'max:6'],
