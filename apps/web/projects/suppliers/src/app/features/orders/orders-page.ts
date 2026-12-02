@@ -5,7 +5,7 @@ import {
   MoneyPipe, SdDatePipe, SdEmptyState, SdPageHeader, SdSkeleton, SdStatusBadge, SdHelp,
   SdListToolbar, SdRecordList, SdRecordRow,
 } from 'ui';
-import { SupplierOrdersApi } from './orders.api';
+import { ORDER_FILTERS, OrderFilter, SupplierOrder, SupplierOrdersApi, isLate, orderMatchesFilter, promisedAt } from './orders.api';
 import { filterByQuery } from '../../core/search';
 
 @Component({
@@ -17,7 +17,17 @@ import { filterByQuery } from '../../core/search';
     <sd-page-header title="Órdenes de compra" description="Órdenes que tus clientes te enviaron. Acepta y avisa cuando entregues."><sd-help topic="orders" /></sd-page-header>
 
     <sd-list-toolbar [(search)]="query" [count]="rows().length ? filtered().length : undefined" countLabel="órdenes"
-      searchPlaceholder="Empresa, folio o título…" searchLabel="Buscar órdenes" />
+      searchPlaceholder="Empresa, folio o título…" searchLabel="Buscar órdenes">
+      <div toolbarFilters class="flex flex-wrap gap-2" role="group" aria-label="Filtrar por estado">
+        @for (f of filters; track f.id) {
+          <button type="button" (click)="filter.set(f.id)" [attr.aria-pressed]="filter() === f.id"
+            class="rounded-full px-3 py-1.5 text-sm font-medium ring-1 ring-inset transition-colors"
+            [class]="filter() === f.id ? 'bg-primary-600 text-white ring-primary-600' : 'bg-white text-slate-600 ring-slate-300 hover:bg-slate-50'">
+            {{ f.label }} <span class="tabular opacity-80">{{ counts()[f.id] }}</span>
+          </button>
+        }
+      </div>
+    </sd-list-toolbar>
 
     @if (list.isLoading() && !list.hasValue()) {
       <div class="space-y-px overflow-hidden rounded-[var(--radius-card)] border border-slate-200">
@@ -28,9 +38,9 @@ import { filterByQuery } from '../../core/search';
         <svg emptyIcon lucidePackage size="22"></svg>
       </sd-empty-state>
     } @else if (filtered().length === 0) {
-      <sd-empty-state title="Sin resultados" [description]="'Ninguna orden coincide con «' + query() + '».'">
+      <sd-empty-state title="Sin resultados" [description]="query().trim() ? 'Ninguna orden coincide con «' + query() + '».' : 'No tienes órdenes en este filtro.'">
         <svg emptyIcon lucidePackage size="22"></svg>
-        <button emptyAction class="mt-4 text-sm font-medium text-primary-700 hover:underline" type="button" (click)="query.set('')">Limpiar búsqueda</button>
+        <button emptyAction class="mt-4 text-sm font-medium text-primary-700 hover:underline" type="button" (click)="query.set(''); filter.set('todas')">Ver todas</button>
       </sd-empty-state>
     } @else {
       <sd-record-list>
@@ -42,6 +52,11 @@ import { filterByQuery } from '../../core/search';
             [title]="o.purchase_request?.title ?? o.folio"
             [meta]="'Recibida el ' + (o.created_at | sdDate)"
           >
+            @if (due(o); as d) {
+              <span rowMeta class="font-medium" [class]="late(o) ? 'text-danger-600' : 'text-slate-500'">
+                {{ late(o) ? 'Atrasada · debía entregarse el ' : 'Entrega comprometida: ' }}{{ d | sdDate }}
+              </span>
+            }
             <div rowTrailing class="flex items-center gap-2">
               <span class="tabular text-sm font-semibold text-navy-900">{{ o.total | money }}</span>
               @if (o.status === 'issued') {
@@ -62,7 +77,14 @@ export class OrdersPage {
   protected readonly list = rxResource({ stream: () => this.api.list() });
   protected readonly rows = computed(() => this.list.value()?.data ?? []);
   protected readonly query = signal('');
+  protected readonly filters = ORDER_FILTERS;
+  protected readonly filter = signal<OrderFilter>('todas');
+  protected readonly counts = computed(() => Object.fromEntries(
+    ORDER_FILTERS.map((f) => [f.id, this.rows().filter((o) => orderMatchesFilter(o, f.id)).length]),
+  ) as Record<OrderFilter, number>);
   protected readonly filtered = computed(() =>
-    filterByQuery(this.rows(), this.query(), (o) => [o.company?.name, o.folio, o.purchase_request?.title]),
+    filterByQuery(this.rows().filter((o) => orderMatchesFilter(o, this.filter())), this.query(), (o) => [o.company?.name, o.folio, o.purchase_request?.title]),
   );
+  protected due(o: SupplierOrder) { return promisedAt(o)?.toISOString() ?? null; }
+  protected late(o: SupplierOrder) { return isLate(o); }
 }
