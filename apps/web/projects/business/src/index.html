@@ -14,7 +14,6 @@
         if (p.theme === 'dark' || (p.theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)) c.add('dark');
         if (p.textSize === 'large') c.add('text-large');
         if (p.textSize === 'xlarge') c.add('text-xlarge');
-        if (p.reduceMotion) c.add('reduce-motion');
       } catch (e) {}
     })();
   </script>

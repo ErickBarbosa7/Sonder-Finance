@@ -3,10 +3,13 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Suppliers\Actions\InviteSupplier;
+use App\Domain\Suppliers\Actions\RespondConnectionRequest;
 use App\Domain\Suppliers\Actions\ManageCompanySupplier;
 use App\Domain\Suppliers\Actions\OnboardSupplier;
 use App\Http\Requests\Suppliers\OnboardSupplierRequest;
 use App\Domain\Suppliers\Enums\LinkStatus;
+use App\Domain\Suppliers\Enums\SupplierCategory;
+use App\Domain\Suppliers\Models\CompanySupplier;
 use App\Domain\Suppliers\Models\Supplier;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\SupplierResource;
@@ -32,7 +35,8 @@ class CompanySupplierController extends Controller
             ->where(fn ($q) => $q->where('has_portal', true)->orWhereHas('companies', fn ($c) => $c->where('companies.id', $companyId))) // 012 · RN-2
             ->with(['companies' => fn ($q) => $q->where('companies.id', $companyId)])
             ->when($request->input('search'), fn (Builder $q, string $s) => $q->where(fn ($w) => $w
-                ->where('name', 'ilike', "%{$s}%")->orWhere('legal_name', 'ilike', "%{$s}%")->orWhere('city', 'ilike', "%{$s}%")))
+                ->where('name', 'ilike', "%{$s}%")->orWhere('legal_name', 'ilike', "%{$s}%")->orWhere('city', 'ilike', "%{$s}%")
+                ->orWhereRaw('categories::text ilike ?', ["%{$s}%"]))) // 030: también por categoría propia
             ->when($request->input('category'), fn (Builder $q, string $c) => $q->whereJsonContains('categories', $c))
             ->orderBy('name')
             ->paginate(24);
@@ -56,6 +60,7 @@ class CompanySupplierController extends Controller
 
         $suppliers = $this->current->require()->suppliers()
             ->where('company_supplier.status', '!=', LinkStatus::Removed->value) // 016 · CA-3
+            ->where('company_supplier.status', '!=', LinkStatus::Requested->value) // 028: las solicitudes tienen su propia lista
             ->when($request->input('status'), fn ($q, $s) => $q->where('company_supplier.status', $s))
             ->orderBy('name')
             ->get()
@@ -118,5 +123,35 @@ class CompanySupplierController extends Controller
         $invite->handle($this->current->require(), $supplier, $request->user());
 
         return response()->json(['message' => "Invitación enviada a {$supplier->name}."], 201);
+    }
+
+    /** Spec 028 · CA-4: solicitudes de proveedores que esperan respuesta. */
+    public function requests(): JsonResponse
+    {
+        $links = CompanySupplier::with('supplier')->where('company_id', $this->current->require()->id)
+            ->where('status', LinkStatus::Requested->value)->orderBy('invited_at')->get();
+
+        return response()->json(['data' => $links->map(fn (CompanySupplier $l) => [
+            'id' => $l->id,
+            'message' => $l->request_message,
+            'sent_at' => $l->invited_at?->toIso8601String(),
+            'supplier' => [
+                'id' => $l->supplier->id, 'name' => $l->supplier->name, 'city' => $l->supplier->city, 'description' => $l->supplier->description,
+                'categories' => collect($l->supplier->categories)->map(fn (string $c) => ['value' => $c, 'label' => SupplierCategory::tryFrom($c)?->label() ?? $c])->all(),
+            ],
+        ])->values()]);
+    }
+
+    /** CA-5, CA-6: admin y comprador responden. */
+    public function respond(Request $request, int $link, string $decision, RespondConnectionRequest $respond): JsonResponse
+    {
+        abort_unless($request->user()?->hasAnyRole(['admin', 'buyer']), 403);
+        $company = $this->current->require();
+        $model = $decision === 'accept' ? $respond->accept($company, $link) : $respond->reject($company, $link);
+
+        return response()->json([
+            'data' => ['id' => $model->id, 'status' => $model->status->value],
+            'message' => $decision === 'accept' ? "{$model->supplier->name} ya es tu proveedor." : 'Rechazamos la solicitud.',
+        ]);
     }
 }

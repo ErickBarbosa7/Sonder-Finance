@@ -1,18 +1,13 @@
 import { Routes } from '@angular/router';
-import { authGuard, guestGuard } from 'ui';
-
-const PRODUCT = { product: 'Suppliers' };
+import { authGuard, landingRedirect } from 'ui';
 
 export const routes: Routes = [
   { path: 'entrar', title: 'Entrando · Sonder', loadComponent: () => import('./core/auth-pages').then((m) => m.HandoffPage) },
-  { path: 'login', title: 'Iniciar sesión · Sonder', canActivate: [guestGuard], data: PRODUCT,
-    loadComponent: () => import('./core/auth-pages').then((m) => m.LoginPage) },
-  { path: 'registro', title: 'Registro de proveedor · Sonder', canActivate: [guestGuard],
-    loadComponent: () => import('./features/register/register-page').then((m) => m.RegisterPage) },
-  { path: 'recuperar', title: 'Recuperar acceso · Sonder', canActivate: [guestGuard],
-    loadComponent: () => import('./core/auth-pages').then((m) => m.ForgotPage) },
-  { path: 'restablecer', title: 'Nueva contraseña · Sonder',
-    loadComponent: () => import('./core/auth-pages').then((m) => m.ResetPage) },
+  // Spec 029: el acceso y el registro viven en el modal de la landing; estas rutas solo redirigen.
+  { path: 'login', canActivate: [landingRedirect('suppliers', 'entrar')], children: [] },
+  { path: 'registro', canActivate: [landingRedirect('suppliers', 'crear')], children: [] },
+  { path: 'recuperar', canActivate: [landingRedirect('suppliers', 'recuperar')], children: [] },
+  { path: 'restablecer', canActivate: [landingRedirect('suppliers', 'restablecer')], children: [] },
   {
     path: '',
     canActivate: [authGuard],
@@ -25,7 +20,11 @@ export const routes: Routes = [
       { path: 'rfqs/:id', title: 'Cotizar · Sonder', loadComponent: () => import('./features/rfqs/rfq-page').then((m) => m.RfqPage) },
       { path: 'ordenes', title: 'Órdenes de compra · Sonder', loadComponent: () => import('./features/orders/orders-page').then((m) => m.OrdersPage) },
       { path: 'ordenes/:id', title: 'Orden de compra · Sonder', loadComponent: () => import('./features/orders/order-page').then((m) => m.OrderPage) },
-      { path: 'invitaciones', title: 'Empresas · Sonder', loadComponent: () => import('./features/portal/invitations-page').then((m) => m.InvitationsPage) },
+      { path: 'equipo', title: 'Equipo · Sonder', loadComponent: () => import('./features/team/team-page').then((m) => m.TeamPage) },
+      { path: 'clientes', title: 'Clientes · Sonder', loadComponent: () => import('./features/portal/clients-page').then((m) => m.ClientsPage) },
+      { path: 'clientes/:id', title: 'Cliente · Sonder', loadComponent: () => import('./features/portal/client-page').then((m) => m.ClientPage) },
+      // Los avisos y correos anteriores apuntan a /invitaciones.
+      { path: 'invitaciones', pathMatch: 'full', redirectTo: () => '/clientes?vista=invitaciones' },
       { path: 'perfil', title: 'Perfil · Sonder', loadComponent: () => import('./features/portal/profile-page').then((m) => m.ProfilePage) },
     ],
   },

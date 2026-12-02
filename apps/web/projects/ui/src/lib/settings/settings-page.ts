@@ -58,21 +58,6 @@ import { PreferencesStore, TextSize, ThemePref } from './preferences';
           </div>
         </section>
 
-        <!-- Movimiento (CA-4) -->
-        <section class="rounded-[var(--radius-card)] border border-slate-200 bg-white p-5">
-          <label class="flex cursor-pointer items-start justify-between gap-4">
-            <span>
-              <span class="block text-base font-semibold text-navy-900">Reducir animaciones</span>
-              <span class="mt-0.5 block text-sm text-slate-500">Quita movimientos y transiciones. Útil si te marean o distraen.</span>
-            </span>
-            <span class="relative mt-1 inline-flex shrink-0">
-              <input type="checkbox" role="switch" class="peer sr-only" [checked]="prefs().reduceMotion" (change)="store.set('reduceMotion', !prefs().reduceMotion)" />
-              <span class="h-6 w-11 rounded-full bg-slate-300 transition-colors peer-checked:bg-primary-600 peer-focus-visible:ring-2 peer-focus-visible:ring-primary-600 peer-focus-visible:ring-offset-2" aria-hidden="true"></span>
-              <span class="absolute left-0.5 top-0.5 size-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5" aria-hidden="true"></span>
-            </span>
-          </label>
-        </section>
-
         <div class="flex flex-wrap gap-3">
           <button type="button" (click)="resetHelp()" class="inline-flex h-10 items-center rounded-lg border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 hover:bg-slate-50">
             Volver a ver las ayudas

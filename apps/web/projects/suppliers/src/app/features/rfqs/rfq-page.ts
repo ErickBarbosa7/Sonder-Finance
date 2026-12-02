@@ -3,10 +3,11 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
-import { LucideArrowLeft, LucideCalendarClock, LucidePartyPopper, LucideSend } from '@lucide/angular';
-import {
-  MoneyPipe, RelativePipe, SdButton, SdCard, SdDatePipe, SdEmptyState, SdField, SdInput, SdModal, SdSkeleton, ToastService, toApiError, SdHelp, SdTerm, SdSelect, SelectOption } from 'ui';
+import { LucideCalendarClock, LucidePartyPopper, LucidePencil, LucideSend } from '@lucide/angular';
+import { MoneyPipe, RelativePipe, SdButton, SdCard, SdDatePipe, SdDetailFrame, SdEmptyState, SdField, SdInput, SdModal, SdSkeleton, ToastService, toApiError, SdHelp, SdTerm, SdSelect, SelectOption, SdCharCount } from 'ui';
 import { STATE_CLASS, SupplierRfqsApi, supplierRfqState } from './rfqs.api';
+import { QuoteDraft, clearDraft, loadDraft, saveDraft } from './quote-draft';
+import { buildSummary } from './quote-summary';
 
 const PAYMENT_PRESETS = ['Contado contra entrega', 'Anticipo 50% y resto contra entrega', 'Crédito 15 días', 'Crédito 30 días'];
 
@@ -19,37 +20,54 @@ function inDays(n: number) {
 @Component({
   selector: 'app-rfq-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SdSelect, SdTerm, SdHelp, FormsModule, RouterLink, SdCard, SdButton, SdSkeleton, SdEmptyState, SdField, SdInput, SdModal, MoneyPipe, SdDatePipe, RelativePipe,
-    LucideArrowLeft, LucideCalendarClock, LucideSend, LucidePartyPopper],
+  imports: [SdCharCount, SdSelect, SdTerm, SdHelp, FormsModule, RouterLink, SdCard, SdButton, SdDetailFrame, SdSkeleton, SdEmptyState, SdField, SdInput, SdModal, MoneyPipe, SdDatePipe, RelativePipe,
+    LucideCalendarClock, LucideSend, LucidePartyPopper, LucidePencil],
   template: `
-    <a routerLink="/rfqs" class="mb-4 inline-flex items-center gap-1 text-sm font-medium text-slate-500 hover:text-slate-800">
-      <svg lucideArrowLeft size="16" aria-hidden="true"></svg> Solicitudes de cotización
-    </a>
-
-    @if (res.isLoading() && !res.hasValue()) {
-      <sd-skeleton class="h-8 w-80" /><sd-skeleton class="mt-6 h-96 rounded-xl" />
-    } @else if (res.error()) {
-      <sd-card><sd-empty-state title="No encontramos esta solicitud" description="Puede que no te la hayan enviado a ti.">
-        <a sdButton variant="secondary" routerLink="/rfqs">Volver</a>
-      </sd-empty-state></sd-card>
-    } @else if (r(); as r) {
-      <header class="mb-6 flex flex-wrap items-start justify-between gap-4">
-        <div>
+    <sd-detail-frame backLabel="Cotizaciones" backPath="/rfqs">
+      <ng-container detailHeading>
+        @if (res.isLoading() && !res.hasValue()) {
+          <sd-skeleton class="h-7 w-72" />
+        } @else if (r(); as r) {
           <p class="text-sm font-semibold text-slate-500">{{ r.company.name }} · {{ r.folio }}</p>
           <h1 class="mt-1 text-2xl font-semibold tracking-tight text-navy-900">{{ r.request.title }}</h1>
           <p class="mt-1 flex items-center gap-1 text-sm" [class]="canQuote() ? 'font-medium text-orange-600' : 'text-slate-500'">
             <svg lucideCalendarClock size="15" aria-hidden="true"></svg>
             {{ r.accepting_quotes ? 'Fecha límite ' + (r.due_at | sdDate: true) + ' (' + (r.due_at | relative) + ')' : 'Cerró el ' + (r.due_at | sdDate: true) }}
           </p>
-        </div>
-        <span [class]="'rounded-full px-3 py-1 text-sm font-semibold ring-1 ring-inset ' + stateCls()">{{ state().label }}</span>
-        <sd-help topic="quote" />
-      </header>
+        }
+      </ng-container>
+      <ng-container detailActions>
+        @if (r(); as r) {
+          <span [class]="'rounded-full px-3 py-1 text-sm font-semibold ring-1 ring-inset ' + stateCls()">{{ state().label }}</span>
+          <sd-help topic="quote" />
+        }
+      </ng-container>
+
+    @if (res.isLoading() && !res.hasValue()) {
+      <sd-skeleton class="h-96 rounded-xl" />
+    } @else if (res.error()) {
+      <sd-card><sd-empty-state title="No encontramos esta solicitud" description="Puede que no te la hayan enviado a ti.">
+        <a sdButton variant="secondary" routerLink="/rfqs">Volver</a>
+      </sd-empty-state></sd-card>
+    } @else if (r(); as r) {
 
       @if (r.quotation?.captured && canQuote()) {
         <div class="mb-6 rounded-[var(--radius-card)] border border-primary-200 bg-primary-50 px-5 py-4 text-sm text-primary-900">
           <strong>{{ r.company.name }} anotó tu cotización por ti</strong> con lo que les diste por teléfono o correo.
           Revisa que los precios sean correctos. Si cambias algo, envíala de nuevo y se actualizará.
+        </div>
+      }
+
+      @if (draftRecovered() && editable()) {
+        <div class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-card)] border border-primary-200 bg-primary-50 px-5 py-4 text-sm text-primary-900" role="status">
+          <p><strong>Recuperamos tu borrador.</strong> Sigue donde lo dejaste; aún no se ha enviado nada.</p>
+          <button sdButton type="button" variant="ghost" size="sm" (click)="discardDraft()">Descartar borrador</button>
+        </div>
+      }
+
+      @if (r.quotation?.status === 'discarded') {
+        <div class="mb-6 rounded-[var(--radius-card)] border border-slate-200 bg-white px-5 py-4 text-sm text-slate-700">
+          <p><strong>No seleccionada.</strong> {{ r.company.name }} eligió otra propuesta esta vez. Gracias por participar.</p>
         </div>
       }
 
@@ -69,7 +87,7 @@ function inDays(n: number) {
       }
 
       <form (ngSubmit)="confirmOpen.set(true)" novalidate>
-        <sd-card title="Artículos" [subtitle]="canQuote() ? 'Escribe tu precio unitario sin IVA para cada artículo.' : ''" [padded]="false">
+        <sd-card title="Artículos" [subtitle]="editable() ? 'Escribe tu precio unitario sin IVA para cada artículo y, si hace falta, una nota por artículo.' : ''" [padded]="false">
           <div class="overflow-x-auto pt-3">
             <table class="w-full min-w-[560px] text-sm">
               <thead><tr class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
@@ -79,14 +97,24 @@ function inDays(n: number) {
               <tbody>
                 @for (item of r.request.items; track item.id) {
                   <tr class="border-t border-slate-100">
-                    <td class="px-4 py-3 font-medium text-slate-800">{{ item.description }}</td>
+                    <td class="px-4 py-3 font-medium text-slate-800">
+                      {{ item.description }}
+                      @if (editable()) {
+                        <label class="sr-only" [for]="'n' + item.id">Nota para {{ item.description }}</label>
+                        <input sdInput [id]="'n' + item.id" [name]="'n' + item.id" type="text" maxlength="200" class="mt-2 text-sm font-normal"
+                          placeholder="Marca, presentación o sustituto (opcional)"
+                          [ngModel]="itemNotes()[item.id] ?? ''" (ngModelChange)="setItemNote(item.id, $event)" />
+                      } @else if (quotedNote(item.id); as n) {
+                        <p class="mt-1 text-sm font-normal text-slate-500">{{ n }}</p>
+                      }
+                    </td>
                     <td class="px-4 py-3 text-right tabular text-slate-600">{{ +item.quantity }} {{ item.unit }}</td>
                     <td class="px-4 py-3 text-right">
-                      @if (canQuote()) {
+                      @if (editable()) {
                         <label class="sr-only" [for]="'p' + item.id">Precio de {{ item.description }}</label>
                         <div class="relative ml-auto w-36">
                           <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">$</span>
-                          <input sdInput [id]="'p' + item.id" type="number" min="0" step="0.01" inputmode="decimal" class="pl-7 text-right tabular"
+                          <input sdInput [id]="'p' + item.id" type="number" min="0" max="99999999" step="0.01" inputmode="decimal" class="pl-7 text-right tabular"
                             [ngModel]="prices()[item.id]" (ngModelChange)="setPrice(item.id, $event)" [name]="'p' + item.id"
                             [attr.aria-invalid]="submitted() && !(prices()[item.id] > 0)" />
                         </div>
@@ -94,7 +122,7 @@ function inDays(n: number) {
                         <span class="tabular">{{ quotedPrice(item.id) | money }}</span>
                       }
                     </td>
-                    <td class="px-4 py-3 text-right font-medium tabular">{{ (+item.quantity * (canQuote() ? (prices()[item.id] || 0) : +quotedPrice(item.id))) | money }}</td>
+                    <td class="px-4 py-3 text-right font-medium tabular">{{ (+item.quantity * (editable() ? (prices()[item.id] || 0) : +quotedPrice(item.id))) | money }}</td>
                   </tr>
                 }
               </tbody>
@@ -107,24 +135,25 @@ function inDays(n: number) {
           </dl>
         </sd-card>
 
-        @if (canQuote()) {
+        @if (editable()) {
           <sd-card class="mt-6" title="Condiciones">
             <div class="grid gap-5 sm:grid-cols-2">
               <sd-field label="IVA" for="tax" hint="Casi siempre es 16%.">
-                <sd-select inputId="tax" name="tax" [ngModel]="taxRate()" (ngModelChange)="taxRate.set(+$event)" [options]="ivaOptions" />
+                <sd-select inputId="tax" name="tax" [ngModel]="taxRate()" (ngModelChange)="taxRate.set(+$event); touch()" [options]="ivaOptions" />
               </sd-field>
               <sd-field label="Tiempo de entrega (días)" for="days" [required]="true" [error]="fieldErr('delivery_days')">
-                <input sdInput id="days" name="days" type="number" min="0" max="365" [(ngModel)]="deliveryDays" />
+                <input sdInput id="days" name="days" type="number" min="0" max="365" [ngModel]="deliveryDays()" (ngModelChange)="deliveryDays.set($event); touch()" />
               </sd-field>
               <sd-field label="Condiciones de pago" for="terms" [required]="true" [error]="fieldErr('payment_terms')">
-                <input sdInput id="terms" name="terms" list="terms-list" [(ngModel)]="paymentTerms" />
+                <input sdInput id="terms" name="terms" list="terms-list" maxlength="120" [ngModel]="paymentTerms()" (ngModelChange)="paymentTerms.set($event); touch()" />
                 <datalist id="terms-list">@for (p of presets; track p) { <option [value]="p"></option> }</datalist>
               </sd-field>
               <sd-field label="Vigencia de la cotización" for="valid" [required]="true" [error]="fieldErr('valid_until')">
-                <input sdInput id="valid" name="valid" type="date" [(ngModel)]="validUntil" />
+                <input sdInput id="valid" name="valid" type="date" [ngModel]="validUntil()" (ngModelChange)="validUntil.set($event); touch()" />
               </sd-field>
               <sd-field class="sm:col-span-2" label="Notas para el cliente" for="qnotes" hint="Opcional. Ej. flete incluido, marca, garantía.">
-                <textarea sdInput id="qnotes" name="qnotes" rows="2" [(ngModel)]="notes"></textarea>
+                <textarea sdInput id="qnotes" name="qnotes" rows="2" maxlength="1000" [ngModel]="notes()" (ngModelChange)="notes.set($event); touch()"></textarea>
+                <sd-char-count [value]="notes()" [max]="1000" />
               </sd-field>
             </div>
           </sd-card>
@@ -132,31 +161,51 @@ function inDays(n: number) {
           @if (formError()) { <p class="mt-4 rounded-lg bg-danger-50 px-4 py-3 text-sm text-danger-800" role="alert">{{ formError() }}</p> }
 
           <div class="mt-6 flex flex-wrap justify-end gap-3">
-            <button sdButton type="button" variant="ghost" (click)="declineOpen.set(true)">No puedo cotizar</button>
+            @if (editing()) {
+              <button sdButton type="button" variant="ghost" (click)="cancelEdit()">Cancelar cambios</button>
+            } @else {
+              <button sdButton type="button" variant="ghost" (click)="declineOpen.set(true)">No puedo cotizar</button>
+            }
             <button sdButton type="submit" size="lg"><svg lucideSend size="16" aria-hidden="true"></svg> Revisar y enviar</button>
           </div>
         } @else if (r.quotation; as q) {
           <sd-card class="mt-6" title="Tus condiciones">
+            @if (q.revised_at) { <p class="mb-3 text-sm text-slate-500">Corregida el {{ q.revised_at | sdDate: true }}.</p> }
             <dl class="grid gap-4 text-sm sm:grid-cols-3">
               <div><dt class="text-slate-500">Entrega</dt><dd class="font-medium">{{ q.delivery_days }} días</dd></div>
               <div><dt class="text-slate-500">Pago</dt><dd class="font-medium">{{ q.payment_terms }}</dd></div>
               <div><dt class="inline-flex items-center gap-1 text-slate-500">Vigencia <sd-term term="vigencia" /></dt><dd class="font-medium">{{ q.valid_until | sdDate }}</dd></div>
             </dl>
             @if (q.notes) { <p class="mt-3 text-sm text-slate-600">“{{ q.notes }}”</p> }
+            @if (q.can_revise) {
+              <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
+                <p class="text-sm text-slate-500">Puedes corregir precios o condiciones hasta la fecha límite. {{ r.company.name }} verá que la corregiste.</p>
+                <button sdButton type="button" variant="secondary" (click)="startEdit()"><svg lucidePencil size="16" aria-hidden="true"></svg> Corregir cotización</button>
+              </div>
+            }
           </sd-card>
         }
       </form>
 
-      <sd-modal title="¿Enviar cotización?" description="Una vez enviada no podrás modificarla." [(open)]="confirmOpen">
+      <sd-modal [title]="editing() ? 'Resumen de tu corrección' : 'Resumen de tu cotización'"
+        [description]="'Revisa los datos antes de enviarlos a ' + r.company.name + '. Podrás corregirlos hasta la fecha límite.'" [(open)]="confirmOpen">
         <dl class="space-y-2 text-sm">
-          <div class="flex justify-between"><dt class="text-slate-500">Cliente</dt><dd class="font-medium">{{ r.company.name }}</dd></div>
-          <div class="flex justify-between"><dt class="text-slate-500">Entrega</dt><dd class="font-medium">{{ deliveryDays }} días</dd></div>
-          <div class="flex justify-between"><dt class="text-slate-500">Pago</dt><dd class="font-medium">{{ paymentTerms }}</dd></div>
-          <div class="flex justify-between border-t border-slate-200 pt-2 text-base font-semibold"><dt>Total con IVA</dt><dd class="tabular">{{ totals().total | money }}</dd></div>
+          @for (row of summary(); track row.label) {
+            <div class="flex justify-between gap-4" [class]="row.strong ? 'border-t border-slate-200 pt-2 text-base font-semibold' : ''">
+              <dt [class]="row.strong ? '' : 'text-slate-500'">{{ row.label }}</dt>
+              <dd class="text-right" [class]="row.kind === 'money' ? 'tabular' : 'font-medium'">
+                @switch (row.kind) {
+                  @case ('money') { {{ +row.value | money }} }
+                  @case ('date') { {{ $any(row.value) | sdDate }} }
+                  @default { {{ row.value }} }
+                }
+              </dd>
+            </div>
+          }
         </dl>
         <ng-container modalActions>
           <button sdButton variant="secondary" type="button" (click)="confirmOpen.set(false)">Revisar</button>
-          <button sdButton type="button" [loading]="busy()" (click)="submit()">Enviar cotización</button>
+          <button sdButton type="button" [loading]="busy()" (click)="submit()">{{ editing() ? 'Enviar corrección' : 'Enviar cotización' }}</button>
         </ng-container>
       </sd-modal>
 
@@ -167,6 +216,7 @@ function inDays(n: number) {
         </ng-container>
       </sd-modal>
     }
+    </sd-detail-frame>
   `,
 })
 export class RfqPage {
@@ -180,14 +230,18 @@ export class RfqPage {
   protected readonly state = computed(() => supplierRfqState(this.r()!));
   protected readonly stateCls = computed(() => STATE_CLASS[this.state().tone]);
   protected readonly canQuote = computed(() => this.state().tone === 'action');
+  /** 021 · CA-5: corrección voluntaria de una cotización ya enviada. */
+  protected readonly editing = signal(false);
+  protected readonly editable = computed(() => this.canQuote() || this.editing());
 
   protected readonly presets = PAYMENT_PRESETS;
   protected readonly prices = signal<Record<number, number>>({});
+  protected readonly itemNotes = signal<Record<number, string>>({});
   protected readonly taxRate = signal(16);
-  protected deliveryDays: number | null = 3;
-  protected paymentTerms = PAYMENT_PRESETS[0]!;
-  protected validUntil = inDays(15);
-  protected notes = '';
+  protected readonly deliveryDays = signal<number | null>(3);
+  protected readonly paymentTerms = signal(PAYMENT_PRESETS[0]!);
+  protected readonly validUntil = signal(inDays(15));
+  protected readonly notes = signal('');
 
   protected readonly submitted = signal(false);
   protected readonly confirmOpen = signal(false);
@@ -195,30 +249,85 @@ export class RfqPage {
   protected readonly busy = signal(false);
   protected readonly formError = signal<string | null>(null);
   protected readonly serverErrors = signal<Record<string, string>>({});
+  protected readonly draftRecovered = signal(false);
+  private readonly dirty = signal(false);
+  private loadedFor: number | null = null;
 
   protected readonly totals = computed(() => {
     const r = this.r();
     if (!r) return { subtotal: 0, tax: 0, total: 0 };
-    if (r.quotation && !this.canQuote()) return { subtotal: +r.quotation.subtotal, tax: +r.quotation.tax, total: +r.quotation.total };
+    if (r.quotation && !this.editable()) return { subtotal: +r.quotation.subtotal, tax: +r.quotation.tax, total: +r.quotation.total };
     const subtotal = r.request.items.reduce((s, i) => s + +i.quantity * (this.prices()[i.id] || 0), 0);
     const tax = Math.round(subtotal * this.taxRate()) / 100;
     return { subtotal, tax, total: subtotal + tax };
   });
 
+  protected readonly summary = computed(() => buildSummary({
+    ...this.totals(), taxRate: this.taxRate(), deliveryDays: this.deliveryDays(), paymentTerms: this.paymentTerms(), validUntil: this.validUntil(),
+  }));
+
   constructor() {
     effect(() => {
-      const q = this.r()?.quotation;
+      const r = this.r();
+      if (!r || this.loadedFor === r.id) return;
+      this.loadedFor = r.id;
+      const q = r.quotation;
       if (q) this.taxRate.set(+q.tax_rate);
-      if (q?.captured) { // 012 · CA-5: precarga lo que capturó el cliente para que solo corrija.
-        this.prices.set(Object.fromEntries(q.items.map((i) => [i.purchase_request_item_id, +i.unit_price])));
-        this.deliveryDays = q.delivery_days;
-        this.paymentTerms = q.payment_terms;
-        this.validUntil = q.valid_until;
+      if (q?.captured) this.prefill(); // 012 · CA-5: precarga lo que capturó el cliente para que solo corrija.
+      if (this.canQuote()) { // 021 · CA-2: recupera el borrador guardado en este dispositivo.
+        const d = loadDraft(r.id);
+        if (d) { this.applyDraft(d); this.draftRecovered.set(true); }
       }
+    });
+    effect(() => { // 021 · CA-2: guarda el borrador mientras se edita.
+      const r = this.r();
+      const draft = this.currentDraft();
+      if (r && this.editable() && this.dirty()) saveDraft(r.id, draft);
     });
   }
 
-  protected setPrice(id: number, v: number | null) { this.prices.update((p) => ({ ...p, [id]: Number(v) || 0 })); }
+  private currentDraft(): QuoteDraft {
+    return {
+      prices: this.prices(), itemNotes: this.itemNotes(), taxRate: this.taxRate(), deliveryDays: this.deliveryDays(),
+      paymentTerms: this.paymentTerms(), validUntil: this.validUntil(), notes: this.notes(),
+    };
+  }
+
+  private applyDraft(d: QuoteDraft) {
+    this.prices.set(d.prices); this.itemNotes.set(d.itemNotes); this.taxRate.set(d.taxRate);
+    this.deliveryDays.set(d.deliveryDays); this.paymentTerms.set(d.paymentTerms); this.validUntil.set(d.validUntil); this.notes.set(d.notes);
+  }
+
+  private prefill() {
+    const q = this.r()?.quotation;
+    if (!q) return;
+    this.prices.set(Object.fromEntries(q.items.map((i) => [i.purchase_request_item_id, +i.unit_price])));
+    this.itemNotes.set(Object.fromEntries(q.items.filter((i) => i.notes).map((i) => [i.purchase_request_item_id, i.notes!])));
+    this.taxRate.set(+q.tax_rate);
+    this.deliveryDays.set(q.delivery_days);
+    this.paymentTerms.set(q.payment_terms);
+    this.validUntil.set(q.valid_until);
+    this.notes.set(q.notes ?? '');
+  }
+
+  protected touch() { this.dirty.set(true); }
+
+  protected startEdit() { this.prefill(); this.dirty.set(false); this.serverErrors.set({}); this.formError.set(null); this.editing.set(true); }
+  protected cancelEdit() { this.editing.set(false); this.dirty.set(false); const id = this.r()?.id; if (id) clearDraft(id); }
+
+  protected discardDraft() {
+    const r = this.r();
+    if (r) clearDraft(r.id);
+    this.dirty.set(false);
+    this.draftRecovered.set(false);
+    this.prices.set({}); this.itemNotes.set({}); this.taxRate.set(16); this.deliveryDays.set(3);
+    this.paymentTerms.set(PAYMENT_PRESETS[0]!); this.validUntil.set(inDays(15)); this.notes.set('');
+    if (r?.quotation?.captured) this.prefill();
+  }
+
+  protected setPrice(id: number, v: number | null) { this.prices.update((p) => ({ ...p, [id]: Number(v) || 0 })); this.touch(); }
+  protected setItemNote(id: number, v: string) { this.itemNotes.update((n) => ({ ...n, [id]: v })); this.touch(); }
+  protected quotedNote(itemId: number) { return this.r()?.quotation?.items.find((i) => i.purchase_request_item_id === itemId)?.notes ?? null; }
   protected quotedPrice(itemId: number) { return this.r()?.quotation?.items.find((i) => i.purchase_request_item_id === itemId)?.unit_price ?? '0'; }
   protected fieldErr(k: string) { return this.serverErrors()[k] ?? null; }
 
@@ -237,14 +346,21 @@ export class RfqPage {
     try {
       await firstValueFrom(this.api.submit(r.id, {
         tax_rate: this.taxRate(),
-        delivery_days: Number(this.deliveryDays ?? 0),
-        payment_terms: this.paymentTerms.trim(),
-        valid_until: this.validUntil,
-        notes: this.notes.trim() || undefined,
-        items: r.request.items.map((i) => ({ purchase_request_item_id: i.id, unit_price: this.prices()[i.id]! })),
+        delivery_days: Number(this.deliveryDays() ?? 0),
+        payment_terms: this.paymentTerms().trim(),
+        valid_until: this.validUntil(),
+        notes: this.notes().trim() || undefined,
+        items: r.request.items.map((i) => ({
+          purchase_request_item_id: i.id, unit_price: this.prices()[i.id]!, notes: this.itemNotes()[i.id]?.trim() || undefined,
+        })),
       }));
+      const wasEditing = this.editing();
+      clearDraft(r.id);
+      this.dirty.set(false);
+      this.draftRecovered.set(false);
+      this.editing.set(false);
       this.confirmOpen.set(false);
-      this.toast.success(`Cotización enviada a ${r.company.name}. Te avisaremos el resultado.`);
+      this.toast.success(wasEditing ? `Corrección enviada a ${r.company.name}.` : `Cotización enviada a ${r.company.name}. Te avisaremos el resultado.`);
       this.res.reload();
     } catch (e) {
       const err = toApiError(e);

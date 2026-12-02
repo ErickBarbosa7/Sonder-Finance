@@ -31,9 +31,12 @@ class SubmitQuotation
             abort_unless($rfq->status === RfqStatus::Open, 409, 'Esta solicitud de cotización ya no está abierta.'); // CA-6
             abort_if($existing !== null, 409, 'Este proveedor ya tiene una cotización en esta solicitud.');     // CA-5, RN-1
         } else {
-            $correcting = $existing?->captured_by_id !== null && $rfq->status === RfqStatus::Open;
+            // 021 · CA-5: el proveedor corrige su cotización mientras siga abierta y antes de la fecha límite;
+            // una capturada por compras se puede corregir mientras la RFQ esté abierta (012 · CA-5).
+            $correcting = $existing !== null && $existing->status === QuotationStatus::Submitted
+                && ($existing->captured_by_id !== null ? $rfq->status === RfqStatus::Open : $rfq->isAcceptingQuotes());
             abort_unless($correcting || $rfq->isAcceptingQuotes(), 409, 'La fecha límite para cotizar ya pasó.');
-            abort_if($existing !== null && ! $correcting, 409, 'Ya enviaste una cotización para esta solicitud.');
+            abort_if($existing !== null && ! $correcting, 409, 'Ya no puedes modificar tu cotización para esta solicitud.');
         }
 
         $requestItems = $rfq->purchaseRequest()->firstOrFail()->items()->get()->keyBy('id');
@@ -49,15 +52,11 @@ class SubmitQuotation
         $tax = round($subtotal * $taxRate / 100, 2);
 
         $quotation = DB::transaction(function () use ($rfq, $supplier, $by, $data, $requestItems, $prices, $subtotal, $taxRate, $tax, $existing, $capture) {
-            if ($existing !== null) { // corrección del proveedor sobre una captura
-                $existing->items()->delete();
-                $existing->delete();
-            }
             $file = $capture['file'] ?? null;
             $attachment = $file !== null
                 ? ['attachment_path' => $file->store("quotations/{$rfq->company_id}", 'local'), 'attachment_name' => $file->getClientOriginalName()]
                 : [];
-            $q = $rfq->quotations()->create([
+            $fields = [
                 ...$attachment,
                 'supplier_id' => $supplier->id,
                 'submitted_by' => $by->id,
@@ -72,7 +71,14 @@ class SubmitQuotation
                 'payment_terms' => $data['payment_terms'],
                 'valid_until' => $data['valid_until'],
                 'notes' => $data['notes'] ?? null,
-            ]);
+            ];
+            if ($existing !== null) { // corrección del proveedor: se actualiza en sitio, conserva el id; al corregir deja de ser captura
+                $existing->items()->delete();
+                $existing->update([...$fields, 'revised_at' => now()]);
+                $q = $existing;
+            } else {
+                $q = $rfq->quotations()->create($fields);
+            }
             foreach ($requestItems as $item) {
                 $q->items()->create([
                     'purchase_request_item_id' => $item->id,
@@ -88,7 +94,7 @@ class SubmitQuotation
                 $rfq->recordStatus(RfqStatus::Open, RfqStatus::Open, $by, "Capturó la cotización de {$supplier->name} · {$capture['source']->label()}"
                     .($rfq->isAcceptingQuotes() ? '.' : ' (después de la fecha límite).'));
             } elseif ($existing !== null) {
-                $rfq->recordStatus(RfqStatus::Open, RfqStatus::Open, $by, "{$supplier->name} corrigió la cotización que capturó compras.");
+                $rfq->recordStatus(RfqStatus::Open, RfqStatus::Open, $by, "{$supplier->name} corrigió su cotización.");
             }
 
             return $q;
@@ -100,7 +106,7 @@ class SubmitQuotation
         $creator = $rfq->creator()->first();
         $creator?->notify((new AppNotification(
             'quotation_received',
-            "{$supplier->name} envió su cotización ({$rfq->folio})",
+            $existing !== null ? "{$supplier->name} corrigió su cotización ({$rfq->folio})" : "{$supplier->name} envió su cotización ({$rfq->folio})",
             ['Total: $'.number_format((float) $quotation->total, 2).' MXN · entrega en '.$quotation->delivery_days.' días.'],
             AppNotification::BUSINESS, "/cotizaciones/{$rfq->id}", $rfq->company_id,
         ))->withMail('Comparar cotizaciones'));

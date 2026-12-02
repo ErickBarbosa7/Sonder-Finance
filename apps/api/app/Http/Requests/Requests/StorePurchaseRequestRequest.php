@@ -31,7 +31,7 @@ class StorePurchaseRequestRequest extends FormRequest
             'items.*.description' => ['required', 'string', 'max:200'],
             'items.*.quantity' => ['required', 'numeric', 'gt:0', 'max:9999999'],
             'items.*.unit' => ['required', 'string', 'max:20'],
-            'items.*.estimated_unit_price' => ['nullable', 'numeric', 'gte:0'],
+            'items.*.estimated_unit_price' => ['nullable', 'numeric', 'decimal:0,2', 'gte:0', 'max:99999999'],
             // Spec 015: capturar a nombre de otra persona.
             'requester_id' => ['nullable', 'integer', 'prohibits:requester_name'],
             'requester_name' => ['nullable', 'string', 'max:120'],

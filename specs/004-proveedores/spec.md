@@ -2,6 +2,8 @@
 
 **Estado:** Hecha · **Apps:** Suppliers, Business · **Depende de:** 001
 
+> **Actualizado por la spec 029:** el acceso (entrar, crear cuenta y recuperar contraseña) ahora vive en un solo modal de la landing. El registro público de proveedor (CA-1) ahora se hace en el modal, en tres pasos.
+
 ## Historias de usuario
 - Como proveedor, quiero registrarme gratis y completar mi perfil.
 - Como comprador, quiero buscar proveedores en el directorio e invitarlos.

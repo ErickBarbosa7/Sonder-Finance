@@ -42,4 +42,33 @@ Entonces <resultado observable>
 | 018 | [Landing pública](018-landing/spec.md) | Landing | Hecha |
 | 019 | [Registro de empresa y primeros pasos](019-registro-empresa/spec.md) | Landing, Business | Hecha |
 
+### Entregable 2 · Sonder Proveedores (web)
+Objetivo: llevar la app de proveedores al mismo nivel de UX que Business. Base ya lista: registro, invitaciones, cotizar, órdenes, ayuda (014), configuración (017), login único (018).
+
+| # | Spec | Apps | Estado |
+|---|------|------|-------|
+| 020 | [Inicio del proveedor](020-inicio-proveedor/spec.md) | Suppliers | Aprobada |
+| 021 | [Cotizar más fácil](021-cotizar-mejor/spec.md) | Suppliers | Aprobada |
+| 022 | [Órdenes y entregas del proveedor](022-ordenes-proveedor/spec.md) | Suppliers | Aprobada |
+| 023 | [Equipo del proveedor](023-equipo-proveedor/spec.md) | Suppliers | Hecha |
+| 024 | [Clientes del proveedor](024-clientes-proveedor/spec.md) | Suppliers | En progreso |
+| 026 | [Plantilla visual de Supplier](026-plantilla-proveedores/spec.md) | Suppliers, UI | En progreso |
+| 027 | [Mobile · Home del solicitante](027-mobile-home/spec.md) | Mobile | Hecha |
+| 028 | [Conexión empresa–proveedor en ambos sentidos](028-conexion-bidireccional/spec.md) | Suppliers, Business, API | En progreso |
+| 029 | [Acceso único en el modal de la landing](029-acceso-unico-modal/spec.md) | Landing, Business, Suppliers | En progreso |
+| 030 | [Categorías propias](030-categorias-propias/spec.md) | Suppliers, Business, Landing, API | En progreso |
+| 031 | [Validación de campos](031-validacion-campos/spec.md) | Landing, Business, Suppliers, Mobile, API | Aprobada |
+
+Prioridad sugerida: 026 → 021 → 020 → 022 → 024 → 023 (la plantilla primero; cotizar alimenta el comparador de Business).
+
+026 fija la plantilla visual de Supplier: menú, listas, detalle y estados. 020–024 se construyen encima.
+
+### Rediseño de acceso
+
+| # | Spec | Apps | Estado |
+|---|------|------|-------|
+| 025 | [Rediseño editorial de landing y acceso](025-rediseno-acceso-landing/spec.md) | Landing | En progreso |
+
+Pendientes heredados que se cierran en este entregable: 014 · T6 (estados vacíos pantalla por pantalla) y 017 · T5 (revisión visual del modo oscuro).
+
 Plantilla: [`_template/spec.md`](_template/spec.md).

@@ -3,9 +3,7 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { LucideUserPlus, LucideUsers, LucideSearch } from '@lucide/angular';
-import {
-  AuthStore, CompanyRole, ROLE_LABELS, SdButton, SdCard, SdEmptyState, SdField, SdInput, SdModal, SdPageHeader, SdSkeleton, SdTable,
-  ToastService, toApiError, SdHelp, SdSelect, SelectOption } from 'ui';
+import { AuthStore, CompanyRole, ROLE_LABELS, SdButton, SdCard, SdEmptyState, SdField, SdInput, SdModal, SdPageHeader, SdSkeleton, SdTable, ToastService, toApiError, SdHelp, SdSelect, SelectOption, SdPersonName } from 'ui';
 import { CompanyUser, SettingsApi } from './settings.api';
 
 const ASSIGNABLE: CompanyRole[] = ['admin', 'buyer', 'requester'];
@@ -18,7 +16,7 @@ const ROLE_HINT: Record<string, string> = {
 @Component({
   selector: 'app-users-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SdSelect, SdHelp, ReactiveFormsModule, SdPageHeader, SdCard, SdButton, SdTable, SdSkeleton, SdEmptyState, SdModal, SdField, SdInput,
+  imports: [SdPersonName, SdSelect, SdHelp, ReactiveFormsModule, SdPageHeader, SdCard, SdButton, SdTable, SdSkeleton, SdEmptyState, SdModal, SdField, SdInput,
     LucideUserPlus, LucideUsers, LucideSearch],
   template: `
     <sd-page-header title="Usuarios" description="Personas de tu empresa, sus roles y departamento.">
@@ -31,7 +29,7 @@ const ROLE_HINT: Record<string, string> = {
         <label class="relative w-full max-w-xs">
           <span class="sr-only">Buscar usuario</span>
           <svg lucideSearch size="16" class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true"></svg>
-          <input sdInput type="search" class="pl-9" placeholder="Buscar por nombre o correo" (input)="search.set($any($event.target).value)" />
+          <input sdInput type="search" class="pl-9" placeholder="Buscar por nombre o correo" maxlength="100" (input)="search.set($any($event.target).value)" />
         </label>
         <p class="ml-auto text-sm text-slate-500 tabular">{{ filtered().length }} usuarios</p>
       </div>
@@ -93,10 +91,10 @@ const ROLE_HINT: Record<string, string> = {
     <sd-modal title="Invitar usuario" description="Recibirá un correo para crear su contraseña." [(open)]="inviteOpen">
       <form id="invite-form" [formGroup]="form" (ngSubmit)="invite()" class="space-y-4" novalidate>
         <sd-field label="Nombre completo" for="name" [required]="true" [error]="err('name')">
-          <input sdInput id="name" formControlName="name" autocomplete="off" />
+          <input sdInput sdPersonName id="name" formControlName="name" autocomplete="off" maxlength="120" />
         </sd-field>
         <sd-field label="Correo" for="email" [required]="true" [error]="err('email')">
-          <input sdInput id="email" type="email" formControlName="email" autocomplete="off" />
+          <input sdInput id="email" type="email" formControlName="email" autocomplete="off" maxlength="160" />
         </sd-field>
         <sd-field label="Departamento" for="department" [error]="err('department_id')">
           <sd-select inputId="department" formControlName="department_id" [options]="departmentOptions()" placeholder="Sin departamento" />

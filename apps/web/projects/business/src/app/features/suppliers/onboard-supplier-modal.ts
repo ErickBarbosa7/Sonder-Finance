@@ -1,26 +1,26 @@
 import { ChangeDetectionStrategy, Component, inject, input, model, output, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
-import { Category, RFC_PATTERN, SupplierProfile, SdButton, SdField, SdInput, SdModal, ToastService, toApiError } from 'ui';
+import { Category, RFC_PATTERN, SupplierProfile, SdButton, SdCategoryPicker, SdField, SdInput, SdModal, ToastService, toApiError, SdRfc, SdPersonName, SdPhone, PERSON_NAME_PATTERN, PHONE_PATTERN, MESSAGES } from 'ui';
 import { SuppliersApi } from './suppliers.api';
 
 /** Spec 010 · CA-1: la empresa da de alta a un proveedor y lo invita por correo. */
 @Component({
   selector: 'app-onboard-supplier-modal',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, SdModal, SdField, SdInput, SdButton],
+  imports: [SdRfc, SdPersonName, SdPhone, ReactiveFormsModule, SdModal, SdField, SdInput, SdButton, SdCategoryPicker],
   template: `
     <sd-modal [title]="editing() ? 'Editar proveedor' : 'Agregar proveedor'"
       [description]="editing() ? 'Si cambias el correo, le reenviamos la invitación a la nueva dirección.' : 'Le enviaremos un correo para que cree su contraseña. Podrás invitarlo a cotizar desde ahora.'" [(open)]="open">
       <form id="onboard-form" [formGroup]="form" (ngSubmit)="save()" class="space-y-4" novalidate>
         <sd-field label="Nombre comercial" for="s-name" [required]="true" [error]="err('name')">
-          <input sdInput id="s-name" formControlName="name" autocomplete="off" />
+          <input sdInput id="s-name" formControlName="name" autocomplete="off" maxlength="120" />
         </sd-field>
         <sd-field label="Razón social" for="s-legal" [required]="true" [error]="err('legal_name')">
-          <input sdInput id="s-legal" formControlName="legal_name" autocomplete="off" />
+          <input sdInput id="s-legal" formControlName="legal_name" autocomplete="off" maxlength="200" />
         </sd-field>
         <sd-field label="RFC" for="s-rfc" [required]="true" [error]="err('rfc')" hint="12 o 13 caracteres.">
-          <input sdInput id="s-rfc" formControlName="rfc" autocomplete="off" class="uppercase" maxlength="13" />
+          <input sdInput sdRfc id="s-rfc" formControlName="rfc" autocomplete="off" class="uppercase" maxlength="13" />
         </sd-field>
         @if (!editing()) {
           <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 p-3.5 hover:bg-slate-50 has-checked:border-primary-600 has-checked:bg-primary-50/60">
@@ -33,27 +33,21 @@ import { SuppliersApi } from './suppliers.api';
         }
         <div class="grid gap-4 sm:grid-cols-2">
           <sd-field label="Nombre del contacto" for="s-contact" [required]="!noAccess()" [error]="err('contact_name')">
-            <input sdInput id="s-contact" formControlName="contact_name" autocomplete="off" />
+            <input sdInput sdPersonName id="s-contact" formControlName="contact_name" autocomplete="off" maxlength="120" />
           </sd-field>
           <sd-field label="Correo del contacto" for="s-email" [required]="!noAccess()" [error]="err('email')">
-            <input sdInput id="s-email" type="email" formControlName="email" autocomplete="off" />
+            <input sdInput id="s-email" type="email" formControlName="email" autocomplete="off" maxlength="160" />
           </sd-field>
           <sd-field label="Teléfono" for="s-phone" [error]="err('phone')">
-            <input sdInput id="s-phone" type="tel" formControlName="phone" autocomplete="off" />
+            <input sdInput sdPhone id="s-phone" type="tel" formControlName="phone" autocomplete="off" placeholder="10 dígitos" />
           </sd-field>
           <sd-field label="Ciudad" for="s-city" [error]="err('city')">
-            <input sdInput id="s-city" formControlName="city" autocomplete="off" />
+            <input sdInput id="s-city" formControlName="city" autocomplete="off" maxlength="80" />
           </sd-field>
         </div>
         <fieldset>
           <legend class="mb-1.5 text-sm font-medium text-slate-800">Categorías <span class="text-danger-600" aria-hidden="true">*</span></legend>
-          <div class="flex flex-wrap gap-2">
-            @for (c of categories(); track c.value) {
-              <label class="chip cursor-pointer border-slate-200 py-1 text-slate-700 has-checked:border-primary-600 has-checked:bg-primary-50 has-checked:text-primary-700">
-                <input type="checkbox" class="sr-only" [checked]="selected().includes(c.value)" (change)="toggle(c.value)" /> {{ c.label }}
-              </label>
-            }
-          </div>
+          <sd-category-picker [allowCustom]="true" [max]="6" [options]="categories()" [value]="selected()" (valueChange)="selected.set($event)" />
           @if (err('categories')) { <p class="mt-1.5 text-sm text-danger-600" role="alert">{{ err('categories') }}</p> }
         </fieldset>
       </form>
@@ -107,7 +101,6 @@ export class OnboardSupplierModal {
   }
 
   protected err(field: string) { return this.errors()[field] ?? this.errors()[field + '.0'] ?? null; }
-  protected toggle(v: string) { this.selected.update((s) => (s.includes(v) ? s.filter((x) => x !== v) : [...s, v])); }
 
   protected async save() {
     const v = this.form.getRawValue();
@@ -119,6 +112,8 @@ export class OnboardSupplierModal {
     const offline = this.noAccess() || this.editing()?.has_portal === false;
     if (!offline && !v.contact_name.trim()) local['contact_name'] = 'Escribe el nombre del contacto.';
     if ((!offline || v.email) && c.email.invalid) local['email'] = 'Escribe un correo válido.';
+    if (v.contact_name.trim() && !PERSON_NAME_PATTERN.test(v.contact_name.trim())) local['contact_name'] = MESSAGES.personName;
+    if (v.phone.trim() && !PHONE_PATTERN.test(v.phone.trim())) local['phone'] = MESSAGES.phone;
     if (this.selected().length === 0) local['categories'] = 'Elige al menos una categoría.';
     this.errors.set(local);
     if (Object.keys(local).length) return;

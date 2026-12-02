@@ -77,6 +77,19 @@ KPIs (solicitudes pendientes de aprobar, cotizaciones abiertas, órdenes en curs
 ### Suppliers — onboarding
 Registro en 2 pasos (cuenta → datos de empresa) con barra de progreso. Tras registro, checklist "Completa tu perfil".
 
+### Suppliers — plantilla
+Reglas de la spec 026, aplicadas por Inicio, Cotizaciones, Órdenes, Empresas, Perfil y Configuración.
+
+- Menú en tres grupos: Principal (Inicio, Cotizaciones, Órdenes), Relación (Empresas) y Cuenta (Perfil de empresa, Configuración).
+- Listas con `sd-list-toolbar`: búsqueda por empresa, folio o título, contador de resultados y espacio para filtros por estado cuando existan.
+- Renglones con `sd-record-row` dentro de `sd-record-list`: ícono, empresa y folio, título, dato secundario y cierre con monto y estado. Todo el renglón navega y en móvil se apila.
+- Detalle con `sd-detail-frame`: regreso a la lista, encabezado con título y acciones, y panel lateral opcional.
+- Estados: skeleton al cargar, vacío con acción y "Sin resultados" cuando la búsqueda no encuentra nada.
+- Business y Landing no cambian: los componentes nuevos son aditivos.
+
+### Landing y acceso
+La landing pública y el acceso único siguen la dirección editorial de `design/design.md` (spec 025). Sin orbes, tarjetas rotadas ni sombras grandes. La maqueta del comparador usa una sola fuente de datos; el panel de acceso usa la frase concreta de la app.
+
 ## Móvil (Sonder Mobile)
 
 ### Navegación
@@ -104,3 +117,32 @@ Bottom navigation de 4 destinos: **Inicio**, **Solicitudes**, **Notificaciones**
 - Errores dicen qué pasó y cómo resolver: "La cantidad debe ser mayor a 0".
 - Fechas relativas en listas ("hace 2 h"), absolutas en detalle ("30 nov 2026, 14:20").
 - Montos: `$21,000.00 MXN`.
+
+## Identidad del panel
+El `sd-shell` muestra bajo el logo un bloque "Panel de **Proveedores**" (ícono de camión) o "Panel de **Empresas**" (ícono de edificio), y en móvil el nombre junto al botón de menú. Así quien tiene ambas cuentas sabe en qué panel está.
+
+## Conexión en ambos sentidos (spec 028)
+- Suppliers, Empresas: pestañas Mis clientes, Invitaciones, Descubrir y Enviadas. Descubrir lista empresas visibles con "Pedir conexión" y un mensaje de hasta 300 caracteres.
+- Business, Mi empresa: interruptor "Visible para proveedores" (apagado por defecto, solo admin) con categorías que compra y una descripción corta.
+- Business, Proveedores: pestaña Solicitudes con Aceptar y Rechazar (admin y comprador).
+
+## Acceso único (spec 029)
+- Entrar, crear cuenta y recuperar contraseña viven en un solo modal de la landing. Dos pestañas (Iniciar sesión, Crear cuenta) y un selector de tipo: «Soy una empresa y quiero comprar» o «Soy un proveedor y quiero vender».
+- Crear cuenta de empresa: 2 pasos. Crear cuenta de proveedor: 3 pasos cortos (tu cuenta, tu negocio, qué vendes).
+- Los textos dicen qué va a pasar («Entra a tu cuenta», «¿Aún no tienes cuenta? Crea tu cuenta de proveedor»). No se usan etiquetas internas como «Proveedor nuevo».
+- Business y Suppliers ya no tienen pantallas de acceso: `/login`, `/registro`, `/recuperar` y `/restablecer` redirigen a la landing conservando token, correo y `volver`.
+- En móvil el modal ocupa toda la pantalla y se desplaza.
+
+## Clientes del proveedor (spec 024)
+- Suppliers: "Clientes" reemplaza a "Empresas". Pestañas Activos, Invitaciones y Anteriores (rechazadas o quitadas), más Descubrir y Enviadas (028). La pestaña se puede enlazar con `?vista=`.
+- Cada cliente activo muestra desde cuándo trabajan juntos, solicitudes recibidas, cotizaciones ganadas y órdenes en curso. Al tocarlo se abre su detalle con sus solicitudes y órdenes.
+- La ruta `/invitaciones` redirige a `/clientes?vista=invitaciones` para no romper avisos guardados.
+
+## Categorías propias (spec 030)
+- Donde se elige una categoría hay "+ Otra categoría": se escribe, se agrega como un chip más (2 a 40 caracteres, solo letras, números y espacios) y cuenta dentro del tope de 6 del proveedor.
+- Si lo escrito coincide con una categoría de la lista se usa esa; no se admiten repetidas. Los filtros por categoría siguen siendo los de la lista; la búsqueda por texto sí encuentra las propias.
+- Aplica al registro y perfil del proveedor, al alta de proveedor por la empresa y a "¿Qué compras?" de Mi empresa.
+
+## Equipo del proveedor (spec 023)
+- Suppliers, Cuenta, "Equipo": lista de personas con estado (Activa, Invitación pendiente, Desactivada), invitar por correo, reenviar la invitación, desactivar y activar.
+- No hay roles: todas las personas ven lo mismo. La cuenta siempre conserva al menos una persona activa. Desactivar cierra la sesión de esa persona y le impide entrar; su historial se conserva.

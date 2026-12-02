@@ -38,6 +38,7 @@ export interface QuoteCard {
   diff_vs_best: string;
   diff_pct: number;
   /** 012 · CA-4 */
+  revised_at?: string | null;
   captured?: { by: string | null; source: string | null; source_label: string | null; attachment: { name: string } | null } | null;
 }
 

@@ -12,7 +12,7 @@ export interface SupplierRfq {
   title: string;
   items_count: number;
   invite_status: 'invited' | 'viewed' | 'quoted' | 'declined';
-  quotation: { id: number; status: 'submitted' | 'selected' | 'discarded'; total: string; captured?: boolean } | null;
+  quotation: { id: number; status: 'submitted' | 'selected' | 'discarded'; total: string; captured?: boolean; revised_at?: string | null; can_revise?: boolean } | null;
 }
 
 export interface SupplierRfqDetail extends Omit<SupplierRfq, 'quotation'> {
@@ -24,7 +24,7 @@ export interface SupplierRfqDetail extends Omit<SupplierRfq, 'quotation'> {
     items: { id: number; description: string; quantity: string; unit: string }[];
   };
   quotation: {
-    id: number; status: 'submitted' | 'selected' | 'discarded'; captured?: boolean; subtotal: string; tax_rate: string; tax: string; total: string;
+    id: number; status: 'submitted' | 'selected' | 'discarded'; captured?: boolean; revised_at?: string | null; can_revise?: boolean; subtotal: string; tax_rate: string; tax: string; total: string;
     delivery_days: number; payment_terms: string; valid_until: string; notes: string | null;
     items: { purchase_request_item_id: number; unit_price: string; notes: string | null }[];
   } | null;
@@ -57,6 +57,7 @@ export function supplierRfqState(r: Pick<SupplierRfq, 'status' | 'accepting_quot
   if (r.quotation?.status === 'discarded') return { label: 'No seleccionada', tone: 'lost' };
   // 012 · CA-5: el cliente capturó tu cotización; puedes revisarla y corregirla mientras siga abierta.
   if (r.quotation?.captured && r.status === 'open') return { label: 'Revisa tu cotización', tone: 'action' };
+  if (r.quotation?.revised_at) return { label: 'Cotización corregida', tone: 'waiting' }; // 021 · CA-5
   if (r.quotation) return { label: 'Cotización enviada', tone: 'waiting' };
   if (r.invite_status === 'declined') return { label: 'Declinaste', tone: 'closed' };
   if (r.status !== 'open' || !r.accepting_quotes) return { label: 'Cerrada', tone: 'closed' };
@@ -70,3 +71,25 @@ export const STATE_CLASS: Record<string, string> = {
   lost: 'bg-slate-100 text-slate-600 ring-slate-300',
   closed: 'bg-slate-100 text-slate-500 ring-slate-200',
 };
+
+/** 021 · CA-1: filtros de la lista. Cada solicitud cae en exactamente uno. */
+export type RfqFilter = 'todas' | 'por_cotizar' | 'enviadas' | 'ganadas' | 'no_seleccionadas' | 'cerradas';
+
+export const RFQ_FILTERS: { id: RfqFilter; label: string }[] = [
+  { id: 'todas', label: 'Todas' },
+  { id: 'por_cotizar', label: 'Por cotizar' },
+  { id: 'enviadas', label: 'Enviadas' },
+  { id: 'ganadas', label: 'Ganadas' },
+  { id: 'no_seleccionadas', label: 'No seleccionadas' },
+  { id: 'cerradas', label: 'Cerradas' },
+];
+
+const TONE_FILTER: Record<string, RfqFilter> = { action: 'por_cotizar', waiting: 'enviadas', won: 'ganadas', lost: 'no_seleccionadas', closed: 'cerradas' };
+
+export function rfqFilterOf(r: Parameters<typeof supplierRfqState>[0]): RfqFilter {
+  return TONE_FILTER[supplierRfqState(r).tone]!;
+}
+
+export function rfqMatchesFilter(r: Parameters<typeof supplierRfqState>[0], filter: RfqFilter): boolean {
+  return filter === 'todas' || rfqFilterOf(r) === filter;
+}

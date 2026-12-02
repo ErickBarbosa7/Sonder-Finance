@@ -1,0 +1,6 @@
+# Ajuste local, no se versiona: el Postgres 17 nativo de Windows ya escucha en 5432.
+# La API se conecta al servicio `postgres` por red interna; este cambio solo mueve el puerto del host.
+services:
+  postgres:
+    ports: !override
+      - "5433:5432"

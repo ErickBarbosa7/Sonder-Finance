@@ -1,55 +1,63 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
-import { LucideArrowLeft, LucideDownload } from '@lucide/angular';
+import { LucideDownload } from '@lucide/angular';
 import {
-  MoneyPipe, SdButton, SdCard, SdDatePipe, SdEmptyState, SdModal, SdSkeleton, SdStatusBadge, SdTable, SdTimeline, ToastService, toApiError,
+  MoneyPipe, SdButton, SdCard, SdDatePipe, SdDetailFrame, SdEmptyState, SdField, SdInput, SdModal, SdSkeleton, SdStatusBadge, SdTable, SdTimeline, ToastService, toApiError,
 } from 'ui';
-import { NEXT_ACTION, SupplierOrdersApi } from './orders.api';
+import { NEXT_ACTION, NOTE_LIMIT, SupplierOrdersApi, missingQuantity } from './orders.api';
 
 @Component({
   selector: 'app-order-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, SdCard, SdButton, SdSkeleton, SdEmptyState, SdStatusBadge, SdTable, SdTimeline, SdModal, MoneyPipe, SdDatePipe,
-    LucideArrowLeft, LucideDownload],
+  imports: [FormsModule, RouterLink, SdField, SdInput, SdCard, SdButton, SdDetailFrame, SdSkeleton, SdEmptyState, SdStatusBadge, SdTable, SdTimeline, SdModal, MoneyPipe, SdDatePipe,
+    LucideDownload],
   template: `
-    <a routerLink="/ordenes" class="mb-4 inline-flex items-center gap-1 text-sm font-medium text-slate-500 hover:text-slate-800">
-      <svg lucideArrowLeft size="16" aria-hidden="true"></svg> Órdenes de compra
-    </a>
-
-    @if (res.isLoading() && !res.hasValue()) {
-      <sd-skeleton class="h-8 w-80" /><sd-skeleton class="mt-6 h-64 rounded-xl" />
-    } @else if (res.error()) {
-      <sd-card><sd-empty-state title="No encontramos esta orden" description="Puede que no sea para tu empresa.">
-        <a sdButton variant="secondary" routerLink="/ordenes">Volver</a>
-      </sd-empty-state></sd-card>
-    } @else if (o(); as o) {
-      <header class="mb-6 flex flex-wrap items-start justify-between gap-4">
-        <div>
+    <sd-detail-frame backLabel="Órdenes de compra" backPath="/ordenes" [aside]="true">
+      <ng-container detailHeading>
+        @if (res.isLoading() && !res.hasValue()) {
+          <sd-skeleton class="h-7 w-72" />
+        } @else if (o(); as o) {
           <div class="flex items-center gap-2">
             <span class="text-sm font-semibold text-slate-500">{{ o.company?.name }} · {{ o.folio }}</span>
             <sd-status-badge [status]="o.status" />
           </div>
           <h1 class="mt-1 text-2xl font-semibold tracking-tight text-navy-900">{{ o.purchase_request?.title }}</h1>
           <p class="mt-1 text-sm text-slate-500">Se necesita el {{ o.purchase_request?.needed_by | sdDate }} · {{ o.payment_terms }}@if (o.delivery_days !== null) { · entrega en {{ o.delivery_days }} días }</p>
-        </div>
-        <div class="flex gap-2">
+        }
+      </ng-container>
+      <ng-container detailActions>
+        @if (o(); as o) {
           <button sdButton variant="secondary" [loading]="downloading()" (click)="download()"><svg lucideDownload size="16" aria-hidden="true"></svg> PDF</button>
           @if (next(); as n) { <button sdButton (click)="confirmOpen.set(true)">{{ n.label }}</button> }
-        </div>
-      </header>
+        }
+      </ng-container>
+      <ng-container detailAside>
+        @if (o()?.timeline?.length) { <sd-card title="Historial"><sd-timeline [entries]="o()!.timeline!" /></sd-card> }
+      </ng-container>
 
-      <div class="grid gap-6 lg:grid-cols-3">
-        <sd-card class="lg:col-span-2" title="Artículos" [padded]="false">
+      @if (res.isLoading() && !res.hasValue()) {
+        <sd-skeleton class="h-64 rounded-xl" />
+      } @else if (res.error()) {
+        <sd-card><sd-empty-state title="No encontramos esta orden" description="Puede que no sea para tu empresa.">
+          <a sdButton variant="secondary" routerLink="/ordenes">Volver</a>
+        </sd-empty-state></sd-card>
+      } @else if (o(); as o) {
+        <sd-card title="Artículos" [padded]="false">
           <div class="overflow-x-auto pt-3">
             <table sdTable>
-              <thead><tr><th scope="col">Artículo</th><th scope="col" class="text-right">Cantidad</th><th scope="col" class="text-right">P. unitario</th><th scope="col" class="text-right">Importe</th></tr></thead>
+              <thead><tr><th scope="col">Artículo</th><th scope="col" class="text-right">Cantidad</th>@if (showReceived()) { <th scope="col" class="text-right">Recibido</th><th scope="col" class="text-right">Falta</th> }<th scope="col" class="text-right">P. unitario</th><th scope="col" class="text-right">Importe</th></tr></thead>
               <tbody>
                 @for (i of o.items; track i.id) {
                   <tr>
                     <td class="font-medium text-slate-800">{{ i.description }}</td>
                     <td class="text-right tabular">{{ +i.quantity }} {{ i.unit }}</td>
+                    @if (showReceived()) {
+                      <td class="text-right tabular">{{ +i.received_quantity }}</td>
+                      <td class="text-right tabular" [class]="missing(i) > 0 ? 'font-semibold text-warning-800' : 'text-success-600'">{{ missing(i) > 0 ? missing(i) + ' ' + i.unit : 'Completo' }}</td>
+                    }
                     <td class="text-right tabular">{{ i.unit_price | money }}</td>
                     <td class="text-right font-medium tabular">{{ i.amount | money }}</td>
                   </tr>
@@ -63,18 +71,40 @@ import { NEXT_ACTION, SupplierOrdersApi } from './orders.api';
             <div class="flex justify-between text-base font-semibold text-navy-900"><dt>Total</dt><dd class="tabular">{{ o.total | money }}</dd></div>
           </dl>
         </sd-card>
-        @if (o.timeline?.length) { <sd-card title="Historial"><sd-timeline [entries]="o.timeline!" /></sd-card> }
-      </div>
 
-      @if (next(); as n) {
-        <sd-modal [title]="n.label + '?'" [description]="'Se avisará a ' + o.company?.name + ' del cambio en ' + o.folio + '.'" [(open)]="confirmOpen">
-          <ng-container modalActions>
-            <button sdButton variant="secondary" type="button" (click)="confirmOpen.set(false)">Cancelar</button>
-            <button sdButton type="button" [loading]="busy()" (click)="advance()">Confirmar</button>
-          </ng-container>
-        </sd-modal>
+        @if (o.receipts?.length) {
+          <sd-card class="mt-6" [title]="'Lo que registró ' + o.company?.name">
+            <ul class="space-y-3 text-sm">
+              @for (r of o.receipts; track r.id) {
+                <li class="rounded-lg bg-slate-50 px-4 py-3">
+                  <p class="font-medium text-slate-800">
+                    {{ r.status === 'complete' ? 'Recepción completa' : 'Recepción parcial' }}
+                    <span class="font-normal text-slate-500">· {{ r.at | sdDate }}@if (r.by) { · {{ r.by }} }</span>
+                  </p>
+                  <p class="mt-1 text-slate-600">{{ receiptSummary(o, r) }}</p>
+                  @if (r.notes) { <p class="mt-1 text-slate-500">“{{ r.notes }}”</p> }
+                </li>
+              }
+            </ul>
+          </sd-card>
+        }
+
+        @if (next(); as n) {
+          <sd-modal [title]="n.label + '?'" [description]="'Se avisará a ' + o.company?.name + ' del cambio en ' + o.folio + '.'" [(open)]="confirmOpen">
+            @if (n.status === 'delivered') {
+              <sd-field label="Nota de entrega" for="delivery-note" [hint]="note().length + ' / ' + noteLimit + ' · Opcional. Ej. número de guía.'">
+                <textarea sdInput id="delivery-note" rows="3" [maxLength]="noteLimit" [ngModel]="note()" (ngModelChange)="note.set($event)"
+                  placeholder="Guía DHL 4455, 3 tarimas…"></textarea>
+              </sd-field>
+            }
+            <ng-container modalActions>
+              <button sdButton variant="secondary" type="button" (click)="confirmOpen.set(false)">Cancelar</button>
+              <button sdButton type="button" [loading]="busy()" (click)="advance()">Confirmar</button>
+            </ng-container>
+          </sd-modal>
+        }
       }
-    }
+    </sd-detail-frame>
   `,
 })
 export class OrderPage {
@@ -89,6 +119,19 @@ export class OrderPage {
     return s ? { status: s, ...NEXT_ACTION[s]! } : null;
   });
   protected readonly confirmOpen = signal(false);
+  protected readonly note = signal('');
+  protected readonly noteLimit = NOTE_LIMIT;
+  protected readonly showReceived = computed(() => {
+    const o = this.o();
+    return !!o && (['delivered', 'closed'].includes(o.status) || (o.items ?? []).some((i) => +i.received_quantity > 0));
+  });
+  protected readonly missing = missingQuantity;
+
+  protected receiptSummary(o: NonNullable<ReturnType<OrderPage['o']>>, r: NonNullable<typeof o.receipts>[number]): string {
+    return r.items
+      .map((ri) => { const item = o.items?.find((i) => i.id === ri.purchase_order_item_id); return item ? `${+ri.quantity} ${item.unit} de ${item.description}` : ''; })
+      .filter(Boolean).join(' · ');
+  }
   protected readonly busy = signal(false);
   protected readonly downloading = signal(false);
 
@@ -98,7 +141,8 @@ export class OrderPage {
     if (!o || !n) return;
     this.busy.set(true);
     try {
-      await firstValueFrom(this.api.advance(o.id, n.status));
+      await firstValueFrom(this.api.advance(o.id, n.status, n.status === 'delivered' ? this.note() : undefined));
+      this.note.set('');
       this.confirmOpen.set(false);
       this.toast.success(n.done);
       this.res.reload();

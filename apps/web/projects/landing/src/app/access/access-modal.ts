@@ -1,0 +1,126 @@
+import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, model, signal, viewChild } from '@angular/core';
+import { LucideX } from '@lucide/angular';
+import { AccessRequest, AccessView, AccountType, TYPE_OPTIONS, footerLinks, viewCopy } from './access-state';
+import { CompanySignupForm } from './company-signup-form';
+import { ForgotForm } from './forgot-form';
+import { LoginForm } from './login-form';
+import { ResetForm } from './reset-form';
+import { SupplierSignupForm } from './supplier-signup-form';
+
+/**
+ * Modal único de acceso (spec 029): entrar, crear cuenta y recuperar contraseña en el mismo lugar.
+ * Se abre con una `AccessRequest` y se cierra poniéndola en null.
+ */
+@Component({
+  selector: 'app-access-modal',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [LucideX, LoginForm, ForgotForm, ResetForm, CompanySignupForm, SupplierSignupForm],
+  host: { '(document:keydown.escape)': 'close()' },
+  template: `
+    <dialog #dialog class="m-auto max-h-[min(92dvh,48rem)] w-full rounded-2xl p-0 transition-[max-width] max-sm:m-0 max-sm:h-dvh max-sm:max-h-dvh max-sm:max-w-none max-sm:rounded-none"
+      style="background: var(--as-card); border: 1px solid var(--as-border); box-shadow: var(--as-shadow); overflow: hidden;"
+      [class.max-w-[36rem]]="view() === 'crear'" [class.max-w-[27rem]]="view() !== 'crear'" aria-labelledby="access-title" (click)="onBackdropClick($event)" (close)="request.set(null)">
+      <div class="max-h-[min(92dvh,48rem)] overflow-y-auto overscroll-contain max-sm:max-h-dvh">
+        <div class="flex items-center justify-between px-6 pt-5 sm:px-8">
+          <span class="text-base font-bold" style="color: var(--as-text); letter-spacing: -0.03em;">Sonder</span>
+          <button type="button" (click)="close()" aria-label="Cerrar" class="grid size-9 place-items-center rounded-lg transition-colors sd-link" style="color: var(--as-text-secondary);">
+            <svg lucideX size="18"></svg>
+          </button>
+        </div>
+
+        <div class="px-6 pb-8 pt-3 sm:px-8">
+          @if (showTabs()) {
+            <div role="tablist" aria-label="Acceso" class="mb-6 flex gap-6" style="border-bottom: 1px solid var(--as-border);">
+              @for (t of tabs; track t.view) {
+                <button type="button" role="tab" [attr.aria-selected]="view() === t.view" (click)="go(t.view)"
+                  class="-mb-px pb-2.5 text-sm font-semibold transition-colors"
+                  [style.color]="view() === t.view ? 'var(--as-text)' : 'var(--as-text-secondary)'"
+                  [style.border-bottom]="view() === t.view ? '2px solid var(--as-accent)' : '2px solid transparent'">{{ t.label }}</button>
+              }
+            </div>
+          }
+
+          <h2 id="access-title" class="font-bold" style="color: var(--as-text); font-size: 1.5rem; letter-spacing: -0.03em; line-height: 1.2;">{{ copy().title }}</h2>
+          <p class="mt-2 text-[15px] leading-relaxed" style="color: var(--as-text-secondary);">{{ copy().subtitle }}</p>
+
+          @if (view() === 'crear') {
+            <div role="radiogroup" aria-label="Tipo de cuenta" class="mt-6 grid gap-2.5">
+              @for (o of typeOptions; track o.value) {
+                <button type="button" role="radio" [attr.aria-checked]="type() === o.value" (click)="type.set(o.value)"
+                  class="flex items-start gap-3 rounded-xl px-4 py-3.5 text-left transition-colors"
+                  [style.background]="type() === o.value ? 'var(--as-surface)' : 'transparent'"
+                  [style.border]="type() === o.value ? '1.5px solid var(--as-accent)' : '1.5px solid var(--as-border-strong)'">
+                  <span class="mt-0.5 grid size-[18px] shrink-0 place-items-center rounded-full" aria-hidden="true"
+                    [style.border]="type() === o.value ? '1.5px solid var(--as-accent)' : '1.5px solid var(--as-border-strong)'">
+                    @if (type() === o.value) { <span class="size-2.5 rounded-full" style="background: var(--as-accent);"></span> }
+                  </span>
+                  <span>
+                    <span class="block text-[15px] font-semibold" style="color: var(--as-text);">{{ o.title }}</span>
+                    <span class="mt-0.5 block text-sm" style="color: var(--as-text-secondary);">{{ o.hint }}</span>
+                  </span>
+                </button>
+              }
+            </div>
+          }
+
+          <div [class]="view() === 'crear' ? 'mt-7' : 'mt-6'">
+            @switch (view()) {
+              @case ('entrar') { <app-login-form [type]="type()" [volver]="request()?.volver" /> }
+              @case ('recuperar') { <app-forgot-form /> }
+              @case ('restablecer') {
+                <app-reset-form [token]="request()?.token ?? ''" [email]="request()?.email ?? ''" [type]="type()" [volver]="request()?.volver" (signIn)="go('entrar')" />
+              }
+              @case ('crear') {
+                @if (type() === 'suppliers') { <app-supplier-signup-form (go)="go($event)" /> } @else { <app-company-signup-form (go)="go($event)" /> }
+              }
+            }
+          </div>
+
+          <ul class="mt-6 space-y-2 text-sm" style="color: var(--as-text-secondary);">
+            @for (l of links(); track l.view) {
+              <li><button type="button" (click)="go(l.view)" class="font-medium underline underline-offset-4 sd-link" style="color: var(--as-text-secondary);">{{ l.label }}</button></li>
+            }
+          </ul>
+        </div>
+      </div>
+    </dialog>
+  `,
+})
+export class AccessModal {
+  readonly request = model<AccessRequest | null>(null);
+  private readonly dialogRef = viewChild<ElementRef<HTMLDialogElement>>('dialog');
+
+  protected readonly view = signal<AccessView>('entrar');
+  protected readonly type = signal<AccountType>('business');
+  protected readonly typeOptions = TYPE_OPTIONS;
+  protected readonly tabs: { view: AccessView; label: string }[] = [
+    { view: 'entrar', label: 'Iniciar sesión' },
+    { view: 'crear', label: 'Crear cuenta' },
+  ];
+  protected readonly showTabs = computed(() => this.view() === 'entrar' || this.view() === 'crear');
+  protected readonly copy = computed(() => viewCopy(this.view(), this.type(), !!this.request()?.invite));
+  protected readonly links = computed(() => footerLinks(this.view(), this.type()));
+
+  constructor() {
+    effect(() => {
+      const r = this.request();
+      const dialog = this.dialogRef()?.nativeElement;
+      if (!dialog) return;
+      if (r) {
+        this.view.set(r.view);
+        this.type.set(r.type);
+        if (!dialog.open) dialog.showModal();
+      } else if (dialog.open) {
+        dialog.close();
+      }
+    });
+  }
+
+  protected go(view: AccessView) { this.view.set(view); }
+  protected close() { if (this.request()) this.request.set(null); }
+
+  protected onBackdropClick(e: MouseEvent) {
+    const r = (e.currentTarget as HTMLDialogElement).getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) this.close();
+  }
+}

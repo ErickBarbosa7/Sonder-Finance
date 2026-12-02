@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Domain\Suppliers\Actions\BuildSupplierClients;
+use App\Domain\Suppliers\Actions\BuildSupplierDashboard;
 use App\Domain\Suppliers\Actions\RegisterSupplier;
 use App\Domain\Suppliers\Enums\LinkStatus;
 use App\Domain\Suppliers\Enums\SupplierCategory;
@@ -56,20 +58,26 @@ class SupplierPortalController extends Controller
         return new SupplierResource($supplier);
     }
 
-    public function invitations(CurrentSupplier $current): JsonResponse
+    public function invitations(CurrentSupplier $current, BuildSupplierClients $clients): JsonResponse
     {
+        $supplier = $current->require();
         $links = CompanySupplier::with('company')
-            ->where('supplier_id', $current->require()->id)
+            ->where('supplier_id', $supplier->id)
+            // 028: lo que el proveedor pidió y no prosperó va en "Enviadas"; si ya es cliente (o dejó de serlo) sigue aquí.
+            ->where(fn ($q) => $q->where('initiated_by', 'company')->orWhereIn('status', [LinkStatus::Active->value, LinkStatus::Removed->value]))
             ->orderByRaw("case status when 'invited' then 0 when 'active' then 1 else 2 end")
             ->latest('invited_at')
             ->get();
+        $stats = $clients->stats($supplier);
 
         return response()->json(['data' => $links->map(fn (CompanySupplier $l) => [
             'id' => $l->id,
             'status' => $l->status->value,
             'invited_at' => $l->invited_at?->toIso8601String(),
             'responded_at' => $l->responded_at?->toIso8601String(),
-            'company' => ['id' => $l->company->id, 'name' => $l->company->name, 'city' => null],
+            'since' => ($l->responded_at ?? $l->invited_at)?->toIso8601String(),
+            'stats' => $stats[$l->company_id] ?? BuildSupplierClients::emptyStats(),
+            'company' => ['id' => $l->company->id, 'name' => $l->company->name, 'city' => $l->company->city],
         ])]);
     }
 
@@ -87,14 +95,8 @@ class SupplierPortalController extends Controller
         return response()->json(['data' => ['id' => $model->id, 'status' => $model->status->value]]);
     }
 
-    public function dashboard(CurrentSupplier $current): JsonResponse
+    public function dashboard(CurrentSupplier $current, BuildSupplierDashboard $dashboard): JsonResponse
     {
-        $counts = CompanySupplier::where('supplier_id', $current->require()->id)
-            ->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
-
-        return response()->json(['data' => [
-            'invitations_pending' => (int) ($counts['invited'] ?? 0),
-            'clients' => (int) ($counts['active'] ?? 0),
-        ]]);
+        return response()->json(['data' => $dashboard->handle($current->require())]);
     }
 }

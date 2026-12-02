@@ -60,7 +60,7 @@ class ManageCompanySupplier
     public function remove(Company $company, Supplier $supplier, User $by): bool
     {
         $link = $company->suppliers()->whereKey($supplier->id)->first()?->getRelation('link');
-        abort_if($link === null || $link->status === LinkStatus::Removed, 404);
+        abort_if($link === null || in_array($link->status, [LinkStatus::Removed, LinkStatus::Requested], true), 404);
 
         $open = $this->openWork($company, $supplier);
         if ($open > 0) {
@@ -83,7 +83,7 @@ class ManageCompanySupplier
 
         $active = $supplier->users()->whereNotNull('email_verified_at')->get();
         if ($active->isNotEmpty() || $supplier->onboarded_by_company_id === null) {
-            Notification::send($supplier->users, new AppNotification(
+            Notification::send($supplier->activeUsers, new AppNotification(
                 'supplier_removed',
                 "{$company->name} ya no te tiene en su lista de proveedores",
                 ['Ya no recibirás sus solicitudes de cotización. Tu historial con esta empresa se conserva.'],

@@ -8,8 +8,10 @@ export const appConfig: ApplicationConfig = {
     provideHttpClient(withFetch()),
     provideRouter([
       { path: '', title: 'Sonder · Compras entre empresas y proveedores', loadComponent: () => import('./home').then((m) => m.HomePage) },
-      { path: 'iniciar-sesion', title: 'Iniciar sesión · Sonder', loadComponent: () => import('./login').then((m) => m.LoginPage) },
-      { path: 'crear-cuenta', title: 'Crea la cuenta de tu empresa · Sonder', loadComponent: () => import('./signup').then((m) => m.SignupPage) },
+      // Spec 029: todo el acceso vive en el modal de la landing; estas rutas solo lo abren en la vista que toca.
+      ...['iniciar-sesion', 'crear-cuenta', 'recuperar', 'restablecer'].map((path) => ({
+        path, title: 'Acceso · Sonder', loadComponent: () => import('./home').then((m) => m.HomePage),
+      })),
       { path: '**', redirectTo: '' },
     ], withComponentInputBinding(), withInMemoryScrolling({ anchorScrolling: 'enabled', scrollPositionRestoration: 'enabled' })),
     { provide: LOCALE_ID, useValue: 'es-MX' },

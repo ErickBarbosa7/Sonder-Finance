@@ -32,7 +32,7 @@ export interface DirectOrderItem { id: number; description: string; quantity: st
             @for (i of items(); track i.id) {
               <div class="flex items-center gap-3">
                 <label [for]="'dp' + i.id" class="min-w-0 flex-1 text-sm text-slate-700">{{ i.description }} <span class="text-xs text-slate-500 tabular">· {{ +i.quantity }} {{ i.unit }}</span></label>
-                <input sdInput [id]="'dp' + i.id" type="number" min="0" step="0.01" class="!w-32 tabular" [ngModel]="prices()[i.id]" (ngModelChange)="setPrice(i.id, $event)" />
+                <input sdInput [id]="'dp' + i.id" type="number" min="0" max="99999999" step="0.01" class="!w-32 tabular" [ngModel]="prices()[i.id]" (ngModelChange)="setPrice(i.id, $event)" />
               </div>
             }
           </div>
@@ -48,7 +48,7 @@ export interface DirectOrderItem { id: number; description: string; quantity: st
           </sd-field>
         </div>
         <sd-field label="Condiciones de pago" for="dterms" [required]="true" [error]="errors()['payment_terms']">
-          <input sdInput id="dterms" [(ngModel)]="paymentTerms" />
+          <input sdInput id="dterms" maxlength="120" [(ngModel)]="paymentTerms" />
         </sd-field>
 
         <dl class="rounded-lg bg-slate-50 px-4 py-3 text-sm">

@@ -3,9 +3,9 @@ import { Injectable, effect, signal } from '@angular/core';
 /** Spec 017: preferencias por dispositivo. */
 export type ThemePref = 'light' | 'dark' | 'system';
 export type TextSize = 'normal' | 'large' | 'xlarge';
-export interface Preferences { theme: ThemePref; textSize: TextSize; reduceMotion: boolean; }
+export interface Preferences { theme: ThemePref; textSize: TextSize; }
 
-export const DEFAULT_PREFERENCES: Preferences = { theme: 'light', textSize: 'normal', reduceMotion: false };
+export const DEFAULT_PREFERENCES: Preferences = { theme: 'light', textSize: 'normal' };
 const KEY = 'sonder.prefs';
 
 export function readPreferences(storage: Pick<Storage, 'getItem'> | undefined = globalThis.localStorage): Preferences {
@@ -20,7 +20,7 @@ export function readPreferences(storage: Pick<Storage, 'getItem'> | undefined = 
 /** Clases que se ponen en <html>. `systemDark` = el sistema pide tema oscuro. */
 export function htmlClasses(p: Preferences, systemDark: boolean): Record<string, boolean> {
   const dark = p.theme === 'dark' || (p.theme === 'system' && systemDark);
-  return { dark, 'text-large': p.textSize === 'large', 'text-xlarge': p.textSize === 'xlarge', 'reduce-motion': p.reduceMotion };
+  return { dark, 'text-large': p.textSize === 'large', 'text-xlarge': p.textSize === 'xlarge' };
 }
 
 @Injectable({ providedIn: 'root' })

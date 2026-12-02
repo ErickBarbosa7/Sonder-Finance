@@ -29,9 +29,9 @@ class AwardRfq
 
         $companyModel = $this->current->require();
         $company = $companyModel->name;
-        foreach ($rfq->quotations()->with('supplier.users')->get() as $q) {
+        foreach ($rfq->quotations()->with('supplier.activeUsers')->get() as $q) {
             $won = $q->id === $winner->id;
-            Notification::send($q->supplier->users, (new AppNotification(
+            Notification::send($q->supplier->activeUsers, (new AppNotification(
                 $won ? 'quotation_selected' : 'quotation_discarded',
                 $won ? "¡{$company} eligió tu cotización! ({$rfq->folio})" : "Resultado de la cotización {$rfq->folio}",
                 [$won ? 'Pronto recibirás la orden de compra.' : "{$company} eligió otra propuesta. ¡Gracias por participar!"],

@@ -1,16 +1,12 @@
 import { Routes } from '@angular/router';
-import { authGuard, guestGuard } from 'ui';
-
-const PRODUCT = { product: 'Business' };
+import { authGuard, landingRedirect } from 'ui';
 
 export const routes: Routes = [
   { path: 'entrar', title: 'Entrando · Sonder', loadComponent: () => import('./core/auth-pages').then((m) => m.HandoffPage) },
-  { path: 'login', title: 'Iniciar sesión · Sonder', canActivate: [guestGuard], data: PRODUCT,
-    loadComponent: () => import('./core/auth-pages').then((m) => m.LoginPage) },
-  { path: 'recuperar', title: 'Recuperar acceso · Sonder', canActivate: [guestGuard],
-    loadComponent: () => import('./core/auth-pages').then((m) => m.ForgotPage) },
-  { path: 'restablecer', title: 'Nueva contraseña · Sonder',
-    loadComponent: () => import('./core/auth-pages').then((m) => m.ResetPage) },
+  // Spec 029: el acceso vive en el modal de la landing; estas rutas solo redirigen (los correos viejos siguen sirviendo).
+  { path: 'login', canActivate: [landingRedirect('business', 'entrar')], children: [] },
+  { path: 'recuperar', canActivate: [landingRedirect('business', 'recuperar')], children: [] },
+  { path: 'restablecer', canActivate: [landingRedirect('business', 'restablecer')], children: [] },
   {
     path: '',
     canActivate: [authGuard],
@@ -29,6 +25,7 @@ export const routes: Routes = [
       { path: 'ordenes/:id', title: 'Orden de compra · Sonder', loadComponent: () => import('./features/orders/order-detail-page').then((m) => m.OrderDetailPage) },
       { path: 'recepciones', title: 'Recepciones · Sonder', data: { receiving: true }, loadComponent: () => import('./features/orders/orders-page').then((m) => m.OrdersPage) },
       { path: 'proveedores', title: 'Proveedores · Sonder', loadComponent: () => import('./features/suppliers/suppliers-page').then((m) => m.SuppliersPage) },
+      { path: 'empresa', title: 'Mi empresa · Sonder', loadComponent: () => import('./features/company/company-page').then((m) => m.CompanyPage) },
       { path: 'usuarios', title: 'Usuarios · Sonder', loadComponent: () => import('./features/settings/users-page').then((m) => m.UsersPage) },
       { path: 'departamentos', title: 'Departamentos · Sonder', loadComponent: () => import('./features/settings/departments-page').then((m) => m.DepartmentsPage) },
     ],

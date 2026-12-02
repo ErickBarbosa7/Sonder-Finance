@@ -1,6 +1,6 @@
 export interface Category { value: string; label: string; }
 
-export type LinkStatus = 'invited' | 'active' | 'rejected' | 'removed';
+export type LinkStatus = 'invited' | 'requested' | 'active' | 'rejected' | 'removed';
 
 export interface SupplierProfile {
   id: number;

@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Api\V1;
 use App\Domain\Requests\Models\PurchaseRequestItem;
 use App\Domain\Sourcing\Actions\SubmitQuotation;
 use App\Domain\Sourcing\Enums\InviteStatus;
+use App\Domain\Sourcing\Enums\QuotationStatus;
+use App\Domain\Sourcing\Enums\RfqStatus;
 use App\Domain\Sourcing\Models\Quotation;
 use App\Domain\Sourcing\Models\QuotationItem;
 use App\Domain\Sourcing\Models\Rfq;
@@ -45,7 +47,7 @@ class SupplierRfqController extends Controller
         }
 
         /** @var Quotation|null $quotation */
-        $quotation = $model->quotations->first()?->load('items');
+        $quotation = $model->quotations->first()?->load(['items', 'submitter']);
         $request = $model->purchaseRequest()->withoutGlobalScopes()->with('items')->firstOrFail();
 
         return response()->json(['data' => [
@@ -63,6 +65,9 @@ class SupplierRfqController extends Controller
                 'id' => $quotation->id,
                 'status' => $quotation->status->value,
                 'captured' => $quotation->captured_by_id !== null, // 012 · CA-5
+                'by' => $quotation->captured_by_id === null ? $quotation->submitter?->name : null, // 023 · CA-2
+                'revised_at' => $quotation->revised_at?->toIso8601String(), // 021 · CA-5
+                'can_revise' => $this->canRevise($model, $quotation),
                 'subtotal' => $quotation->subtotal,
                 'tax_rate' => $quotation->tax_rate,
                 'tax' => $quotation->tax,
@@ -89,7 +94,7 @@ class SupplierRfqController extends Controller
             'notes' => ['nullable', 'string', 'max:1000'],
             'items' => ['required', 'array', 'min:1'],
             'items.*.purchase_request_item_id' => ['required', 'integer', 'distinct'],
-            'items.*.unit_price' => ['required', 'numeric', 'gt:0', 'max:99999999'],
+            'items.*.unit_price' => ['required', 'numeric', 'decimal:0,2', 'gt:0', 'max:99999999'],
             'items.*.notes' => ['nullable', 'string', 'max:200'],
         ], [
             'items.*.unit_price.gt' => 'El precio debe ser mayor a 0.',
@@ -114,6 +119,13 @@ class SupplierRfqController extends Controller
         ]);
 
         return response()->json(['data' => ['status' => InviteStatus::Declined->value]]);
+    }
+
+    /** 021 · CA-5: corregible mientras esté enviada y la solicitud siga abierta (antes de la fecha límite, o abierta si la capturó compras). */
+    private function canRevise(Rfq $rfq, Quotation $q): bool
+    {
+        return $q->status === QuotationStatus::Submitted
+            && ($q->captured_by_id !== null ? $rfq->status === RfqStatus::Open : $rfq->isAcceptingQuotes());
     }
 
     private function find(int $id): Rfq
@@ -144,7 +156,7 @@ class SupplierRfqController extends Controller
             'title' => $r->purchaseRequest->title,
             'items_count' => $r->purchaseRequest->items_count,
             'invite_status' => $invite?->status->value,
-            'quotation' => $quote ? ['id' => $quote->id, 'status' => $quote->status->value, 'total' => $quote->total, 'captured' => $quote->captured_by_id !== null] : null,
+            'quotation' => $quote ? ['id' => $quote->id, 'status' => $quote->status->value, 'total' => $quote->total, 'captured' => $quote->captured_by_id !== null, 'revised_at' => $quote->revised_at?->toIso8601String(), 'can_revise' => $this->canRevise($r, $quote)] : null,
         ];
     }
 }

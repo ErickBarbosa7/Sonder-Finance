@@ -8,9 +8,7 @@ import {
   LucideArrowLeft, LucideBadgeCheck, LucideCalendarClock, LucideTrophy, LucideTruck,
   LucideHourglass, LucideChevronRight, LucideSearch, LucidePaperclip,
 } from '@lucide/angular';
-import {
-  MoneyPipe, RelativePipe, SdButton, SdCard, SdDatePipe, SdEmptyState, SdField, SdInput, SdModal, SdPriorityBadge, SdSkeleton, SdStatusBadge,
-  SdTimeline, ToastService, formatMoney, toApiError, SdHelp, SdTerm } from 'ui';
+import { MoneyPipe, RelativePipe, SdButton, SdCard, SdDatePipe, SdEmptyState, SdField, SdInput, SdModal, SdPriorityBadge, SdSkeleton, SdStatusBadge, SdTimeline, ToastService, formatMoney, toApiError, SdHelp, SdTerm } from 'ui';
 import { OrdersApi } from '../orders/orders.api';
 import { QuoteCard, SourcingApi } from './sourcing.api';
 import { CaptureQuoteModal } from './capture-quote-modal';
@@ -194,7 +192,7 @@ import { buildBars, buildVerdict, diffVsBest, estimatePct } from './comparison-i
           <label class="relative block w-full sm:w-64">
             <span class="sr-only">Buscar proveedor</span>
             <svg lucideSearch size="15" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true"></svg>
-            <input type="search" [ngModel]="query()" (ngModelChange)="query.set($event)" placeholder="Buscar proveedor por nombre"
+            <input type="search" [ngModel]="query()" (ngModelChange)="query.set($event)" maxlength="100" placeholder="Buscar proveedor por nombre"
               class="h-8 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-3 text-sm placeholder:text-slate-400 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20" />
           </label>
         </div>
@@ -247,6 +245,7 @@ import { buildBars, buildVerdict, diffVsBest, estimatePct } from './comparison-i
                       @if (q.badges.includes('best_price')) { <span class="chip border-emerald-300 text-emerald-700"><svg lucideTrophy size="12" aria-hidden="true"></svg> Mejor precio</span> }
                       @if (q.badges.includes('fastest')) { <span class="chip border-primary-300 text-primary-700"><svg lucideTruck size="12" aria-hidden="true"></svg> Más rápida</span> }
                       @if (q.status === 'discarded') { <span class="chip border-slate-200 bg-slate-50 text-slate-500">Descartada</span> }
+                      @if (q.revised_at) { <span class="chip border-primary-200 bg-primary-50 text-primary-700" [title]="'El proveedor corrigió su cotización'">Corregida · {{ q.revised_at | sdDate }}</span> }
                       @if (q.captured; as cap) {
                         <span class="chip border-slate-300 bg-slate-50 text-slate-600" [title]="'Capturada por ' + cap.by">Capturada · {{ cap.source_label }}</span>
                         @if (cap.attachment) {
@@ -378,7 +377,7 @@ import { buildBars, buildVerdict, diffVsBest, estimatePct } from './comparison-i
             </p>
           }
           <sd-field class="mt-4 block" label="Motivo de la elección" for="reason" [hint]="q.badges.includes('best_price') ? 'Opcional.' : 'Recomendado.'">
-            <textarea sdInput id="reason" rows="2" [(ngModel)]="reason" placeholder="Ej. Entrega antes de la fecha que necesitamos."></textarea>
+            <textarea sdInput id="reason" rows="2" maxlength="1000" [(ngModel)]="reason" placeholder="Ej. Entrega antes de la fecha que necesitamos."></textarea>
           </sd-field>
         }
         <ng-container modalActions>

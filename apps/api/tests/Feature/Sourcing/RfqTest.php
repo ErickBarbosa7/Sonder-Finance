@@ -106,7 +106,7 @@ it('submits quotation computing totals (CA-3)', function () {
         ->assertJsonPath('data.invite_status', 'quoted');
     Notification::assertSentTo($this->buyer, AppNotification::class, fn ($n) => $n->kind === 'quotation_received');
 
-    quote($this->aceros, $id, [200, 140])->assertStatus(409); // RN-5
+    quote($this->aceros, $id, [200, 140])->assertCreated(); // 021 · CA-5: el proveedor puede corregir antes de la fecha límite
 });
 
 it('requires prices for all items (RN-4)', function () {

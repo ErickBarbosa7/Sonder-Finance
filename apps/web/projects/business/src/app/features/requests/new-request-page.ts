@@ -4,8 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { LucideArrowLeft, LucidePlus, LucideTrash2 } from '@lucide/angular';
-import {
-  AuthStore, MoneyPipe, PRIORITY_LABELS, Priority, SdButton, SdCard, SdField, SdHelp, SdInput, SdPageHeader, ToastService, toApiError, SdSelect, SelectOption } from 'ui';
+import { AuthStore, MoneyPipe, PRIORITY_LABELS, Priority, SdButton, SdCard, SdField, SdHelp, SdInput, SdPageHeader, ToastService, toApiError, SdSelect, SelectOption, SdCharCount } from 'ui';
 import { RequestsApi } from './requests.api';
 
 interface ItemDraft { description: string; quantity: number | null; unit: string; price: number | null; }
@@ -16,7 +15,7 @@ const UNITS = ['pieza', 'caja', 'paquete', 'juego', 'kg', 'litro', 'metro', 'ser
 @Component({
   selector: 'app-new-request-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SdSelect, FormsModule, RouterLink, SdPageHeader, SdHelp, SdCard, SdField, SdInput, SdButton, MoneyPipe, LucideArrowLeft, LucidePlus, LucideTrash2],
+  imports: [SdCharCount, SdSelect, FormsModule, RouterLink, SdPageHeader, SdHelp, SdCard, SdField, SdInput, SdButton, MoneyPipe, LucideArrowLeft, LucidePlus, LucideTrash2],
   template: `
     <a routerLink="/solicitudes" class="mb-4 inline-flex items-center gap-1 text-sm font-medium text-slate-500 hover:text-slate-800">
       <svg lucideArrowLeft size="16" aria-hidden="true"></svg> Solicitudes
@@ -63,16 +62,16 @@ const UNITS = ['pieza', 'caja', 'paquete', 'juego', 'kg', 'litro', 'metro', 'ser
               @for (it of items(); track $index; let i = $index) {
                 <div class="grid gap-2 rounded-lg border border-slate-200 p-3 sm:grid-cols-[1fr_6rem_8rem_8rem_auto] sm:items-end">
                   <sd-field [label]="'Artículo ' + (i + 1)" [for]="'d' + i" [error]="err('items.' + i + '.description')">
-                    <input sdInput [id]="'d' + i" [name]="'d' + i" [(ngModel)]="it.description" placeholder="Qué es" />
+                    <input sdInput [id]="'d' + i" [name]="'d' + i" [(ngModel)]="it.description" maxlength="200" placeholder="Qué es" />
                   </sd-field>
                   <sd-field label="Cantidad" [for]="'q' + i" [error]="err('items.' + i + '.quantity')">
-                    <input sdInput [id]="'q' + i" [name]="'q' + i" type="number" min="0" step="any" [(ngModel)]="it.quantity" (ngModelChange)="touch()" />
+                    <input sdInput [id]="'q' + i" [name]="'q' + i" type="number" min="0" max="9999999" step="any" [(ngModel)]="it.quantity" (ngModelChange)="touch()" />
                   </sd-field>
                   <sd-field label="Unidad" [for]="'u' + i">
                     <sd-select [inputId]="'u' + i" [name]="'u' + i" [(ngModel)]="it.unit" [options]="unitOptions" />
                   </sd-field>
                   <sd-field label="Precio estimado" [for]="'p' + i">
-                    <input sdInput [id]="'p' + i" [name]="'p' + i" type="number" min="0" step="0.01" [(ngModel)]="it.price" (ngModelChange)="touch()" placeholder="Opcional" />
+                    <input sdInput [id]="'p' + i" [name]="'p' + i" type="number" min="0" max="99999999" step="0.01" [(ngModel)]="it.price" (ngModelChange)="touch()" placeholder="Opcional" />
                   </sd-field>
                   <button type="button" (click)="remove(i)" [disabled]="items().length === 1" [attr.aria-label]="'Quitar artículo ' + (i + 1)"
                     class="grid size-10 place-items-center rounded-lg text-slate-400 hover:bg-danger-50 hover:text-danger-600 disabled:opacity-30">
@@ -99,7 +98,8 @@ const UNITS = ['pieza', 'caja', 'paquete', 'juego', 'kg', 'litro', 'metro', 'ser
             <input sdInput id="needed" name="needed" type="date" [min]="today" [(ngModel)]="neededBy" />
           </sd-field>
           <sd-field class="sm:col-span-2" label="¿Para qué se necesita?" for="why" hint="Opcional. Ayuda al administrador a decidir.">
-            <textarea sdInput id="why" name="why" rows="2" [(ngModel)]="justification"></textarea>
+            <textarea sdInput id="why" name="why" rows="2" maxlength="2000" [(ngModel)]="justification"></textarea>
+            <sd-char-count [value]="justification" [max]="2000" />
           </sd-field>
         </div>
       </sd-card>

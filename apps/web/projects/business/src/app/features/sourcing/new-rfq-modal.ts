@@ -3,7 +3,7 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
-import { SdButton, SdField, SdInput, SdModal, ToastService, toApiError } from 'ui';
+import { SdButton, SdField, SdInput, SdModal, ToastService, toApiError, SdCharCount } from 'ui';
 import { SuppliersApi } from '../suppliers/suppliers.api';
 import { SourcingApi } from './sourcing.api';
 
@@ -19,7 +19,7 @@ function defaultDue(): string {
 @Component({
   selector: 'app-new-rfq-modal',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, RouterLink, SdModal, SdButton, SdField, SdInput],
+  imports: [SdCharCount, FormsModule, RouterLink, SdModal, SdButton, SdField, SdInput],
   template: `
     <sd-modal title="Solicitar cotizaciones" [description]="'Para ' + requestFolio() + ' · ' + requestTitle()" [(open)]="open">
       <div class="space-y-5">
@@ -53,7 +53,8 @@ function defaultDue(): string {
         </sd-field>
 
         <sd-field label="Indicaciones para los proveedores" for="notes" hint="Opcional. Ej. lugar de entrega, flete, horario de descarga.">
-          <textarea sdInput id="notes" rows="2" [(ngModel)]="notes"></textarea>
+          <textarea sdInput id="notes" rows="2" maxlength="2000" [(ngModel)]="notes"></textarea>
+          <sd-char-count [value]="notes" [max]="2000" />
         </sd-field>
       </div>
       <ng-container modalActions>

@@ -1,10 +1,9 @@
-# Spec 018: despliegue de la landing en Netlify.
-# En Netlify: Base directory = apps/web. Las URLs de Business y Suppliers se cambian en
-# projects/landing/src/environments/environment.ts antes de desplegar.
-[build]
-  command = "npx ng build landing"
-  publish = "dist/landing/browser"
-
+# Spec 035: configuración común de los tres sitios de Netlify (landing, Business y Suppliers).
+# En cada sitio: Base directory = apps/web. El comando y la carpeta de publicación se definen
+# en el panel de Netlify (ver docs/07-despliegue.md):
+#   landing   → npx ng build landing    · dist/landing/browser
+#   business  → npx ng build business   · dist/business/browser
+#   suppliers → npx ng build suppliers  · dist/suppliers/browser
 [build.environment]
   NODE_VERSION = "22"
 

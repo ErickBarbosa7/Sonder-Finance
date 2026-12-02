@@ -18,7 +18,11 @@ class CompanyResource extends JsonResource
             'legal_name' => $this->legal_name,
             'rfc' => $this->rfc,
             'address' => $this->address,
+            'city' => $this->city,
             'phone' => $this->phone,
+            'directory_visible' => $this->directory_visible,
+            'directory_description' => $this->directory_description,
+            'directory_categories' => $this->directory_categories ?? [],
         ];
     }
 }

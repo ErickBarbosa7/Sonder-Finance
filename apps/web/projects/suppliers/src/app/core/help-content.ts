@@ -40,11 +40,11 @@ export const SUPPLIERS_HELP: Record<string, HelpTopic> = {
     next: 'Acepta las órdenes nuevas para que la empresa sepa que vas en camino.',
   },
   invitations: {
-    title: 'Empresas',
+    title: 'Clientes',
     steps: [
-      'Aquí están las empresas que quieren trabajar contigo.',
-      'Acepta una invitación para poder recibir sus solicitudes de cotización.',
-      'Si no te interesa, recházala. La empresa puede invitarte otra vez después.',
+      'Activos son las empresas con las que ya trabajas; toca una para ver sus solicitudes y órdenes.',
+      'En Invitaciones aceptas o rechazas a quien quiere trabajar contigo.',
+      'En Descubrir pides conexión a empresas nuevas y en Enviadas ves cómo van tus solicitudes.',
     ],
     next: 'Revisa las invitaciones pendientes.',
   },

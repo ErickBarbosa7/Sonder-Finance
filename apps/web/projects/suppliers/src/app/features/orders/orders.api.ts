@@ -20,8 +20,19 @@ export interface SupplierOrder {
   created_at: string;
   company?: { id: number; name: string };
   purchase_request?: { id: number; folio: string; title: string; needed_by: string };
-  items?: { id: number; description: string; quantity: string; unit: string; unit_price: string; amount: string; received_quantity: string }[];
+  items?: { id: number; description: string; quantity: string; unit: string; unit_price: string; amount: string; received_quantity: string; pending_quantity?: string }[];
+  receipts?: OrderReceipt[];
   timeline?: TimelineEntry[];
+}
+
+/** Lo que la empresa registró como recibido (022 · CA-4). */
+export interface OrderReceipt {
+  id: number;
+  status: 'partial' | 'complete';
+  notes: string | null;
+  by: string | null;
+  at: string;
+  items: { purchase_order_item_id: number; quantity: string }[];
 }
 
 /** Texto del botón para el siguiente paso del proveedor (RN-3). */
@@ -38,8 +49,8 @@ export class SupplierOrdersApi {
 
   list() { return this.http.get<{ data: SupplierOrder[] }>(`${this.base}/supplier/purchase-orders`); }
   get(id: number) { return this.http.get<{ data: SupplierOrder }>(`${this.base}/supplier/purchase-orders/${id}`); }
-  advance(id: number, status: OrderStatus) {
-    return this.http.post<{ data: SupplierOrder }>(`${this.base}/supplier/purchase-orders/${id}/status`, { status });
+  advance(id: number, status: OrderStatus, note?: string) {
+    return this.http.post<{ data: SupplierOrder }>(`${this.base}/supplier/purchase-orders/${id}/status`, { status, note: note?.trim() || undefined });
   }
 
   async downloadPdf(id: number, folio: string) {
@@ -50,3 +61,42 @@ export class SupplierOrdersApi {
     URL.revokeObjectURL(url);
   }
 }
+
+/** 022 · CA-1: filtros de la lista. Cada orden cae en exactamente uno. */
+export type OrderFilter = 'todas' | 'nuevas' | 'en_proceso' | 'entregadas' | 'cerradas';
+
+export const ORDER_FILTERS: { id: OrderFilter; label: string }[] = [
+  { id: 'todas', label: 'Todas' },
+  { id: 'nuevas', label: 'Nuevas' },
+  { id: 'en_proceso', label: 'En proceso' },
+  { id: 'entregadas', label: 'Entregadas' },
+  { id: 'cerradas', label: 'Cerradas' },
+];
+
+const STATUS_FILTER: Record<OrderStatus, OrderFilter> = {
+  issued: 'nuevas', accepted: 'en_proceso', in_progress: 'en_proceso', delivered: 'entregadas', closed: 'cerradas',
+};
+
+export function orderFilterOf(o: Pick<SupplierOrder, 'status'>): OrderFilter { return STATUS_FILTER[o.status]; }
+export function orderMatchesFilter(o: Pick<SupplierOrder, 'status'>, f: OrderFilter): boolean { return f === 'todas' || orderFilterOf(o) === f; }
+
+/** Fecha comprometida de entrega: emisión + días de entrega (022 · CA-1). Sin días, no hay compromiso. */
+export function promisedAt(o: Pick<SupplierOrder, 'created_at' | 'delivery_days'>): Date | null {
+  if (o.delivery_days === null || o.delivery_days === undefined) return null;
+  const d = new Date(o.created_at);
+  d.setDate(d.getDate() + o.delivery_days);
+  return d;
+}
+
+/** Atrasada: ya pasó la fecha comprometida y todavía no se entrega. */
+export function isLate(o: Pick<SupplierOrder, 'status' | 'created_at' | 'delivery_days'>, now: Date = new Date()): boolean {
+  const due = promisedAt(o);
+  return !!due && due.getTime() < now.getTime() && ['issued', 'accepted', 'in_progress'].includes(o.status);
+}
+
+/** Cantidad que falta por recibir de un artículo (022 · CA-4). */
+export function missingQuantity(i: { quantity: string; received_quantity: string }): number {
+  return Math.max(0, +i.quantity - +i.received_quantity);
+}
+
+export const NOTE_LIMIT = 300;

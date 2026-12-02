@@ -23,6 +23,10 @@ class InviteSupplier
             throw ValidationException::withMessages(['supplier' => 'Ya enviaste una invitación a este proveedor.']);
         }
 
+        if ($link?->status === LinkStatus::Requested) { // 028: ya pidió conexión, basta aceptar.
+            throw ValidationException::withMessages(['supplier' => 'Este proveedor ya te pidió conexión. Acéptalo en Proveedores, pestaña Solicitudes.']);
+        }
+
         if ($link?->status === LinkStatus::Removed) { // 016 · CA-6: ya trabajaban juntos, vuelve directo a activo.
             app(ManageCompanySupplier::class)->restore($company, $supplier, $by);
 
@@ -34,7 +38,7 @@ class InviteSupplier
             ? $company->suppliers()->attach($supplier->id, $attrs)
             : $company->suppliers()->updateExistingPivot($supplier->id, $attrs); // RN-3 re-invitar tras rechazo
 
-        Notification::send($supplier->users, (new AppNotification(
+        Notification::send($supplier->activeUsers, (new AppNotification(
             'supplier_invited',
             "{$company->name} quiere trabajar contigo en Sonder",
             ["{$company->name} te invitó a ser su proveedor. Al aceptar podrás recibir sus solicitudes de cotización."],
