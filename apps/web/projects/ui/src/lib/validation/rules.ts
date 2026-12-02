@@ -1,10 +1,10 @@
 import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
+import { RFC_PATTERN } from '../suppliers/suppliers.models';
 
 /** Spec 031 · RN-1 a RN-5. Mismas reglas que la API (`app/Rules`). */
 export const PHONE_LENGTH = 10;
 export const PHONE_PATTERN = /^[0-9]{10}$/;
 export const PERSON_NAME_PATTERN = /^[\p{L}][\p{L}\p{M}\s.'’-]*$/u;
-export const RFC_PATTERN = /^[A-ZÑ&]{3,4}[0-9]{6}[A-Z0-9]{3}$/;
 
 /** RN-4: límites de largo, iguales a los de la API. */
 export const LIMITS = {

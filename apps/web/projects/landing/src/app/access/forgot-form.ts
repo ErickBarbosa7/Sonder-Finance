@@ -20,7 +20,7 @@ import { CONNECTION_ERROR, apiMessage } from './access-api';
       <form (ngSubmit)="submit()" class="space-y-5" novalidate>
         <div>
           <label for="forgot-email" class="mb-1.5 block text-sm font-medium" style="color: var(--as-text);">Correo de tu cuenta</label>
-          <input id="forgot-email" name="email" type="email" autocomplete="email" [(ngModel)]="email" placeholder="nombre@empresa.com"
+          <input id="forgot-email" name="email" type="email" maxlength="160" autocomplete="email" [(ngModel)]="email" placeholder="nombre@empresa.com"
             class="sd-input block h-11 w-full px-3.5 text-[15px] transition-all"
             style="background: var(--as-surface); border: 1px solid var(--as-border-strong); border-radius: 8px; color: var(--as-text);" />
         </div>

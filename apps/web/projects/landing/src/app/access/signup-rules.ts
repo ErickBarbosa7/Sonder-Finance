@@ -1,3 +1,5 @@
+import { PERSON_NAME_PATTERN, PHONE_PATTERN } from 'ui';
+
 /** Reglas de los formularios de crear cuenta (specs 004, 019 y 029). Sin Angular: se prueban solas. */
 export const RFC = /^[A-ZÑ&]{3,4}\d{6}[A-Z\d]{3}$/i;
 export const MAX_CATEGORIES = 6;
@@ -19,6 +21,7 @@ export function passwordStrength(p: string): { score: number; label: string } {
 export function accountErrors(v: { name: string; email: string; password: string; confirm: string }, prefix: string): Errors {
   const e: Errors = {};
   if (!v.name.trim()) e[`${prefix}.name`] = 'Escribe tu nombre.';
+  else if (!PERSON_NAME_PATTERN.test(v.name.trim())) e[`${prefix}.name`] = 'Solo letras y espacios.';
   if (!/^\S+@\S+\.\S+$/.test(v.email.trim())) e[`${prefix}.email`] = 'Escribe un correo válido.';
   if (v.password.length < 8) e[`${prefix}.password`] = 'La contraseña debe tener al menos 8 caracteres.';
   else if (v.password !== v.confirm) e[`${prefix}.password`] = 'Las contraseñas no coinciden.';
@@ -38,7 +41,7 @@ export function supplierBusinessErrors(v: { name: string; legal_name: string; rf
   if (!v.legal_name.trim()) e['supplier.legal_name'] = 'Escribe tu razón social.';
   if (!RFC.test(v.rfc.trim())) e['supplier.rfc'] = 'Escribe un RFC válido (12 o 13 caracteres).';
   if (!/^\S+@\S+\.\S+$/.test(v.email.trim())) e['supplier.email'] = 'Escribe un correo de ventas válido.';
-  if (!v.phone.trim()) e['supplier.phone'] = 'Escribe un teléfono.';
+  if (!PHONE_PATTERN.test(v.phone.trim())) e['supplier.phone'] = 'Escribe 10 dígitos.';
   return e;
 }
 

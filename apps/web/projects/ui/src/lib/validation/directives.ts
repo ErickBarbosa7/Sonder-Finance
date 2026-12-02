@@ -53,3 +53,26 @@ export class SdMoney extends SanitizeBase {
 export class SdDigits extends SanitizeBase {
   protected clean = (v: string) => onlyDigits(v);
 }
+
+export type SanitizeKind = 'text' | 'phone' | 'personName' | 'rfc' | 'money';
+
+/** Una sola directiva con `kind`, para componentes que eligen la regla en tiempo de ejecución. */
+@Directive({
+  selector: 'input[sdSanitize]',
+  host: { '[attr.inputmode]': 'inputMode()' },
+})
+export class SdSanitize extends SanitizeBase {
+  readonly kind = input<SanitizeKind>('text', { alias: 'sdSanitize' });
+  protected inputMode() {
+    return { phone: 'numeric', money: 'decimal' }[this.kind() as 'phone' | 'money'] ?? null;
+  }
+  protected clean(v: string): string {
+    switch (this.kind()) {
+      case 'phone': return onlyDigits(v, PHONE_LENGTH);
+      case 'personName': return cleanPersonName(v);
+      case 'rfc': return cleanRfc(v);
+      case 'money': return cleanMoney(v);
+      default: return v;
+    }
+  }
+}

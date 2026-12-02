@@ -23,8 +23,8 @@ const STEPS = ['Tu empresa', 'Tu cuenta'];
     <form (submit)="next($event)" novalidate>
       @if (step() === 0) {
         <div class="space-y-5">
-          <app-text-field inputId="signup-company" label="Nombre de la empresa" autocomplete="organization" placeholder="Ej. Cafetería La Esquina" [(value)]="company" [error]="errors()['company.name'] ?? null" />
-          <app-text-field inputId="signup-rfc" label="RFC" [optional]="true" [upper]="true" [maxlength]="13" placeholder="12 o 13 caracteres" hint="Lo puedes agregar después." [(value)]="rfc" [error]="errors()['company.rfc'] ?? null" />
+          <app-text-field inputId="signup-company" label="Nombre de la empresa" [maxlength]="160" autocomplete="organization" placeholder="Ej. Cafetería La Esquina" [(value)]="company" [error]="errors()['company.name'] ?? null" />
+          <app-text-field inputId="signup-rfc" label="RFC" [optional]="true" [upper]="true" kind="rfc" [maxlength]="13" placeholder="12 o 13 caracteres" hint="Lo puedes agregar después." [(value)]="rfc" [error]="errors()['company.rfc'] ?? null" />
         </div>
       } @else {
         <app-account-fields [(name)]="name" [(email)]="email" [(password)]="password" [(confirm)]="confirm"

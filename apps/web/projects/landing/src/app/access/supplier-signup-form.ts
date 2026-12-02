@@ -34,12 +34,12 @@ interface Category { value: string; label: string }
         }
         @case (1) {
           <div class="space-y-5">
-            <app-text-field inputId="sup-name" label="Nombre con el que te conocen tus clientes" autocomplete="organization" placeholder="Ej. Blancos del Centro" [(value)]="bizName" [error]="errors()['supplier.name'] ?? null" />
-            <app-text-field inputId="sup-legal" label="Razón social" placeholder="Ej. Blancos del Centro S.A. de C.V." [(value)]="legalName" [error]="errors()['supplier.legal_name'] ?? null" />
-            <app-text-field inputId="sup-rfc" label="RFC" [upper]="true" [maxlength]="13" placeholder="12 o 13 caracteres" [(value)]="rfc" [error]="errors()['supplier.rfc'] ?? null" />
-            <app-text-field inputId="sup-email" label="Correo de ventas" type="email" autocomplete="email" hint="Aquí te llegan los avisos de cotizaciones." [(value)]="salesEmail" [error]="errors()['supplier.email'] ?? null" />
-            <app-text-field inputId="sup-phone" label="Teléfono" type="tel" autocomplete="tel" [(value)]="phone" [error]="errors()['supplier.phone'] ?? null" />
-            <app-text-field inputId="sup-city" label="Ciudad" [optional]="true" autocomplete="address-level2" [(value)]="city" />
+            <app-text-field inputId="sup-name" label="Nombre con el que te conocen tus clientes" autocomplete="organization" [maxlength]="120" placeholder="Ej. Blancos del Centro" [(value)]="bizName" [error]="errors()['supplier.name'] ?? null" />
+            <app-text-field inputId="sup-legal" label="Razón social" [maxlength]="200" placeholder="Ej. Blancos del Centro S.A. de C.V." [(value)]="legalName" [error]="errors()['supplier.legal_name'] ?? null" />
+            <app-text-field inputId="sup-rfc" label="RFC" [upper]="true" kind="rfc" [maxlength]="13" placeholder="12 o 13 caracteres" [(value)]="rfc" [error]="errors()['supplier.rfc'] ?? null" />
+            <app-text-field inputId="sup-email" label="Correo de ventas" type="email" [maxlength]="160" autocomplete="email" hint="Aquí te llegan los avisos de cotizaciones." [(value)]="salesEmail" [error]="errors()['supplier.email'] ?? null" />
+            <app-text-field inputId="sup-phone" label="Teléfono" type="tel" autocomplete="tel" kind="phone" [maxlength]="10" placeholder="10 dígitos" [(value)]="phone" [error]="errors()['supplier.phone'] ?? null" />
+            <app-text-field inputId="sup-city" label="Ciudad" [maxlength]="80" [optional]="true" autocomplete="address-level2" [(value)]="city" />
           </div>
         }
         @default {
