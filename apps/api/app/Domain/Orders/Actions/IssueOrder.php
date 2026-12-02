@@ -129,7 +129,7 @@ class IssueOrder
             return $order;
         });
 
-        Notification::send($supplier->users()->get(), (new AppNotification(
+        Notification::send($supplier->activeUsers()->get(), (new AppNotification(
             'order_issued',
             "{$company->name} te envió la orden de compra {$order->folio}",
             ['Total: $'.number_format((float) $order->total, 2).' MXN.', 'Revísala y acéptala para comenzar.'],

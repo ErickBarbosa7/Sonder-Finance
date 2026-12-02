@@ -51,7 +51,13 @@ class Supplier extends Model
     /** @return BelongsToMany<User, $this> */
     public function users(): BelongsToMany
     {
-        return $this->belongsToMany(User::class)->withTimestamps();
+        return $this->belongsToMany(User::class)->withPivot('is_active')->withTimestamps();
+    }
+
+    /** Spec 023 · CA-4: personas que pueden entrar y recibir avisos. @return BelongsToMany<User, $this> */
+    public function activeUsers(): BelongsToMany
+    {
+        return $this->users()->wherePivot('is_active', true);
     }
 
     /** @return BelongsToMany<Company, $this, CompanySupplier, 'link'> */

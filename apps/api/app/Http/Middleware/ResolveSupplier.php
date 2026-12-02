@@ -21,6 +21,7 @@ class ResolveSupplier
 
         $supplier = $user->supplier();
         abort_if($supplier === null, 403, 'Tu cuenta no tiene un proveedor asociado.');
+        abort_unless($user->isActiveInSupplier(), 403, 'Tu acceso a esta cuenta fue desactivado. Pide a tu equipo que lo active.');
         $this->current->set($supplier);
 
         return $next($request);

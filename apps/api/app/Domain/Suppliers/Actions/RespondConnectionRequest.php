@@ -17,7 +17,7 @@ class RespondConnectionRequest
         $link = $this->pending($company, $linkId);
         DB::transaction(fn () => $link->update(['status' => LinkStatus::Active->value, 'responded_at' => now()]));
 
-        Notification::send($link->supplier->users, (new AppNotification(
+        Notification::send($link->supplier->activeUsers, (new AppNotification(
             'connection_accepted',
             "{$company->name} aceptó tu solicitud",
             ["Ya eres proveedor de {$company->name}. Te avisaremos cuando te pida cotizaciones."],
@@ -33,7 +33,7 @@ class RespondConnectionRequest
         $link = $this->pending($company, $linkId);
         $link->update(['status' => LinkStatus::Rejected->value, 'responded_at' => now()]);
 
-        Notification::send($link->supplier->users, new AppNotification(
+        Notification::send($link->supplier->activeUsers, new AppNotification(
             'connection_rejected',
             "{$company->name} no aceptó tu solicitud",
             ["Podrás volver a pedirlo en ".RequestConnection::RETRY_DAYS.' días.'],
@@ -53,7 +53,7 @@ class RespondConnectionRequest
 
     private function pending(Company $company, int $linkId): CompanySupplier
     {
-        $link = CompanySupplier::with('supplier.users')->where('company_id', $company->id)->findOrFail($linkId);
+        $link = CompanySupplier::with('supplier.activeUsers')->where('company_id', $company->id)->findOrFail($linkId);
         abort_if($link->status !== LinkStatus::Requested, 409, 'Esta solicitud ya fue respondida o el proveedor la retiró.');
 
         return $link;

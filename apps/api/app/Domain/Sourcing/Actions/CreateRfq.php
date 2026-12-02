@@ -59,7 +59,7 @@ class CreateRfq
             return $rfq;
         });
 
-        $suppliers = Supplier::with('users')->whereIn('id', $data['supplier_ids'])->get();
+        $suppliers = Supplier::with(['users', 'activeUsers'])->whereIn('id', $data['supplier_ids'])->get();
         foreach ($suppliers as $supplier) {
             // 012 · CA-9: si aún no activa su cuenta, el correo le pide crear contraseña y lo lleva a la RFQ.
             if ($supplier->pendingActivation()) {
@@ -69,7 +69,7 @@ class CreateRfq
                 ]));
                 continue;
             }
-            Notification::send($supplier->users, (new AppNotification(
+            Notification::send($supplier->activeUsers, (new AppNotification(
                 'rfq_received',
                 "{$company->name} te solicita una cotización ({$rfq->folio})",
                 ["{$company->name} quiere cotizar: {$request->title}.", 'Fecha límite: '.$rfq->due_at->translatedFormat('j \d\e F, H:i').'.'],

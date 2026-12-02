@@ -53,12 +53,20 @@ class User extends Authenticatable
     /** @return BelongsToMany<Supplier, $this> */
     public function suppliers(): BelongsToMany
     {
-        return $this->belongsToMany(Supplier::class)->withTimestamps();
+        return $this->belongsToMany(Supplier::class)->withPivot('is_active')->withTimestamps();
     }
 
     public function supplier(): ?Supplier
     {
         return $this->suppliers()->first();
+    }
+
+    /** Spec 023: false si el proveedor desactivó a esta persona. Sin proveedor devuelve true (no aplica). */
+    public function isActiveInSupplier(): bool
+    {
+        $row = $this->suppliers()->first();
+
+        return $row === null || (bool) $row->pivot->is_active;
     }
 
     /** @return Collection<int, Company> */

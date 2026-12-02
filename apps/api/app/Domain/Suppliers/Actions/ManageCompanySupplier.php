@@ -83,7 +83,7 @@ class ManageCompanySupplier
 
         $active = $supplier->users()->whereNotNull('email_verified_at')->get();
         if ($active->isNotEmpty() || $supplier->onboarded_by_company_id === null) {
-            Notification::send($supplier->users, new AppNotification(
+            Notification::send($supplier->activeUsers, new AppNotification(
                 'supplier_removed',
                 "{$company->name} ya no te tiene en su lista de proveedores",
                 ['Ya no recibirás sus solicitudes de cotización. Tu historial con esta empresa se conserva.'],

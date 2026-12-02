@@ -59,6 +59,12 @@ class Quotation extends Model
         return $this->belongsTo(Supplier::class);
     }
 
+    /** Quién envió la cotización desde el portal (023 · CA-2). @return BelongsTo<\App\Models\User, $this> */
+    public function submitter(): BelongsTo
+    {
+        return $this->belongsTo(\App\Models\User::class, 'submitted_by');
+    }
+
     /** @return HasMany<QuotationItem, $this> */
     public function items(): HasMany
     {
