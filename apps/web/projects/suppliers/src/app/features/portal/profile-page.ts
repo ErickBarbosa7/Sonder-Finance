@@ -16,11 +16,9 @@ import { PortalApi } from './portal.api';
       <sd-skeleton class="h-96 rounded-xl" />
     } @else {
       <form [formGroup]="form" (ngSubmit)="save()" novalidate>
-        <sd-card>
+        <sd-card title="Datos de la empresa">
           @if (!editing()) {
-            <div class="mb-5 flex justify-end">
-              <button sdButton variant="secondary" type="button" (click)="editing.set(true)">Editar</button>
-            </div>
+            <button cardActions sdButton variant="secondary" type="button" (click)="editing.set(true)">Editar</button>
             <dl class="grid gap-x-8 gap-y-4 text-sm sm:grid-cols-2" aria-label="Datos de la empresa">
               <div><dt class="text-slate-500">Nombre comercial</dt><dd class="mt-0.5 font-medium text-navy-900">{{ show(saved()?.name) }}</dd></div>
               <div><dt class="text-slate-500">RFC</dt><dd class="mt-0.5 font-medium text-navy-900">{{ show(saved()?.rfc) }}</dd></div>
