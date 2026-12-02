@@ -52,7 +52,7 @@ Tres sitios, todos con **Base directory** `apps/web`. El comando y la carpeta se
 | business | `npx ng build business` | `dist/business/browser` |
 | suppliers | `npx ng build suppliers` | `dist/suppliers/browser` |
 
-Las URLs de producción están en `projects/<app>/src/environments/environment.production.ts`. Si los nombres de los sitios no son los de ejemplo (`sonder-landing`, `sonder-business`, `sonder-suppliers`, `sonder-api`), **cámbialos ahí y en `CORS_ALLOWED_ORIGINS`** antes de construir.
+Las URLs de producción están en `projects/<app>/src/environments/environment.production.ts`. Si los nombres de los sitios no son los de ejemplo (`sonder-live` (landing), `sonder-business`, `sonder-suppliers`, `sonder-api`), **cámbialos ahí y en `CORS_ALLOWED_ORIGINS`** antes de construir.
 
 ## 3. Correo (Brevo)
 
