@@ -15,7 +15,7 @@ import { PortalApi } from './portal.api';
     @if (profile.isLoading() && !profile.hasValue()) {
       <sd-skeleton class="h-96 rounded-xl" />
     } @else {
-      <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <form [formGroup]="form" (ngSubmit)="save()" novalidate class="max-w-3xl">
         <sd-card title="Datos de la empresa">
           @if (!editing()) {
             <button cardActions sdButton variant="secondary" type="button" (click)="editing.set(true)">Editar</button>
