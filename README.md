@@ -30,7 +30,8 @@ Sonder/
 │   ├── 03-api.md            Convenciones REST y endpoints
 │   ├── 04-ux-ui.md          Sistema de diseño, UX web y móvil
 │   ├── 05-buenas-practicas.md  Backend, Angular, Flutter, Git, pruebas
-│   └── 06-glosario.md       Términos del dominio
+│   ├── 06-glosario.md       Términos del dominio
+│   └── 07-despliegue.md     Despliegue a producción
 ├── specs/               Specs SDD (una carpeta por funcionalidad)
 ├── design/              design.md + referencias visuales y prototipos
 └── apps/
