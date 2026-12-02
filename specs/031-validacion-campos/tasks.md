@@ -5,6 +5,6 @@
 - [x] T3 `ui`: `validators.ts`, `LIMITS` y directivas `sdPhone`, `sdMaxlength` con contador, `sdMoney`, `sdUppercase`; pruebas (CA-1 a CA-6).
 - [x] T4 Landing: registro de empresa y de proveedor con las reglas nuevas; pruebas (CA-2 a CA-4, CA-6).
 - [x] T5 Business: aplicar en todos los formularios listados en el plan; pruebas (CA-1 a CA-6).
-- [ ] T6 Suppliers: aplicar en equipo, perfil, cotización, entrega y descubrir empresas; pruebas (CA-1 a CA-6).
+- [x] T6 Suppliers: aplicar en equipo, perfil, cotización, entrega y descubrir empresas; pruebas (CA-1 a CA-6).
 - [ ] T7 Mobile: `validators.dart` y aplicar en solicitud, perfil y login; pruebas (CA-1, CA-2, CA-3, CA-6).
 - [ ] T8 Revisión manual en web (390 px y 1440 px) y mobile; actualizar `docs/04-ux-ui.md` y `specs/README.md`.

@@ -4,8 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { LucideCalendarClock, LucidePartyPopper, LucidePencil, LucideSend } from '@lucide/angular';
-import {
-  MoneyPipe, RelativePipe, SdButton, SdCard, SdDatePipe, SdDetailFrame, SdEmptyState, SdField, SdInput, SdModal, SdSkeleton, ToastService, toApiError, SdHelp, SdTerm, SdSelect, SelectOption } from 'ui';
+import { MoneyPipe, RelativePipe, SdButton, SdCard, SdDatePipe, SdDetailFrame, SdEmptyState, SdField, SdInput, SdModal, SdSkeleton, ToastService, toApiError, SdHelp, SdTerm, SdSelect, SelectOption, SdCharCount } from 'ui';
 import { STATE_CLASS, SupplierRfqsApi, supplierRfqState } from './rfqs.api';
 import { QuoteDraft, clearDraft, loadDraft, saveDraft } from './quote-draft';
 import { buildSummary } from './quote-summary';
@@ -21,7 +20,7 @@ function inDays(n: number) {
 @Component({
   selector: 'app-rfq-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SdSelect, SdTerm, SdHelp, FormsModule, RouterLink, SdCard, SdButton, SdDetailFrame, SdSkeleton, SdEmptyState, SdField, SdInput, SdModal, MoneyPipe, SdDatePipe, RelativePipe,
+  imports: [SdCharCount, SdSelect, SdTerm, SdHelp, FormsModule, RouterLink, SdCard, SdButton, SdDetailFrame, SdSkeleton, SdEmptyState, SdField, SdInput, SdModal, MoneyPipe, SdDatePipe, RelativePipe,
     LucideCalendarClock, LucideSend, LucidePartyPopper, LucidePencil],
   template: `
     <sd-detail-frame backLabel="Cotizaciones" backPath="/rfqs">
@@ -115,7 +114,7 @@ function inDays(n: number) {
                         <label class="sr-only" [for]="'p' + item.id">Precio de {{ item.description }}</label>
                         <div class="relative ml-auto w-36">
                           <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">$</span>
-                          <input sdInput [id]="'p' + item.id" type="number" min="0" step="0.01" inputmode="decimal" class="pl-7 text-right tabular"
+                          <input sdInput [id]="'p' + item.id" type="number" min="0" max="99999999" step="0.01" inputmode="decimal" class="pl-7 text-right tabular"
                             [ngModel]="prices()[item.id]" (ngModelChange)="setPrice(item.id, $event)" [name]="'p' + item.id"
                             [attr.aria-invalid]="submitted() && !(prices()[item.id] > 0)" />
                         </div>
@@ -146,14 +145,15 @@ function inDays(n: number) {
                 <input sdInput id="days" name="days" type="number" min="0" max="365" [ngModel]="deliveryDays()" (ngModelChange)="deliveryDays.set($event); touch()" />
               </sd-field>
               <sd-field label="Condiciones de pago" for="terms" [required]="true" [error]="fieldErr('payment_terms')">
-                <input sdInput id="terms" name="terms" list="terms-list" [ngModel]="paymentTerms()" (ngModelChange)="paymentTerms.set($event); touch()" />
+                <input sdInput id="terms" name="terms" list="terms-list" maxlength="120" [ngModel]="paymentTerms()" (ngModelChange)="paymentTerms.set($event); touch()" />
                 <datalist id="terms-list">@for (p of presets; track p) { <option [value]="p"></option> }</datalist>
               </sd-field>
               <sd-field label="Vigencia de la cotización" for="valid" [required]="true" [error]="fieldErr('valid_until')">
                 <input sdInput id="valid" name="valid" type="date" [ngModel]="validUntil()" (ngModelChange)="validUntil.set($event); touch()" />
               </sd-field>
               <sd-field class="sm:col-span-2" label="Notas para el cliente" for="qnotes" hint="Opcional. Ej. flete incluido, marca, garantía.">
-                <textarea sdInput id="qnotes" name="qnotes" rows="2" [ngModel]="notes()" (ngModelChange)="notes.set($event); touch()"></textarea>
+                <textarea sdInput id="qnotes" name="qnotes" rows="2" maxlength="1000" [ngModel]="notes()" (ngModelChange)="notes.set($event); touch()"></textarea>
+                <sd-char-count [value]="notes()" [max]="1000" />
               </sd-field>
             </div>
           </sd-card>
