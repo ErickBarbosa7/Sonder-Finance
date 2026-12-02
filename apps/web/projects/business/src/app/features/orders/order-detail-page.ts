@@ -4,10 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { LucideArrowLeft, LucideDownload, LucidePackageCheck } from '@lucide/angular';
-import {
-  MoneyPipe, SdButton, SdCard, SdDatePipe, SdEmptyState, SdField, SdInput, SdModal, SdSkeleton, SdStatusBadge, SdTable, SdTimeline,
-  ToastService, toApiError,
-} from 'ui';
+import { MoneyPipe, SdButton, SdCard, SdDatePipe, SdEmptyState, SdField, SdInput, SdModal, SdSkeleton, SdStatusBadge, SdTable, SdTimeline, ToastService, toApiError, SdCharCount } from 'ui';
 import { OrdersApi, receivedPct } from './orders.api';
 
 const STEPS = [
@@ -18,7 +15,7 @@ const STEPS = [
 @Component({
   selector: 'app-order-detail-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, RouterLink, SdCard, SdButton, SdSkeleton, SdEmptyState, SdStatusBadge, SdTable, SdTimeline, SdModal, SdField, SdInput,
+  imports: [SdCharCount, FormsModule, RouterLink, SdCard, SdButton, SdSkeleton, SdEmptyState, SdStatusBadge, SdTable, SdTimeline, SdModal, SdField, SdInput,
     MoneyPipe, SdDatePipe, LucideArrowLeft, LucideDownload, LucidePackageCheck],
   template: `
     <a routerLink="/ordenes" class="mb-4 inline-flex items-center gap-1 text-sm font-medium text-slate-500 hover:text-slate-800">
@@ -138,7 +135,8 @@ const STEPS = [
             </sd-field>
           }
           <sd-field label="Notas" for="rnotes" hint="Opcional. Ej. faltaron 5 sacos, llegan el lunes.">
-            <textarea sdInput id="rnotes" rows="2" [(ngModel)]="notes"></textarea>
+            <textarea sdInput id="rnotes" rows="2" maxlength="1000" [(ngModel)]="notes"></textarea>
+            <sd-char-count [value]="notes" [max]="1000" />
           </sd-field>
           @if (formError()) { <p class="text-sm text-danger-600" role="alert">{{ formError() }}</p> }
         </div>

@@ -33,7 +33,7 @@ const inDays = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString(
                   <p class="text-xs text-slate-500 tabular">{{ +row.quantity }} {{ row.unit }}</p>
                 </div>
                 <label class="sr-only" [for]="'cap-p' + row.item_id">Precio de {{ row.description }}</label>
-                <input sdInput class="!w-32 text-right tabular" type="number" min="0" step="0.01" [id]="'cap-p' + row.item_id" [name]="'p' + row.item_id"
+                <input sdInput class="!w-32 text-right tabular" type="number" min="0" max="99999999" step="0.01" [id]="'cap-p' + row.item_id" [name]="'p' + row.item_id"
                   [ngModel]="prices()[row.item_id]" (ngModelChange)="setPrice(row.item_id, $event)" placeholder="0.00" />
               </div>
             }
