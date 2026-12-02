@@ -40,6 +40,7 @@ class BuildComparison
                 'valid_until' => $q->valid_until->toDateString(),
                 'notes' => $q->notes,
                 'submitted_at' => $q->created_at->toIso8601String(),
+                'revised_at' => $q->revised_at?->toIso8601String(), // 021 · CA-5
                 // 012 · CA-4
                 'captured' => $q->captured_by_id !== null ? [
                     'by' => $q->capturedBy?->name, 'source' => $q->source?->value, 'source_label' => $q->source?->label(),

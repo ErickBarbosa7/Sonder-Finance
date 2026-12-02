@@ -25,7 +25,7 @@
 - RN-2 Una cotización enviada no se edita.
 - RN-3 Solo admin o buyer crean RFQ y adjudican.
 - RN-4 La cotización debe incluir precio para todos los artículos de la solicitud.
-- RN-5 Cada proveedor envía una sola cotización por RFQ.
+- RN-5 Cada proveedor tiene una sola cotización por RFQ; puede corregirla (misma cotización, no una nueva) hasta la fecha límite (021 · CA-5).
 - RN-6 En el comparador, "Mejor precio" = menor total; "Entrega más rápida" = menos días. Se muestra la diferencia de cada cotización contra el mejor total.
 
 ## UX

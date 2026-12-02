@@ -247,6 +247,7 @@ import { buildBars, buildVerdict, diffVsBest, estimatePct } from './comparison-i
                       @if (q.badges.includes('best_price')) { <span class="chip border-emerald-300 text-emerald-700"><svg lucideTrophy size="12" aria-hidden="true"></svg> Mejor precio</span> }
                       @if (q.badges.includes('fastest')) { <span class="chip border-primary-300 text-primary-700"><svg lucideTruck size="12" aria-hidden="true"></svg> Más rápida</span> }
                       @if (q.status === 'discarded') { <span class="chip border-slate-200 bg-slate-50 text-slate-500">Descartada</span> }
+                      @if (q.revised_at) { <span class="chip border-primary-200 bg-primary-50 text-primary-700" [title]="'El proveedor corrigió su cotización'">Corregida · {{ q.revised_at | sdDate }}</span> }
                       @if (q.captured; as cap) {
                         <span class="chip border-slate-300 bg-slate-50 text-slate-600" [title]="'Capturada por ' + cap.by">Capturada · {{ cap.source_label }}</span>
                         @if (cap.attachment) {

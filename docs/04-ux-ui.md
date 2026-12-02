@@ -117,3 +117,6 @@ Bottom navigation de 4 destinos: **Inicio**, **Solicitudes**, **Notificaciones**
 - Errores dicen qué pasó y cómo resolver: "La cantidad debe ser mayor a 0".
 - Fechas relativas en listas ("hace 2 h"), absolutas en detalle ("30 nov 2026, 14:20").
 - Montos: `$21,000.00 MXN`.
+
+## Identidad del panel
+El `sd-shell` muestra bajo el logo un bloque "Panel de **Proveedores**" (ícono de camión) o "Panel de **Empresas**" (ícono de edificio), y en móvil el nombre junto al botón de menú. Así quien tiene ambas cuentas sabe en qué panel está.
