@@ -98,9 +98,13 @@ describe('Create account inside the modal (spec 029 · CA-3, CA-4)', () => {
     expect(text()).toContain('Elige al menos una categoría.');
     [...el.querySelectorAll('button')].find((b) => b.textContent?.includes('Limpieza'))!.click();
     f.detectChanges();
+    await type('sup-other', 'Cortinas a medida');
+    [...el.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Agregar')!.click();
+    f.detectChanges();
+    expect(text()).toContain('Cortinas a medida');
     await submit();
     const req = http.expectOne((r) => r.url.endsWith('/supplier/register'));
-    expect(req.request.body.supplier).toMatchObject({ name: 'Blancos del Centro', rfc: 'BDC160404TT1', categories: ['cleaning'] });
+    expect(req.request.body.supplier).toMatchObject({ name: 'Blancos del Centro', rfc: 'BDC160404TT1', categories: ['cleaning', 'Cortinas a medida'] });
     req.flush({ token: 'tok2' });
     await f.whenStable();
     expect(replace).toHaveBeenCalledWith('http://localhost:4300/entrar#token=tok2&volver=%2Finicio');

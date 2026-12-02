@@ -51,7 +51,7 @@ import { CompanyApi, visibilityBlockers } from './company.api';
           <fieldset [disabled]="!canEdit()" class="mt-5 space-y-5">
             <div>
               <p class="mb-1.5 text-sm font-medium text-slate-800">¿Qué compras?</p>
-              <sd-category-picker [options]="categoryOptions()" [value]="form.controls.directory_categories.value"
+              <sd-category-picker [allowCustom]="true" [options]="categoryOptions()" [value]="form.controls.directory_categories.value"
                 (valueChange)="form.controls.directory_categories.setValue($event); form.controls.directory_categories.markAsDirty()" />
               @if (err('directory_categories')) { <p class="mt-1.5 text-sm text-danger-600" role="alert">{{ err('directory_categories') }}</p> }
             </div>
