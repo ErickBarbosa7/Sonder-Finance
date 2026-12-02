@@ -5,4 +5,4 @@
 - [x] T3 La cotización muestra quién la envió; prueba de que todas las personas ven lo mismo y de aislamiento (CA-2).
 - [x] T4 `team.ts` con estados y reglas de acciones; pruebas (CA-1, CA-3).
 - [x] T5 Menú y `team-page.ts`: lista, invitar, activar o desactivar y reenviar (CA-1, CA-3).
-- [ ] T6 Revisión manual a 390 px y 1440 px, claro y oscuro; actualizar docs.
+- [x] T6 Revisión manual a 390 px y 1440 px, claro y oscuro; actualizar docs.
