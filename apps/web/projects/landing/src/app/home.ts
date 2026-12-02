@@ -24,7 +24,6 @@ const MONEY = new Intl.NumberFormat('es-MX', {
   currency: 'MXN',
   minimumFractionDigits: 2,
 });
-const ESTIMATED = 55000;
 const QUOTATIONS: Quotation[] = [
   { supplier: 'Blancos del Centro', total: 51643.2, days: 8 },
   { supplier: 'Textiles Bajío', total: 54496.8, days: 3 },
@@ -66,9 +65,7 @@ function money(value: number): string {
 
         <!-- Zona 2 — navegación -->
         <div class="hidden items-center gap-6 text-sm font-medium md:flex" style="color: var(--as-text-secondary);">
-          <a href="#comparador" class="whitespace-nowrap transition-colors sd-link" style="color: var(--as-text-secondary);">Comparador</a>
           <a href="#como-funciona" class="whitespace-nowrap transition-colors sd-link" style="color: var(--as-text-secondary);">Cómo funciona</a>
-          <a href="#proveedores" class="whitespace-nowrap transition-colors sd-link" style="color: var(--as-text-secondary);">Proveedores</a>
           <a href="#preguntas" class="whitespace-nowrap transition-colors sd-link" style="color: var(--as-text-secondary);">Preguntas</a>
         </div>
 
@@ -170,7 +167,6 @@ function money(value: number): string {
                   class="font-medium transition-colors sd-link"
                   style="color: var(--as-accent);"
                 >Inicia sesión</button>
-                · Para proveedores es gratis.
               </p>
             </div>
 
@@ -185,27 +181,9 @@ function money(value: number): string {
                 style="border-bottom: 1px solid var(--as-border);"
               >
                 <p class="text-sm font-semibold" style="color: var(--as-text);">
-                  Blancos y sábanas · 3 cotizaciones
+                  Ejemplo · Blancos y sábanas · 3 cotizaciones
                 </p>
                 <span class="text-xs font-medium" style="color: var(--as-text-secondary);">Total con IVA</span>
-              </div>
-
-              <!-- KPIs: 4 métricas -->
-              <div class="grid grid-cols-2 sd-divide-x sm:grid-cols-4" style="border-bottom: 1px solid var(--as-border);">
-                @for (k of kpis(); track k.label) {
-                  <div class="px-4 py-4" style="border-right: 1px solid var(--as-border);">
-                    <p class="text-xs" style="color: var(--as-text-secondary);">{{ k.label }}</p>
-                    <p class="mt-1.5 font-semibold font-mono tabular" style="color: var(--as-text); font-size: 1.0625rem;">{{ k.value }}</p>
-                    <p class="mt-0.5 truncate text-[11px]" style="color: var(--as-text-secondary);" [title]="k.note">{{ k.note }}</p>
-                  </div>
-                }
-              </div>
-
-              <!-- veredicto -->
-              <div class="px-5 py-4" style="border-bottom: 1px solid var(--as-border);">
-                <p class="text-sm font-semibold font-mono tabular" style="color: var(--as-text);">{{ verdict().headline }}</p>
-                <p class="mt-1 text-xs font-mono tabular" style="color: var(--as-text-secondary);">{{ verdict().gap }}</p>
-                <p class="mt-0.5 text-xs font-mono tabular" style="color: var(--as-text-secondary);">{{ verdict().speed }}</p>
               </div>
 
               <!-- tabla de barras -->
@@ -230,11 +208,6 @@ function money(value: number): string {
                             [style.width.%]="b.pct"
                             [style.background]="b.best ? 'var(--as-accent)' : 'var(--as-surface-elevated)'"
                           ></div>
-                          <div
-                            class="absolute -inset-y-2 border-l border-dashed"
-                            [style.left.%]="estimatePct()"
-                            style="border-color: var(--as-border-strong);"
-                          ></div>
                         </div>
                         <span
                           class="tabular w-28 shrink-0 text-right text-sm font-mono"
@@ -254,38 +227,15 @@ function money(value: number): string {
                       </span>
                       <p
                         class="tabular text-xs font-mono sm:col-start-2"
-                        [style.color]="b.over ? '#a53232' : b.best ? 'var(--as-accent)' : 'var(--as-text-secondary)'"
-                      >{{ b.over ?? b.diff }}</p>
+                        [style.color]="b.best ? 'var(--as-accent)' : 'var(--as-text-secondary)'"
+                      >{{ b.diff }}</p>
                     </li>
                   }
                 </ul>
-                <p class="tabular mt-3 text-xs font-mono" style="color: var(--as-text-secondary);">
-                  <span
-                    class="mr-1 inline-block h-3 -mb-0.5 border-l border-dashed"
-                    style="border-color: var(--as-border-strong);"
-                    aria-hidden="true"
-                  ></span>
-                  Línea punteada: lo estimado ({{ estimateText }}).
-                </p>
               </div>
             </div>
           </div>
 
-          <!-- tira de 3 puntos de comparación -->
-          <div class="mt-16 grid gap-8 pt-10 md:grid-cols-3" style="border-top: 1px solid var(--as-border);">
-            @for (p of comparePoints; track p.title; let i = $index) {
-              <div class="flex gap-4">
-                <span
-                  class="tabular shrink-0 text-xs font-semibold font-mono pt-0.5"
-                  style="color: var(--as-accent);"
-                >0{{ i + 1 }}</span>
-                <div>
-                  <h2 class="text-sm font-semibold" style="color: var(--as-text);">{{ p.title }}</h2>
-                  <p class="mt-1 text-sm leading-relaxed" style="color: var(--as-text-secondary);">{{ p.text }}</p>
-                </div>
-              </div>
-            }
-          </div>
         </div>
       </section>
 
@@ -301,7 +251,7 @@ function money(value: number): string {
             class="mt-3"
             style="color: var(--as-text-secondary); font-size: 17.5px; line-height: 1.55; max-width: 44ch;"
           >
-            Cada compra sigue el mismo camino. Todos saben en qué va y quién sigue.
+            Cada compra sigue el mismo camino.
           </p>
           <ol class="mt-10" style="border-top: 1px solid var(--as-border);">
             @for (s of steps; track s.title; let i = $index) {
@@ -321,61 +271,6 @@ function money(value: number): string {
               </li>
             }
           </ol>
-        </div>
-      </section>
-
-      <!-- ── EMPRESAS / PROVEEDORES ─────────────────────────────────────── -->
-      <section aria-label="Para quién es Sonder" style="background: var(--as-bg);">
-        <div
-          class="mx-auto grid max-w-[1360px] px-5 py-20 lg:px-12"
-          style="grid-template-columns: 1fr; gap: 2.5rem;"
-        >
-          <div class="grid gap-10 md:grid-cols-[1fr_1px_1fr]">
-            <article>
-              <p class="text-xs font-medium uppercase tracking-[0.18em]" style="color: var(--as-accent);">Para empresas</p>
-              <h2
-                class="mt-2 font-bold tracking-tight text-balance"
-                style="color: var(--as-text); font-size: 1.625rem; letter-spacing: -0.03em; line-height: 1.2;"
-              >Compra con orden y con historial.</h2>
-              <ul class="mt-6 text-sm leading-7 sd-divide-y" style="border-top: 1px solid var(--as-border);">
-                @for (b of forCompanies; track b) {
-                  <li class="py-2.5" style="color: var(--as-text-secondary);">{{ b }}</li>
-                }
-              </ul>
-              <button
-                type="button"
-                (click)="open('crear', 'business')"
-                class="sd-btn-primary mt-8 inline-flex h-11 items-center gap-2 px-6 text-sm font-semibold transition-all"
-                style="background: var(--as-accent); color: var(--as-accent-text); border-radius: 999px; white-space: nowrap;"
-              >
-                Crear cuenta de empresa <svg lucideArrowRight size="16" aria-hidden="true"></svg>
-              </button>
-            </article>
-
-            <!-- separador vertical -->
-            <div class="hidden md:block" style="background: var(--as-border);"></div>
-
-            <article id="proveedores" class="md:pl-6">
-              <p class="text-xs font-medium uppercase tracking-[0.18em]" style="color: var(--as-accent);">Para proveedores</p>
-              <h2
-                class="mt-2 font-bold tracking-tight text-balance"
-                style="color: var(--as-text); font-size: 1.625rem; letter-spacing: -0.03em; line-height: 1.2;"
-              >Recibe pedidos y cobra más rápido.</h2>
-              <ul class="mt-6 text-sm leading-7 sd-divide-y" style="border-top: 1px solid var(--as-border);">
-                @for (b of forSuppliers; track b) {
-                  <li class="py-2.5" style="color: var(--as-text-secondary);">{{ b }}</li>
-                }
-              </ul>
-              <button
-                type="button"
-                (click)="open('crear', 'suppliers')"
-                class="sd-btn-ghost mt-8 inline-flex h-11 items-center gap-2 px-6 text-sm font-semibold transition-all"
-                style="border: 1px solid var(--as-border-strong); border-radius: 999px; color: var(--as-text); white-space: nowrap; background: transparent;"
-              >
-                Crear cuenta de proveedor, gratis <svg lucideArrowRight size="16" aria-hidden="true"></svg>
-              </button>
-            </article>
-          </div>
         </div>
       </section>
 
@@ -446,42 +341,10 @@ export class HomePage {
     dropdown.removeAttribute('open');
     this.open('entrar', app);
   }
-  protected readonly money = money;
-  protected readonly estimateText = money(ESTIMATED);
-
   private readonly sorted = computed(() => [...QUOTATIONS].sort((a, b) => a.total - b.total));
   private readonly best = computed(() => this.sorted()[0]!);
   private readonly fastest = computed(() => [...QUOTATIONS].sort((a, b) => a.days - b.days)[0]!);
   private readonly maxTotal = computed(() => Math.max(...QUOTATIONS.map((q) => q.total)));
-
-  protected readonly estimatePct = computed(() => ((ESTIMATED / this.maxTotal()) * 1000) / 10);
-
-  protected readonly kpis = computed(() => [
-    { label: 'Respuestas', value: `${QUOTATIONS.length} de 3`, note: 'Todos los invitados' },
-    { label: 'Mejor total', value: money(this.best().total), note: 'IVA incluido' },
-    {
-      label: 'Contra lo estimado',
-      value: `−${money(ESTIMATED - this.best().total)}`,
-      note: `Ahorro vs ${this.estimateText}`,
-    },
-    {
-      label: 'Entrega más rápida',
-      value: `${this.fastest().days} días`,
-      note: this.fastest().supplier,
-    },
-  ]);
-
-  protected readonly verdict = computed(() => {
-    const best = this.best();
-    const second = this.sorted()[1]!;
-    const fastest = this.fastest();
-    const gap = second.total - best.total;
-    return {
-      headline: `${best.supplier} es la más barata: ${money(best.total)}`,
-      gap: `${money(gap)} menos (${((gap / second.total) * 100).toFixed(1)}%) que ${second.supplier}.`,
-      speed: `${fastest.supplier} entrega en ${fastest.days} días, por ${money(fastest.total - best.total)} más.`,
-    };
-  });
 
   protected readonly bars = computed(() => {
     const best = this.best();
@@ -500,45 +363,19 @@ export class HomePage {
           gap === 0
             ? 'La más barata'
             : `+${money(gap)} · ${((gap / best.total) * 100).toFixed(1)}% vs mejor`,
-        over: q.total > ESTIMATED ? `+${money(q.total - ESTIMATED)} sobre lo estimado` : null,
       };
     });
   });
 
-  protected readonly comparePoints = [
-    {
-      title: 'La respuesta en una frase',
-      text: 'Cuál es la más barata, por cuánto le gana a la siguiente y cuál entrega más rápido.',
-    },
-    {
-      title: 'Diferencias de un vistazo',
-      text: 'Barras de total y entrega, con lo estimado marcado. Por proveedor ves cuánto más cobra.',
-    },
-    {
-      title: 'Sonder no elige por ti',
-      text: 'Te da la información clara; tú decides y dejas el motivo en el historial.',
-    },
-  ];
-
   protected readonly steps: Step[] = [
     {
-      title: 'Pedir',
-      text: 'Desde el celular, alguien pide lo que necesita. O compras lo anota si se lo piden en persona.',
-      who: 'Cualquier empleado',
+      title: 'Pedir y autorizar',
+      text: 'Alguien pide lo que necesita y el administrador lo aprueba antes de gastar.',
+      who: 'Empleado y administrador',
     },
     {
-      title: 'Autorizar',
-      text: 'El administrador aprueba, rechaza con un motivo o pide cambios.',
-      who: 'Administrador',
-    },
-    {
-      title: 'Pedir precios',
-      text: 'Compras envía la solicitud a varios proveedores con una fecha límite.',
-      who: 'Compras',
-    },
-    {
-      title: 'Comparar y elegir',
-      text: 'Las cotizaciones llegan lado a lado. Compras elige y genera la orden.',
+      title: 'Pedir precios y comparar',
+      text: 'Compras pide cotizaciones a varios proveedores y las ve lado a lado.',
       who: 'Compras',
     },
     {
@@ -548,22 +385,6 @@ export class HomePage {
     },
   ];
 
-  protected readonly forCompanies = [
-    'Solicitudes ordenadas, con aprobación antes de gastar.',
-    'Cotizaciones comparadas automáticamente, incluso las que te dan por teléfono.',
-    'Órdenes de compra y recepciones con historial de quién hizo qué.',
-    'Avisos para cada persona cuando le toca actuar.',
-    'Sirve para cualquier giro: oficinas, hoteles, restaurantes, construcción, talleres.',
-  ];
-
-  protected readonly forSuppliers = [
-    'Recibe solicitudes de cotización de tus clientes en un solo lugar.',
-    'Cotiza en minutos: el total se calcula solo.',
-    'Sabe si ganaste y sigue tus órdenes de compra hasta la entrega.',
-    'Aparece en el directorio para que nuevas empresas te encuentren.',
-    'Sin costo.',
-  ];
-
   protected readonly faqs: Faq[] = [
     {
       q: '¿Cuánto cuesta para los proveedores?',
@@ -571,23 +392,11 @@ export class HomePage {
     },
     {
       q: '¿Mis proveedores necesitan una cuenta en Sonder?',
-      a: 'No es obligatorio. Si un proveedor no quiere usar Sonder, compras anota su cotización (por teléfono, WhatsApp o correo) y compite igual que las demás.',
-    },
-    {
-      q: '¿Quién puede hacer qué?',
-      a: 'Hay tres roles: el administrador configura la empresa y autoriza; compras cotiza, compara y hace pedidos; los solicitantes piden lo que necesitan. Una persona puede tener más de un rol.',
+      a: 'No es obligatorio. Si un proveedor no quiere usar Sonder, compras anota su cotización y compite igual que las demás.',
     },
     {
       q: '¿Otras empresas pueden ver mis datos?',
-      a: 'No. Cada empresa solo ve su propia información. Los proveedores solo ven las solicitudes de cotización que les enviaste, nunca los precios de otros proveedores.',
-    },
-    {
-      q: '¿En qué dispositivos funciona?',
-      a: 'En cualquier navegador de computadora o tableta. Los empleados que piden material también tienen la app del celular.',
-    },
-    {
-      q: '¿Es difícil de aprender?',
-      a: 'Cada pantalla tiene un botón "¿Cómo funciona?" con los pasos, y las palabras de compras tienen una explicación al pasar el mouse.',
+      a: 'No. Cada empresa solo ve su propia información. Los proveedores nunca ven los precios de otros proveedores.',
     },
   ];
 }
