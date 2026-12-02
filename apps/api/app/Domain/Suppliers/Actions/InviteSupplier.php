@@ -38,7 +38,7 @@ class InviteSupplier
             ? $company->suppliers()->attach($supplier->id, $attrs)
             : $company->suppliers()->updateExistingPivot($supplier->id, $attrs); // RN-3 re-invitar tras rechazo
 
-        Notification::send($supplier->users, (new AppNotification(
+        Notification::send($supplier->activeUsers, (new AppNotification(
             'supplier_invited',
             "{$company->name} quiere trabajar contigo en Sonder",
             ["{$company->name} te invitó a ser su proveedor. Al aceptar podrás recibir sus solicitudes de cotización."],

@@ -47,7 +47,7 @@ class SupplierRfqController extends Controller
         }
 
         /** @var Quotation|null $quotation */
-        $quotation = $model->quotations->first()?->load('items');
+        $quotation = $model->quotations->first()?->load(['items', 'submitter']);
         $request = $model->purchaseRequest()->withoutGlobalScopes()->with('items')->firstOrFail();
 
         return response()->json(['data' => [
@@ -65,6 +65,7 @@ class SupplierRfqController extends Controller
                 'id' => $quotation->id,
                 'status' => $quotation->status->value,
                 'captured' => $quotation->captured_by_id !== null, // 012 · CA-5
+                'by' => $quotation->captured_by_id === null ? $quotation->submitter?->name : null, // 023 · CA-2
                 'revised_at' => $quotation->revised_at?->toIso8601String(), // 021 · CA-5
                 'can_revise' => $this->canRevise($model, $quotation),
                 'subtotal' => $quotation->subtotal,

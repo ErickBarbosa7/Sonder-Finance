@@ -1,0 +1,153 @@
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { HttpClient } from '@angular/common/http';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { firstValueFrom } from 'rxjs';
+import { LucideUserPlus, LucideUsers } from '@lucide/angular';
+import { API_URL, SdButton, SdCard, SdEmptyState, SdField, SdInput, SdModal, SdPageHeader, SdSkeleton, ToastService, toApiError } from 'ui';
+import { STATE_LABEL, TeamMember, initials, memberActions, memberState } from './team';
+
+/** Spec 023 · CA-1, CA-3: equipo del proveedor. Todas las personas ven lo mismo; aquí se invita y se desactiva. */
+@Component({
+  selector: 'app-team-page',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [ReactiveFormsModule, SdPageHeader, SdCard, SdButton, SdSkeleton, SdEmptyState, SdModal, SdField, SdInput, LucideUserPlus, LucideUsers],
+  template: `
+    <sd-page-header title="Equipo" description="Las personas que usan la cuenta de tu empresa. Todas ven las mismas solicitudes, cotizaciones y órdenes.">
+      <button sdButton (click)="openInvite()"><svg lucideUserPlus size="16" aria-hidden="true"></svg> Invitar persona</button>
+    </sd-page-header>
+
+    @if (team.isLoading() && !team.hasValue()) {
+      <sd-skeleton class="h-64 rounded-xl" />
+    } @else if (members().length === 0) {
+      <sd-card><sd-empty-state title="Aún no hay personas" description="Invita a tu equipo para que usen la cuenta sin compartir contraseña.">
+        <svg emptyIcon lucideUsers size="22"></svg>
+      </sd-empty-state></sd-card>
+    } @else {
+      <ul class="overflow-hidden rounded-[var(--radius-card)] border border-slate-200 bg-white">
+        @for (m of members(); track m.id) {
+          @let a = actions(m);
+          @let st = state(m);
+          <li class="flex flex-wrap items-center gap-4 border-t border-slate-100 px-5 py-4 first:border-t-0">
+            <span class="grid size-10 shrink-0 place-items-center rounded-full bg-primary-50 text-sm font-semibold text-primary-700" aria-hidden="true">{{ initials(m.name) }}</span>
+            <div class="min-w-0 flex-1">
+              <p class="truncate text-sm font-semibold text-navy-900">{{ m.name }} @if (m.is_me) { <span class="font-normal text-slate-500">(tú)</span> }</p>
+              <p class="truncate text-sm text-slate-500">{{ m.email }}@if (m.phone) { · {{ m.phone }} }</p>
+            </div>
+            <span [class]="'rounded-full px-2.5 py-1 text-xs font-medium ring-1 ring-inset ' + st.cls">{{ st.label }}</span>
+            <div class="flex items-center gap-2">
+              @if (a.canResend) { <button sdButton variant="secondary" size="sm" type="button" [loading]="busy() === m.id" (click)="resend(m)">Reenviar invitación</button> }
+              @if (a.canDeactivate) { <button sdButton variant="secondary" size="sm" type="button" (click)="confirm.set(m)">Desactivar</button> }
+              @else if (m.is_active) { <button sdButton variant="secondary" size="sm" type="button" [disabled]="true" [title]="a.why ?? ''">Desactivar</button> }
+              @if (a.canActivate) { <button sdButton size="sm" type="button" [loading]="busy() === m.id" (click)="setActive(m, true)">Activar</button> }
+            </div>
+          </li>
+        }
+      </ul>
+      <p class="mt-3 text-sm text-slate-500">Una persona desactivada no puede entrar, pero lo que hizo se conserva con su nombre.</p>
+    }
+
+    <sd-modal title="Invitar persona" description="Le enviaremos un correo para que cree su contraseña. Entrará a la misma cuenta de tu empresa." [(open)]="inviteOpen">
+      <form [formGroup]="form" (ngSubmit)="invite()" class="space-y-4" novalidate id="invite-form">
+        <sd-field label="Nombre" for="m-name" [required]="true" [error]="err('name')">
+          <input sdInput id="m-name" formControlName="name" autocomplete="off" placeholder="Nombre y apellido" />
+        </sd-field>
+        <sd-field label="Correo" for="m-email" [required]="true" [error]="err('email')">
+          <input sdInput id="m-email" type="email" formControlName="email" autocomplete="off" placeholder="persona@tuempresa.com" />
+        </sd-field>
+        <sd-field label="Teléfono" for="m-phone" hint="Opcional."><input sdInput id="m-phone" type="tel" formControlName="phone" autocomplete="off" /></sd-field>
+      </form>
+      <ng-container modalActions>
+        <button sdButton variant="secondary" type="button" (click)="inviteOpen.set(false)">Cancelar</button>
+        <button sdButton type="submit" form="invite-form" [loading]="saving()">Enviar invitación</button>
+      </ng-container>
+    </sd-modal>
+
+    <sd-modal [title]="'¿Desactivar a ' + (confirm()?.name ?? '') + '?'" description="Dejará de poder entrar y de recibir avisos. Lo que hizo se conserva. Puedes volver a activarla cuando quieras."
+      [open]="!!confirm()" (openChange)="!$event && confirm.set(null)">
+      <ng-container modalActions>
+        <button sdButton variant="secondary" type="button" (click)="confirm.set(null)">Cancelar</button>
+        <button sdButton variant="danger" type="button" [loading]="busy() === confirm()?.id" (click)="setActive(confirm()!, false)">Desactivar</button>
+      </ng-container>
+    </sd-modal>
+  `,
+})
+export class TeamPage {
+  private readonly http = inject(HttpClient);
+  private readonly base = inject(API_URL);
+  private readonly toast = inject(ToastService);
+  protected readonly initials = initials;
+  protected readonly state = (m: TeamMember) => STATE_LABEL[memberState(m)];
+  protected readonly team = rxResource({ stream: () => this.http.get<{ data: TeamMember[] }>(`${this.base}/supplier/team`) });
+  protected readonly members = computed(() => (this.team.hasValue() ? this.team.value().data : []));
+  protected readonly actions = (m: TeamMember) => memberActions(m, this.members());
+
+  protected readonly inviteOpen = signal(false);
+  protected readonly confirm = signal<TeamMember | null>(null);
+  protected readonly saving = signal(false);
+  protected readonly busy = signal<number | null>(null);
+  protected readonly errors = signal<Record<string, string>>({});
+  protected readonly submitted = signal(false);
+  protected readonly form = inject(FormBuilder).nonNullable.group({
+    name: ['', Validators.required], email: ['', [Validators.required, Validators.email]], phone: [''],
+  });
+
+  protected err(field: 'name' | 'email'): string | null {
+    const server = this.errors()[field];
+    if (server) return server;
+    if (!this.submitted()) return null;
+    const c = this.form.controls[field];
+    if (field === 'name' && c.invalid) return 'Escribe el nombre de la persona.';
+    if (field === 'email' && c.invalid) return 'Escribe un correo válido.';
+    return null;
+  }
+
+  protected openInvite() { this.form.reset(); this.errors.set({}); this.submitted.set(false); this.inviteOpen.set(true); }
+
+  protected async invite() {
+    this.submitted.set(true);
+    this.errors.set({});
+    if (this.form.invalid) return;
+    this.saving.set(true);
+    try {
+      const v = this.form.getRawValue();
+      const res = await firstValueFrom(this.http.post<{ message: string }>(`${this.base}/supplier/team`, { name: v.name.trim(), email: v.email.trim(), phone: v.phone.trim() || null }));
+      this.toast.success(res.message);
+      this.inviteOpen.set(false);
+      this.team.reload();
+    } catch (e) {
+      const err = toApiError(e);
+      this.errors.set(err.fields);
+      if (!Object.keys(err.fields).length) this.toast.error(err.message);
+    } finally {
+      this.saving.set(false);
+    }
+  }
+
+  protected async setActive(m: TeamMember, active: boolean) {
+    this.busy.set(m.id);
+    try {
+      await firstValueFrom(this.http.patch(`${this.base}/supplier/team/${m.id}`, { is_active: active }));
+      this.toast.success(active ? `${m.name} ya puede entrar de nuevo.` : `Desactivamos a ${m.name}.`);
+      this.confirm.set(null);
+      this.team.reload();
+    } catch (e) {
+      const err = toApiError(e);
+      this.toast.error(err.fields['is_active'] ?? err.message);
+    } finally {
+      this.busy.set(null);
+    }
+  }
+
+  protected async resend(m: TeamMember) {
+    this.busy.set(m.id);
+    try {
+      const res = await firstValueFrom(this.http.post<{ message: string }>(`${this.base}/supplier/team/${m.id}/resend`, {}));
+      this.toast.success(res.message);
+    } catch (e) {
+      this.toast.error(toApiError(e).message);
+    } finally {
+      this.busy.set(null);
+    }
+  }
+}

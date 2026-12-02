@@ -1,6 +1,6 @@
 # 023 · Equipo del proveedor
 
-**Estado:** Aprobada · **Apps:** Suppliers, API · **Depende de:** 004 · **Entregable:** 2 (Sonder Proveedores)
+**Estado:** Hecha · **Apps:** Suppliers, API · **Depende de:** 004 · **Entregable:** 2 (Sonder Proveedores)
 
 ## Objetivo
 Que varias personas de un mismo proveedor (ventas, almacén) usen la cuenta de su empresa sin compartir contraseña.

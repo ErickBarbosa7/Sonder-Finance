@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { NavGroup, SdShell, SdUserMenu } from 'ui';
-import { LucideLayoutDashboard, LucideInbox, LucidePackage, LucideBuilding2, LucideHandshake, LucideSettings } from '@lucide/angular';
+import { LucideLayoutDashboard, LucideInbox, LucidePackage, LucideBuilding2, LucideHandshake, LucideSettings, LucideUsers } from '@lucide/angular';
 
 export const SUPPLIER_NAV: NavGroup[] = [
   { title: 'Principal', items: [
@@ -14,6 +14,7 @@ export const SUPPLIER_NAV: NavGroup[] = [
   ] },
   { title: 'Cuenta', items: [
     { label: 'Perfil de empresa', path: '/perfil', icon: LucideBuilding2 },
+    { label: 'Equipo', path: '/equipo', icon: LucideUsers },
     { label: 'Configuración', path: '/configuracion', icon: LucideSettings },
   ] },
 ];

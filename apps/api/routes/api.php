@@ -15,6 +15,7 @@ use App\Http\Controllers\Api\V1\SupplierConnectionController;
 use App\Http\Controllers\Api\V1\SupplierOrderController;
 use App\Http\Controllers\Api\V1\SupplierPortalController;
 use App\Http\Controllers\Api\V1\SupplierRfqController;
+use App\Http\Controllers\Api\V1\SupplierTeamController;
 use App\Http\Middleware\ResolveCompany;
 use App\Http\Middleware\ResolveSupplier;
 use Illuminate\Support\Facades\Route;
@@ -45,6 +46,10 @@ Route::prefix('v1')->group(function () {
         Route::get('/invitations', [SupplierPortalController::class, 'invitations']);
         Route::post('/invitations/{link}/{decision}', [SupplierPortalController::class, 'respond'])
             ->whereNumber('link')->whereIn('decision', ['accept', 'reject']);
+        Route::get('/team', [SupplierTeamController::class, 'index']);
+        Route::post('/team', [SupplierTeamController::class, 'store'])->middleware('throttle:20,1');
+        Route::patch('/team/{user}', [SupplierTeamController::class, 'update'])->whereNumber('user');
+        Route::post('/team/{user}/resend', [SupplierTeamController::class, 'resend'])->whereNumber('user')->middleware('throttle:10,1');
         Route::get('/clients/{company}', [SupplierClientController::class, 'show'])->whereNumber('company');
         Route::get('/company-directory', [SupplierConnectionController::class, 'directory']);
         Route::post('/companies/{company}/request', [SupplierConnectionController::class, 'request'])->whereNumber('company')->middleware('throttle:20,1');
