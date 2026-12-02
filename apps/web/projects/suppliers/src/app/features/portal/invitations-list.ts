@@ -1,17 +1,19 @@
 import { ChangeDetectionStrategy, Component, inject, input, output, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { LucideBuilding2, LucideCheck, LucideX } from '@lucide/angular';
-import { RelativePipe, SdButton, SdStatusBadge, SdRecordRow, ToastService, toApiError } from 'ui';
+import { SdButton, SdStatusBadge, SdRecordRow, ToastService, toApiError } from 'ui';
+import { clientSummary } from './clients';
 import { Invitation, PortalApi } from './portal.api';
 
 @Component({
   selector: 'app-invitations-list',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SdButton, SdStatusBadge, SdRecordRow, RelativePipe, LucideBuilding2, LucideCheck, LucideX],
+  imports: [SdButton, SdStatusBadge, SdRecordRow, LucideCheck, LucideX],
   template: `
     @for (i of items(); track i.id) {
       <sd-record-row
         [icon]="buildingIcon"
+        [link]="i.status === 'invited' ? undefined : ['/clientes', i.company.id]"
         [title]="i.company.name"
         [meta]="statusMeta(i)"
       >
@@ -41,7 +43,7 @@ export class InvitationsList {
 
   protected statusMeta(i: Invitation): string {
     if (i.status === 'invited') return `Te invitó a ser su proveedor.`;
-    if (i.status === 'active') return `Cliente activo.`;
+    if (i.status === 'active') return clientSummary(i.stats, i.since);
     if (i.status === 'removed') return `Ya no te tiene en su lista. Tu historial se conserva.`;
     return `Rechazaste la invitación.`;
   }

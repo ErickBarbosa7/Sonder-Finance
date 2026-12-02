@@ -9,7 +9,7 @@ import { attentionView, setupCount, winRateText } from './attention';
 const SETUP_STEPS: { key: keyof SupplierDashboard['setup']; title: string; hint: string; link: string }[] = [
   { key: 'profile', title: 'Completa tu perfil', hint: 'Dirección y a qué te dedicas.', link: '/perfil' },
   { key: 'categories', title: 'Elige tus categorías', hint: 'Para que te encuentren.', link: '/perfil' },
-  { key: 'first_invitation', title: 'Acepta tu primera invitación', hint: 'De una empresa cliente.', link: '/invitaciones' },
+  { key: 'first_invitation', title: 'Acepta tu primera invitación', hint: 'De una empresa cliente.', link: '/clientes?vista=invitaciones' },
   { key: 'first_quotation', title: 'Envía tu primera cotización', hint: 'Responde una solicitud.', link: '/rfqs' },
 ];
 

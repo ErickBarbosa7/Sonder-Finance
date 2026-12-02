@@ -10,7 +10,7 @@ import { PortalApi, SentRequest } from './portal.api';
 @Component({
   selector: 'app-sent-requests',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SdButton, SdEmptyState, SdRecordList, SdRecordRow, SdSkeleton, LucideBuilding2, LucideSend],
+  imports: [SdButton, SdEmptyState, SdRecordList, SdRecordRow, SdSkeleton, LucideSend],
   template: `
     @if (list.isLoading() && !list.hasValue()) {
       <div class="space-y-px overflow-hidden rounded-[var(--radius-card)] border border-slate-200">

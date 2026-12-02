@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\PurchaseOrderController;
 use App\Http\Controllers\Api\V1\PurchaseRequestController;
 use App\Http\Controllers\Api\V1\RfqController;
+use App\Http\Controllers\Api\V1\SupplierClientController;
 use App\Http\Controllers\Api\V1\SupplierConnectionController;
 use App\Http\Controllers\Api\V1\SupplierOrderController;
 use App\Http\Controllers\Api\V1\SupplierPortalController;
@@ -44,6 +45,7 @@ Route::prefix('v1')->group(function () {
         Route::get('/invitations', [SupplierPortalController::class, 'invitations']);
         Route::post('/invitations/{link}/{decision}', [SupplierPortalController::class, 'respond'])
             ->whereNumber('link')->whereIn('decision', ['accept', 'reject']);
+        Route::get('/clients/{company}', [SupplierClientController::class, 'show'])->whereNumber('company');
         Route::get('/company-directory', [SupplierConnectionController::class, 'directory']);
         Route::post('/companies/{company}/request', [SupplierConnectionController::class, 'request'])->whereNumber('company')->middleware('throttle:20,1');
         Route::get('/requests', [SupplierConnectionController::class, 'sent']);

@@ -20,7 +20,10 @@ export const routes: Routes = [
       { path: 'rfqs/:id', title: 'Cotizar · Sonder', loadComponent: () => import('./features/rfqs/rfq-page').then((m) => m.RfqPage) },
       { path: 'ordenes', title: 'Órdenes de compra · Sonder', loadComponent: () => import('./features/orders/orders-page').then((m) => m.OrdersPage) },
       { path: 'ordenes/:id', title: 'Orden de compra · Sonder', loadComponent: () => import('./features/orders/order-page').then((m) => m.OrderPage) },
-      { path: 'invitaciones', title: 'Empresas · Sonder', loadComponent: () => import('./features/portal/invitations-page').then((m) => m.InvitationsPage) },
+      { path: 'clientes', title: 'Clientes · Sonder', loadComponent: () => import('./features/portal/clients-page').then((m) => m.ClientsPage) },
+      { path: 'clientes/:id', title: 'Cliente · Sonder', loadComponent: () => import('./features/portal/client-page').then((m) => m.ClientPage) },
+      // Los avisos y correos anteriores apuntan a /invitaciones.
+      { path: 'invitaciones', pathMatch: 'full', redirectTo: () => '/clientes?vista=invitaciones' },
       { path: 'perfil', title: 'Perfil · Sonder', loadComponent: () => import('./features/portal/profile-page').then((m) => m.ProfilePage) },
     ],
   },
