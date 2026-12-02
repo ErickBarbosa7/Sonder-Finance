@@ -175,11 +175,6 @@ dialog.help-sheet[open] { animation: help-in 180ms ease-out; }
 html.text-large { font-size: 112.5%; }
 html.text-xlarge { font-size: 125%; }
 
-/* Reducir animaciones (además de la preferencia del sistema). */
-html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after {
-  animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important;
-}
-
 /* Tema oscuro: se invierte la escala de grises y se oscurecen los tonos suaves.
    Los colores de acción (primary-600, success-600, danger-600) se conservan. */
 html.dark {
