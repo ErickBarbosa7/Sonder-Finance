@@ -30,7 +30,7 @@ Variables (ver `apps/api/.env.example`, bloque de producción):
 | Variable | Valor |
 |----------|-------|
 | `APP_KEY` | `php artisan key:generate --show` (en local) |
-| `APP_URL` | URL pública de la API, `https://sonder-api.onrender.com` |
+| `APP_URL` | URL pública de la API, `https://sonder-api-kt86.onrender.com` |
 | `FRONTEND_URL` | URL del sitio de Business |
 | `SUPPLIERS_URL` | URL del sitio de Suppliers |
 | `CORS_ALLOWED_ORIGINS` | URLs de los tres sitios, separadas por comas |
@@ -62,7 +62,7 @@ Las URLs de producción están en `projects/<app>/src/environments/environment.p
 
 ```
 cd apps/mobile
-flutter build apk --release --dart-define=API_URL=https://sonder-api.onrender.com/api/v1
+flutter build apk --release --dart-define=API_URL=https://sonder-api-kt86.onrender.com/api/v1
 ```
 
 El APK queda en `build/app/outputs/flutter-apk/app-release.apk`. Se instala a mano (hay que permitir orígenes desconocidos). La firma de producción necesita un keystore propio, que no va al repositorio.
