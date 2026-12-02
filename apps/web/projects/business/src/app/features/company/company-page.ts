@@ -51,7 +51,7 @@ import { CompanyApi, visibilityBlockers } from './company.api';
           <fieldset [disabled]="!canEdit()" class="mt-5 space-y-5">
             <div>
               <p class="mb-1.5 text-sm font-medium text-slate-800">¿Qué compras?</p>
-              <sd-category-picker [options]="categories.value()?.data ?? []" [value]="form.controls.directory_categories.value"
+              <sd-category-picker [options]="categoryOptions()" [value]="form.controls.directory_categories.value"
                 (valueChange)="form.controls.directory_categories.setValue($event); form.controls.directory_categories.markAsDirty()" />
               @if (err('directory_categories')) { <p class="mt-1.5 text-sm text-danger-600" role="alert">{{ err('directory_categories') }}</p> }
             </div>
@@ -74,7 +74,9 @@ export class CompanyPage {
   private readonly api = inject(CompanyApi);
   private readonly toast = inject(ToastService);
   private readonly auth = inject(AuthStore);
-  protected readonly categories = rxResource({ stream: () => inject(SuppliersApi).categories() });
+  private readonly suppliers = inject(SuppliersApi);
+  protected readonly categories = rxResource({ stream: () => this.suppliers.categories() });
+  protected readonly categoryOptions = computed(() => (this.categories.hasValue() ? this.categories.value().data : []));
   protected readonly company = rxResource({ stream: () => this.api.get() });
   protected readonly canEdit = computed(() => this.auth.hasAnyRole('admin'));
   protected readonly saving = signal(false);
