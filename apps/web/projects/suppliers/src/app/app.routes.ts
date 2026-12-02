@@ -1,32 +1,13 @@
-import { CanActivateFn, Routes } from '@angular/router';
-import { inject } from '@angular/core';
-import { authGuard, guestGuard, goToLanding, LANDING_URL } from 'ui';
-
-const PRODUCT = { product: 'Suppliers' };
-
-/** Redirige al login de la landing sin renderizar SdLoginPage (evita flash azul). */
-const loginRedirectGuard: CanActivateFn = (route) => {
-  const landing = inject(LANDING_URL);
-  if (landing) {
-    goToLanding(landing, 'suppliers', {
-      volver: route.queryParams['volver'],
-      expirada: route.queryParams['expirada'],
-    });
-    return false;
-  }
-  return true;
-};
+import { Routes } from '@angular/router';
+import { authGuard, landingRedirect } from 'ui';
 
 export const routes: Routes = [
   { path: 'entrar', title: 'Entrando · Sonder', loadComponent: () => import('./core/auth-pages').then((m) => m.HandoffPage) },
-  { path: 'login', title: 'Iniciar sesión · Sonder', canActivate: [loginRedirectGuard, guestGuard], data: PRODUCT,
-    loadComponent: () => import('./core/auth-pages').then((m) => m.LoginPage) },
-  { path: 'registro', title: 'Registro de proveedor · Sonder', canActivate: [guestGuard],
-    loadComponent: () => import('./features/register/register-page').then((m) => m.RegisterPage) },
-  { path: 'recuperar', title: 'Recuperar acceso · Sonder', canActivate: [guestGuard],
-    loadComponent: () => import('./core/auth-pages').then((m) => m.ForgotPage) },
-  { path: 'restablecer', title: 'Nueva contraseña · Sonder',
-    loadComponent: () => import('./core/auth-pages').then((m) => m.ResetPage) },
+  // Spec 029: el acceso y el registro viven en el modal de la landing; estas rutas solo redirigen.
+  { path: 'login', canActivate: [landingRedirect('suppliers', 'entrar')], children: [] },
+  { path: 'registro', canActivate: [landingRedirect('suppliers', 'crear')], children: [] },
+  { path: 'recuperar', canActivate: [landingRedirect('suppliers', 'recuperar')], children: [] },
+  { path: 'restablecer', canActivate: [landingRedirect('suppliers', 'restablecer')], children: [] },
   {
     path: '',
     canActivate: [authGuard],

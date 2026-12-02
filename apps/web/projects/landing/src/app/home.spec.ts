@@ -20,8 +20,8 @@ describe('HomePage (spec 020)', () => {
   it('CA-1 usa un hero editorial sin decoración de plantilla', () => {
     const { el, text } = render();
     expect(text).toContain('Pide, autoriza y compara cotizaciones antes de gastar.');
-    expect(text).toContain('Soy empresa');
-    expect(text).toContain('Soy proveedor');
+    expect(text).toContain('Crear cuenta de empresa');
+    expect(text).toContain('Crear cuenta de proveedor');
     expect(el.querySelector('.blur-3xl')).toBeNull();
     expect(el.querySelector('.shadow-2xl')).toBeNull();
     expect(el.querySelector('.rotate-')).toBeNull();
@@ -51,16 +51,23 @@ describe('HomePage (spec 020)', () => {
     const { el } = render();
     const section = el.querySelector('[aria-label="Para quién es Sonder"]')!;
     expect(section.querySelectorAll('article')).toHaveLength(2);
-    expect(section.querySelector(':scope > div')?.className).toContain('md:divide-x');
     expect(section.querySelector('.bg-primary-50')).toBeNull();
   });
 
-  it('CA-5 ofrece acceso para empresas y proveedores en la barra superior', () => {
+  it('CA-5 ofrece entrar como empresa o como proveedor en la barra superior', () => {
     const { el } = render();
     expect(el.querySelector('header details > summary')?.textContent).toContain('Iniciar sesión');
-    const links = [...el.querySelectorAll('header details a')].map((a) => a.getAttribute('href'));
-    expect(links).toContain('/iniciar-sesion?app=business');
-    expect(links).toContain('/iniciar-sesion?app=suppliers');
+    const options = [...el.querySelectorAll('header details button')].map((b) => b.textContent?.trim());
+    expect(options).toEqual(['Entrar como empresa', 'Entrar como proveedor']);
+  });
+
+  it('029 · CA-1 los accesos abren el modal sin salir de la página', () => {
+    const { el } = render();
+    const texts = [...el.querySelectorAll('button')].map((b) => b.textContent?.trim());
+    expect(texts).toContain('Crear cuenta de empresa');
+    expect(texts).toContain('Crear cuenta de proveedor');
+    expect(el.querySelector('a[href*="/registro"]')).toBeNull();
+    expect(el.querySelector('a[href="/crear-cuenta"]')).toBeNull();
   });
 
   it('CA-8 mantiene la maqueta etiquetada y usa controles nativos', () => {

@@ -2,6 +2,8 @@
 
 **Estado:** Aprobada (pedida por Erick el 2026-11-30) · **Apps:** Business, Suppliers · **Depende de:** 001
 
+> **Actualizado por la spec 029:** el acceso (entrar, crear cuenta y recuperar contraseña) ahora vive en un solo modal de la landing. Las pantallas propias de Business y Suppliers desaparecen; sus rutas redirigen a la landing.
+
 > El acceso único de la landing y el registro de empresa siguen además la dirección visual de `specs/020-rediseno-acceso-landing`.
 
 ## Objetivo

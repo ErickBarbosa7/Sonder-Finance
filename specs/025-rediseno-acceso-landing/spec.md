@@ -2,6 +2,8 @@
 
 **Estado:** Aprobada (Erick aprobó el plan el 2026-12-01 con “hagamoslo”) · **Apps:** Landing · **Depende de:** 011, 018, 019
 
+> **Actualizado por la spec 029:** el acceso (entrar, crear cuenta y recuperar contraseña) ahora vive en un solo modal de la landing. CA-6 y CA-7 (login y registro como páginas) se reemplazan por el modal; el resto sigue igual.
+
 ## Objetivo
 
 Quitar el aspecto de plantilla genérica de `/`, `/iniciar-sesion` y `/crear-cuenta`. Sustituir orbes difuminados, tarjetas rotadas, sombras grandes y copys de marketing por un lenguaje editorial de producto: jerarquía tipográfica, reglas finas, datos del comparador y frases concretas.

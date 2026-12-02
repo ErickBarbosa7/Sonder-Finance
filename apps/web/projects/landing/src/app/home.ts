@@ -1,8 +1,8 @@
-﻿import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+﻿import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import { LucideArrowRight, LucideChevronDown } from '@lucide/angular';
-import { RouterLink } from '@angular/router';
-import { LoginModal } from './login-modal';
-import { environment } from '../environments/environment';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { AccessModal } from './access/access-modal';
+import { AccessRequest, AccountType, accessFromRoute } from './access/access-state';
 
 interface Step {
   who: string;
@@ -39,7 +39,7 @@ function money(value: number): string {
 @Component({
   selector: 'app-home',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, LucideArrowRight, LucideChevronDown, LoginModal],
+  imports: [RouterLink, LucideArrowRight, LucideChevronDown, AccessModal],
   host: { style: 'display: block; background: var(--as-bg);' },
   template: `
     <a
@@ -82,7 +82,7 @@ function money(value: number): string {
             <svg lucideChevronDown size="14" aria-hidden="true" style="color: var(--as-text-secondary);"></svg>
           </summary>
           <div
-            class="absolute right-0 top-full z-50 mt-2 w-44 rounded-xl p-1"
+            class="absolute right-0 top-full z-50 mt-2 w-60 rounded-xl p-1"
             style="background: var(--as-card); border: 1px solid var(--as-border); box-shadow: var(--as-shadow);"
           >
             <button
@@ -90,13 +90,13 @@ function money(value: number): string {
               (click)="openModal('business', loginDropdown)"
               class="sd-dropdown-item block w-full rounded-lg px-3 py-2 text-left text-sm transition-colors"
               style="color: var(--as-text-secondary);"
-            >Empresas</button>
+            >Entrar como empresa</button>
             <button
               type="button"
               (click)="openModal('suppliers', loginDropdown)"
               class="sd-dropdown-item block w-full rounded-lg px-3 py-2 text-left text-sm transition-colors"
               style="color: var(--as-text-secondary);"
-            >Proveedores</button>
+            >Entrar como proveedor</button>
           </div>
         </details>
       </nav>
@@ -144,27 +144,29 @@ function money(value: number): string {
               </p>
 
               <div class="mt-8 flex flex-wrap gap-3">
-                <a
-                  routerLink="/crear-cuenta"
+                <button
+                  type="button"
+                  (click)="open('crear', 'business')"
                   class="sd-btn-primary inline-flex h-11 items-center gap-2 px-6 text-sm font-semibold transition-all"
                   style="background: var(--as-accent); color: var(--as-accent-text); border-radius: 999px; white-space: nowrap;"
                 >
-                  Soy empresa <svg lucideArrowRight size="16" aria-hidden="true"></svg>
-                </a>
-                <a
-                  [href]="suppliersUrl + '/registro'"
+                  Crear cuenta de empresa <svg lucideArrowRight size="16" aria-hidden="true"></svg>
+                </button>
+                <button
+                  type="button"
+                  (click)="open('crear', 'suppliers')"
                   class="sd-btn-ghost inline-flex h-11 items-center gap-2 px-6 text-sm font-semibold transition-all"
                   style="border: 1px solid var(--as-border-strong); border-radius: 999px; color: var(--as-text); white-space: nowrap; background: transparent;"
                 >
-                  Soy proveedor
-                </a>
+                  Crear cuenta de proveedor
+                </button>
               </div>
 
               <p class="mt-4 text-sm" style="color: var(--as-text-secondary);">
                 ¿Ya tienes cuenta?
                 <button
                   type="button"
-                  (click)="loginApp.set('business')"
+                  (click)="open('entrar', 'business')"
                   class="font-medium transition-colors sd-link"
                   style="color: var(--as-accent);"
                 >Inicia sesión</button>
@@ -340,13 +342,14 @@ function money(value: number): string {
                   <li class="py-2.5" style="color: var(--as-text-secondary);">{{ b }}</li>
                 }
               </ul>
-              <a
-                routerLink="/crear-cuenta"
+              <button
+                type="button"
+                (click)="open('crear', 'business')"
                 class="sd-btn-primary mt-8 inline-flex h-11 items-center gap-2 px-6 text-sm font-semibold transition-all"
                 style="background: var(--as-accent); color: var(--as-accent-text); border-radius: 999px; white-space: nowrap;"
               >
                 Crear cuenta de empresa <svg lucideArrowRight size="16" aria-hidden="true"></svg>
-              </a>
+              </button>
             </article>
 
             <!-- separador vertical -->
@@ -363,13 +366,14 @@ function money(value: number): string {
                   <li class="py-2.5" style="color: var(--as-text-secondary);">{{ b }}</li>
                 }
               </ul>
-              <a
-                [href]="suppliersUrl + '/registro'"
+              <button
+                type="button"
+                (click)="open('crear', 'suppliers')"
                 class="sd-btn-ghost mt-8 inline-flex h-11 items-center gap-2 px-6 text-sm font-semibold transition-all"
                 style="border: 1px solid var(--as-border-strong); border-radius: 999px; color: var(--as-text); white-space: nowrap; background: transparent;"
               >
-                Registrarme gratis <svg lucideArrowRight size="16" aria-hidden="true"></svg>
-              </a>
+                Crear cuenta de proveedor, gratis <svg lucideArrowRight size="16" aria-hidden="true"></svg>
+              </button>
             </article>
           </div>
         </div>
@@ -412,24 +416,35 @@ function money(value: number): string {
       <div class="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-6 px-5 py-10 lg:px-12">
         <p class="font-bold" style="color: var(--as-text); letter-spacing: -0.025em;">Sonder</p>
         <nav aria-label="Accesos" class="flex flex-wrap gap-6 text-sm" style="color: var(--as-text-secondary);">
-          <button type="button" (click)="loginApp.set('business')" class="transition-colors sd-link" style="color: var(--as-text-secondary);">Iniciar sesión</button>
-          <a [href]="suppliersUrl + '/registro'" class="transition-colors sd-link" style="color: var(--as-text-secondary);">Registro de proveedores</a>
+          <button type="button" (click)="open('entrar', 'business')" class="transition-colors sd-link" style="color: var(--as-text-secondary);">Iniciar sesión</button>
+          <button type="button" (click)="open('crear', 'suppliers')" class="transition-colors sd-link" style="color: var(--as-text-secondary);">Crear cuenta de proveedor</button>
         </nav>
         <p class="w-full text-xs" style="color: var(--as-text-secondary);">© {{ year }} Sonder</p>
       </div>
     </footer>
 
-    <app-login-modal [(app)]="loginApp" />
+    <app-access-modal [(request)]="access" />
   `,
 })
 export class HomePage {
-  protected readonly suppliersUrl = environment.suppliersUrl;
   protected readonly year = new Date().getFullYear();
-  protected readonly loginApp = signal<'business' | 'suppliers' | null>(null);
+  private readonly router = inject(Router);
+  private readonly fromRoute = accessFromRoute(
+    inject(ActivatedRoute).snapshot.routeConfig?.path ?? '',
+    inject(ActivatedRoute).snapshot.queryParams,
+  );
+  protected readonly access = signal<AccessRequest | null>(this.fromRoute);
 
-  protected openModal(app: 'business' | 'suppliers', dropdown: HTMLDetailsElement) {
+  /** CA-9: si el modal se abrió desde /iniciar-sesion, /crear-cuenta, etc., al cerrarlo la URL vuelve a la raíz. */
+  private readonly _closeToRoot = effect(() => {
+    if (this.access() === null && this.fromRoute) void this.router.navigateByUrl('/', { replaceUrl: true });
+  });
+
+  protected open(view: AccessRequest['view'], type: AccountType) { this.access.set({ view, type }); }
+
+  protected openModal(app: AccountType, dropdown: HTMLDetailsElement) {
     dropdown.removeAttribute('open');
-    this.loginApp.set(app);
+    this.open('entrar', app);
   }
   protected readonly money = money;
   protected readonly estimateText = money(ESTIMATED);
