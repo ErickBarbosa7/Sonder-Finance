@@ -23,50 +23,86 @@ import { CompanyApi, visibilityBlockers } from './company.api';
         }
 
         <sd-card title="Datos de la empresa">
-          <fieldset [disabled]="!canEdit()" class="grid gap-5 sm:grid-cols-2">
-            <sd-field label="Nombre comercial" for="name" [required]="true" [error]="err('name')">
-              <input sdInput id="name" formControlName="name" maxlength="120" />
-            </sd-field>
-            <sd-field label="RFC" for="rfc" [error]="err('rfc')">
-              <input sdInput sdRfc id="rfc" formControlName="rfc" class="uppercase" maxlength="13" autocomplete="off" />
-            </sd-field>
-            <sd-field class="sm:col-span-2" label="Razón social" for="legal_name">
-              <input sdInput id="legal_name" formControlName="legal_name" maxlength="200" />
-            </sd-field>
-            <sd-field label="Teléfono" for="phone" [error]="err('phone')"><input sdInput sdPhone id="phone" type="tel" formControlName="phone" placeholder="10 dígitos" /></sd-field>
-            <sd-field label="Ciudad" for="city"><input sdInput id="city" formControlName="city" autocomplete="address-level2" maxlength="80" /></sd-field>
-            <sd-field class="sm:col-span-2" label="Dirección" for="address"><input sdInput id="address" formControlName="address" maxlength="255" /></sd-field>
-          </fieldset>
+          @if (canEdit() && !editData()) {
+            <button cardActions sdButton variant="secondary" type="button" (click)="editData.set(true)">Editar</button>
+          }
+          @if (!editData()) {
+            <dl class="grid gap-x-8 gap-y-4 text-sm sm:grid-cols-2" aria-label="Datos de la empresa">
+              <div><dt class="text-slate-500">Nombre comercial</dt><dd class="mt-0.5 font-medium text-navy-900">{{ show(saved()?.name) }}</dd></div>
+              <div><dt class="text-slate-500">RFC</dt><dd class="mt-0.5 font-medium text-navy-900">{{ show(saved()?.rfc) }}</dd></div>
+              <div class="sm:col-span-2"><dt class="text-slate-500">Razón social</dt><dd class="mt-0.5 font-medium text-navy-900">{{ show(saved()?.legal_name) }}</dd></div>
+              <div><dt class="text-slate-500">Teléfono</dt><dd class="mt-0.5 font-medium text-navy-900">{{ show(saved()?.phone) }}</dd></div>
+              <div><dt class="text-slate-500">Ciudad</dt><dd class="mt-0.5 font-medium text-navy-900">{{ show(saved()?.city) }}</dd></div>
+              <div class="sm:col-span-2"><dt class="text-slate-500">Dirección</dt><dd class="mt-0.5 font-medium text-navy-900">{{ show(saved()?.address) }}</dd></div>
+            </dl>
+          } @else {
+            <div class="grid gap-5 sm:grid-cols-2">
+              <sd-field label="Nombre comercial" for="name" [required]="true" [error]="err('name')">
+                <input sdInput id="name" formControlName="name" maxlength="120" />
+              </sd-field>
+              <sd-field label="RFC" for="rfc" [error]="err('rfc')">
+                <input sdInput sdRfc id="rfc" formControlName="rfc" class="uppercase" maxlength="13" autocomplete="off" />
+              </sd-field>
+              <sd-field class="sm:col-span-2" label="Razón social" for="legal_name">
+                <input sdInput id="legal_name" formControlName="legal_name" maxlength="200" />
+              </sd-field>
+              <sd-field label="Teléfono" for="phone" [error]="err('phone')"><input sdInput sdPhone id="phone" type="tel" formControlName="phone" placeholder="10 dígitos" /></sd-field>
+              <sd-field label="Ciudad" for="city"><input sdInput id="city" formControlName="city" autocomplete="address-level2" maxlength="80" /></sd-field>
+              <sd-field class="sm:col-span-2" label="Dirección" for="address"><input sdInput id="address" formControlName="address" maxlength="255" /></sd-field>
+            </div>
+            <div class="mt-6 flex justify-end gap-3">
+              <button sdButton variant="secondary" type="button" (click)="cancel()">Cancelar</button>
+              <button sdButton type="submit" [loading]="saving()">Guardar cambios</button>
+            </div>
+          }
         </sd-card>
 
         <sd-card title="Visible para proveedores" subtitle="Apagado por defecto. Si lo enciendes, los proveedores de Sonder te encuentran y pueden pedirte conexión; tú decides si aceptas.">
-          <label class="flex items-start gap-3 text-sm">
-            <input type="checkbox" class="mt-0.5 size-4" formControlName="directory_visible" [attr.aria-describedby]="'vis-help'" />
-            <span>
-              <span class="block font-medium text-navy-900">Aparecer en el directorio de empresas</span>
-              <span id="vis-help" class="block text-slate-500">Solo verán tu nombre, ciudad, lo que compras y la descripción. Nunca tu RFC, dirección ni cifras.</span>
-            </span>
-          </label>
-
-          <fieldset [disabled]="!canEdit()" class="mt-5 space-y-5">
-            <div>
-              <p class="mb-1.5 text-sm font-medium text-slate-800">¿Qué compras?</p>
-              <sd-category-picker [allowCustom]="true" [options]="categoryOptions()" [value]="form.controls.directory_categories.value"
-                (valueChange)="form.controls.directory_categories.setValue($event); form.controls.directory_categories.markAsDirty()" />
-              @if (err('directory_categories')) { <p class="mt-1.5 text-sm text-danger-600" role="alert">{{ err('directory_categories') }}</p> }
+          @if (canEdit() && !editDir()) {
+            <button cardActions sdButton variant="secondary" type="button" (click)="editDir.set(true)">Editar</button>
+          }
+          @if (!editDir()) {
+            <dl class="grid gap-x-8 gap-y-4 text-sm" aria-label="Visibilidad en el directorio">
+              <div>
+                <dt class="text-slate-500">Directorio de empresas</dt>
+                <dd class="mt-0.5 font-medium text-navy-900">{{ saved()?.directory_visible ? 'Visible para proveedores' : 'No visible' }}</dd>
+                <dd class="mt-0.5 text-slate-500">Solo verían tu nombre, ciudad, lo que compras y la descripción. Nunca tu RFC, dirección ni cifras.</dd>
+              </div>
+              <div>
+                <dt class="text-slate-500">¿Qué compras?</dt>
+                <dd class="mt-0.5 font-medium text-navy-900">{{ categoryLabels() }}</dd>
+              </div>
+              <div>
+                <dt class="text-slate-500">Descripción</dt>
+                <dd class="mt-0.5 font-medium text-navy-900">{{ show(saved()?.directory_description) }}</dd>
+              </div>
+            </dl>
+          } @else {
+            <label class="flex items-start gap-3 text-sm">
+              <input type="checkbox" class="mt-0.5 size-4" formControlName="directory_visible" [attr.aria-describedby]="'vis-help'" />
+              <span>
+                <span class="block font-medium text-navy-900">Aparecer en el directorio de empresas</span>
+                <span id="vis-help" class="block text-slate-500">Solo verán tu nombre, ciudad, lo que compras y la descripción. Nunca tu RFC, dirección ni cifras.</span>
+              </span>
+            </label>
+            <div class="mt-5 space-y-5">
+              <div>
+                <p class="mb-1.5 text-sm font-medium text-slate-800">¿Qué compras?</p>
+                <sd-category-picker [allowCustom]="true" [options]="categoryOptions()" [value]="form.controls.directory_categories.value"
+                  (valueChange)="form.controls.directory_categories.setValue($event); form.controls.directory_categories.markAsDirty()" />
+                @if (err('directory_categories')) { <p class="mt-1.5 text-sm text-danger-600" role="alert">{{ err('directory_categories') }}</p> }
+              </div>
+              <sd-field label="Descripción" for="description" hint="Una o dos frases. Máximo 300 caracteres." [error]="err('directory_description')">
+                <textarea sdInput id="description" rows="3" maxlength="300" formControlName="directory_description"></textarea>
+                <sd-char-count [value]="form.controls.directory_description.value" [max]="300" />
+              </sd-field>
             </div>
-            <sd-field label="Descripción" for="description" hint="Una o dos frases. Máximo 300 caracteres." [error]="err('directory_description')">
-              <textarea sdInput id="description" rows="3" maxlength="300" formControlName="directory_description"></textarea>
-              <sd-char-count [value]="form.controls.directory_description.value" [max]="300" />
-            </sd-field>
-          </fieldset>
+            <div class="mt-6 flex justify-end gap-3">
+              <button sdButton variant="secondary" type="button" (click)="cancel()">Cancelar</button>
+              <button sdButton type="submit" [loading]="saving()">Guardar cambios</button>
+            </div>
+          }
         </sd-card>
-
-        @if (canEdit()) {
-          <div class="flex justify-end">
-            <button sdButton type="submit" [loading]="saving()" [disabled]="form.pristine">Guardar cambios</button>
-          </div>
-        }
       </form>
     }
   `,
@@ -81,6 +117,15 @@ export class CompanyPage {
   protected readonly company = rxResource({ stream: () => this.api.get() });
   protected readonly canEdit = computed(() => this.auth.hasAnyRole('admin'));
   protected readonly saving = signal(false);
+  protected readonly editData = signal(false);
+  protected readonly editDir = signal(false);
+  protected readonly saved = computed(() => this.company.value()?.data ?? null);
+  protected readonly categoryLabels = computed(() => {
+    const values = this.saved()?.directory_categories ?? [];
+    if (!values.length) return 'Sin registrar';
+    const byValue = new Map(this.categoryOptions().map((c) => [c.value, c.label]));
+    return values.map((v) => byValue.get(v) ?? v).join(', ');
+  });
   protected readonly serverErrors = signal<Record<string, string>>({});
 
   protected readonly form = inject(FormBuilder).nonNullable.group({
@@ -97,12 +142,26 @@ export class CompanyPage {
 
   constructor() {
     effect(() => {
-      const c = this.company.value()?.data;
-      if (!c) return;
-      this.form.reset({
-        name: c.name, legal_name: c.legal_name ?? '', rfc: c.rfc ?? '', phone: c.phone ?? '', city: c.city ?? '', address: c.address ?? '',
-        directory_visible: c.directory_visible, directory_categories: c.directory_categories, directory_description: c.directory_description ?? '',
-      });
+      if (this.company.value()?.data) this.resetForm();
+    });
+  }
+
+  protected show(value: string | null | undefined): string { return value?.trim() ? value : 'Sin registrar'; }
+
+  /** Spec 033 · CA-5: descarta lo escrito y vuelve a la lectura. */
+  protected cancel() {
+    this.resetForm();
+    this.serverErrors.set({});
+    this.editData.set(false);
+    this.editDir.set(false);
+  }
+
+  private resetForm() {
+    const c = this.company.value()?.data;
+    if (!c) return;
+    this.form.reset({
+      name: c.name, legal_name: c.legal_name ?? '', rfc: c.rfc ?? '', phone: c.phone ?? '', city: c.city ?? '', address: c.address ?? '',
+      directory_visible: c.directory_visible, directory_categories: c.directory_categories, directory_description: c.directory_description ?? '',
     });
   }
 
@@ -138,6 +197,9 @@ export class CompanyPage {
         directory_categories: v.directory_categories, directory_description: v.directory_description.trim() || null,
       }));
       this.form.markAsPristine();
+      this.company.reload();
+      this.editData.set(false);
+      this.editDir.set(false);
       this.toast.success(v.directory_visible ? 'Guardado. Los proveedores ya pueden encontrar tu empresa.' : 'Guardamos los cambios.');
     } catch (e) {
       const err = toApiError(e);
