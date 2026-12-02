@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Domain\Suppliers\Actions\BuildSupplierDashboard;
 use App\Domain\Suppliers\Actions\RegisterSupplier;
 use App\Domain\Suppliers\Enums\LinkStatus;
 use App\Domain\Suppliers\Enums\SupplierCategory;
@@ -87,14 +88,8 @@ class SupplierPortalController extends Controller
         return response()->json(['data' => ['id' => $model->id, 'status' => $model->status->value]]);
     }
 
-    public function dashboard(CurrentSupplier $current): JsonResponse
+    public function dashboard(CurrentSupplier $current, BuildSupplierDashboard $dashboard): JsonResponse
     {
-        $counts = CompanySupplier::where('supplier_id', $current->require()->id)
-            ->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
-
-        return response()->json(['data' => [
-            'invitations_pending' => (int) ($counts['invited'] ?? 0),
-            'clients' => (int) ($counts['active'] ?? 0),
-        ]]);
+        return response()->json(['data' => $dashboard->handle($current->require())]);
     }
 }
