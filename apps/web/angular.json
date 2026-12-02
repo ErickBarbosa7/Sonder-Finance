@@ -24,7 +24,9 @@
                 "input": "projects/business/public"
               }
             ],
-            "styles": ["projects/business/src/styles.css"]
+            "styles": [
+              "projects/business/src/styles.css"
+            ]
           },
           "configurations": {
             "production": {
@@ -40,7 +42,13 @@
                   "maximumError": "8kB"
                 }
               ],
-              "outputHashing": "all"
+              "outputHashing": "all",
+              "fileReplacements": [
+                {
+                  "replace": "projects/business/src/environments/environment.ts",
+                  "with": "projects/business/src/environments/environment.production.ts"
+                }
+              ]
             },
             "development": {
               "optimization": false,
@@ -85,7 +93,9 @@
                 "input": "projects/suppliers/public"
               }
             ],
-            "styles": ["projects/suppliers/src/styles.css"]
+            "styles": [
+              "projects/suppliers/src/styles.css"
+            ]
           },
           "configurations": {
             "production": {
@@ -101,7 +111,13 @@
                   "maximumError": "8kB"
                 }
               ],
-              "outputHashing": "all"
+              "outputHashing": "all",
+              "fileReplacements": [
+                {
+                  "replace": "projects/suppliers/src/environments/environment.ts",
+                  "with": "projects/suppliers/src/environments/environment.production.ts"
+                }
+              ]
             },
             "development": {
               "optimization": false,
@@ -200,7 +216,9 @@
                 "input": "projects/landing/public"
               }
             ],
-            "styles": ["projects/landing/src/styles.css"]
+            "styles": [
+              "projects/landing/src/styles.css"
+            ]
           },
           "configurations": {
             "production": {
@@ -216,7 +234,13 @@
                   "maximumError": "8kB"
                 }
               ],
-              "outputHashing": "all"
+              "outputHashing": "all",
+              "fileReplacements": [
+                {
+                  "replace": "projects/landing/src/environments/environment.ts",
+                  "with": "projects/landing/src/environments/environment.production.ts"
+                }
+              ]
             },
             "development": {
               "optimization": false,
