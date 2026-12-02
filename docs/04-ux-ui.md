@@ -77,6 +77,19 @@ KPIs (solicitudes pendientes de aprobar, cotizaciones abiertas, órdenes en curs
 ### Suppliers — onboarding
 Registro en 2 pasos (cuenta → datos de empresa) con barra de progreso. Tras registro, checklist "Completa tu perfil".
 
+### Suppliers — plantilla
+Reglas de la spec 026, aplicadas por Inicio, Cotizaciones, Órdenes, Empresas, Perfil y Configuración.
+
+- Menú en tres grupos: Principal (Inicio, Cotizaciones, Órdenes), Relación (Empresas) y Cuenta (Perfil de empresa, Configuración).
+- Listas con `sd-list-toolbar`: búsqueda por empresa, folio o título, contador de resultados y espacio para filtros por estado cuando existan.
+- Renglones con `sd-record-row` dentro de `sd-record-list`: ícono, empresa y folio, título, dato secundario y cierre con monto y estado. Todo el renglón navega y en móvil se apila.
+- Detalle con `sd-detail-frame`: regreso a la lista, encabezado con título y acciones, y panel lateral opcional.
+- Estados: skeleton al cargar, vacío con acción y "Sin resultados" cuando la búsqueda no encuentra nada.
+- Business y Landing no cambian: los componentes nuevos son aditivos.
+
+### Landing y acceso
+La landing pública y el acceso único siguen la dirección editorial de `design/design.md` (spec 025). Sin orbes, tarjetas rotadas ni sombras grandes. La maqueta del comparador usa una sola fuente de datos; el panel de acceso usa la frase concreta de la app.
+
 ## Móvil (Sonder Mobile)
 
 ### Navegación

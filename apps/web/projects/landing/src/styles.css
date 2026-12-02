@@ -1,3 +1,59 @@
-@import 'tailwindcss';
+﻿@import 'tailwindcss';
 @import '../../ui/src/lib/styles/sonder.css';
+@import '@fontsource-variable/dm-sans';
+@import '@fontsource/dm-mono';
 @source '../src';
+
+@theme {
+  --font-sans: 'DM Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'DM Mono', ui-monospace, monospace;
+  --radius-pill: 999px;
+}
+
+/* Tokens Alpine Sage viven en sonder.css (:root y html.dark).
+   Aquí solo se mantienen utilidades específicas de la landing. */
+
+/* ── Alpine Sage utilities ───────────────────────────────────────────────── */
+
+/* Input base + focus ring */
+.sd-input {
+  background: var(--as-surface);
+  border: 1px solid var(--as-border-strong);
+  border-radius: 8px;
+  color: var(--as-text);
+}
+.sd-input::placeholder { color: var(--as-text-secondary); opacity: 0.6; }
+.sd-input:focus {
+  outline: none;
+  border-color: var(--as-accent) !important;
+  box-shadow: 0 0 0 3px var(--as-accent-soft);
+}
+.sd-input[aria-invalid='true'] { border-color: #dc2626 !important; }
+
+/* Primary pill button */
+.sd-btn-primary:hover:not(:disabled) { background: var(--as-accent-hover) !important; }
+.sd-btn-primary:active:not(:disabled) { transform: scale(0.97); }
+
+/* Ghost pill button */
+.sd-btn-ghost:hover:not(:disabled) { background: var(--as-surface) !important; }
+.sd-btn-ghost:active:not(:disabled) { transform: scale(0.97); }
+
+/* Accent link */
+.sd-link:hover { color: var(--as-accent-hover) !important; }
+
+/* Alpine Sage dividers */
+.sd-divide-y > * + * { border-top: 1px solid var(--as-border); }
+.sd-divide-x > * + * { border-left: 1px solid var(--as-border); }
+
+/* Dropdown item hover */
+.sd-dropdown-item:hover {
+  background: var(--as-surface) !important;
+  color: var(--as-text) !important;
+}
+
+/* Modal backdrop */
+dialog::backdrop {
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}

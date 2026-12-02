@@ -3,9 +3,9 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
-import { LucideArrowLeft, LucideCalendarClock, LucidePartyPopper, LucideSend } from '@lucide/angular';
+import { LucideCalendarClock, LucidePartyPopper, LucideSend } from '@lucide/angular';
 import {
-  MoneyPipe, RelativePipe, SdButton, SdCard, SdDatePipe, SdEmptyState, SdField, SdInput, SdModal, SdSkeleton, ToastService, toApiError, SdHelp, SdTerm, SdSelect, SelectOption } from 'ui';
+  MoneyPipe, RelativePipe, SdButton, SdCard, SdDatePipe, SdDetailFrame, SdEmptyState, SdField, SdInput, SdModal, SdSkeleton, ToastService, toApiError, SdHelp, SdTerm, SdSelect, SelectOption } from 'ui';
 import { STATE_CLASS, SupplierRfqsApi, supplierRfqState } from './rfqs.api';
 
 const PAYMENT_PRESETS = ['Contado contra entrega', 'Anticipo 50% y resto contra entrega', 'Crédito 15 días', 'Crédito 30 días'];
@@ -19,32 +19,36 @@ function inDays(n: number) {
 @Component({
   selector: 'app-rfq-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SdSelect, SdTerm, SdHelp, FormsModule, RouterLink, SdCard, SdButton, SdSkeleton, SdEmptyState, SdField, SdInput, SdModal, MoneyPipe, SdDatePipe, RelativePipe,
-    LucideArrowLeft, LucideCalendarClock, LucideSend, LucidePartyPopper],
+  imports: [SdSelect, SdTerm, SdHelp, FormsModule, RouterLink, SdCard, SdButton, SdDetailFrame, SdSkeleton, SdEmptyState, SdField, SdInput, SdModal, MoneyPipe, SdDatePipe, RelativePipe,
+    LucideCalendarClock, LucideSend, LucidePartyPopper],
   template: `
-    <a routerLink="/rfqs" class="mb-4 inline-flex items-center gap-1 text-sm font-medium text-slate-500 hover:text-slate-800">
-      <svg lucideArrowLeft size="16" aria-hidden="true"></svg> Solicitudes de cotización
-    </a>
-
-    @if (res.isLoading() && !res.hasValue()) {
-      <sd-skeleton class="h-8 w-80" /><sd-skeleton class="mt-6 h-96 rounded-xl" />
-    } @else if (res.error()) {
-      <sd-card><sd-empty-state title="No encontramos esta solicitud" description="Puede que no te la hayan enviado a ti.">
-        <a sdButton variant="secondary" routerLink="/rfqs">Volver</a>
-      </sd-empty-state></sd-card>
-    } @else if (r(); as r) {
-      <header class="mb-6 flex flex-wrap items-start justify-between gap-4">
-        <div>
+    <sd-detail-frame backLabel="Cotizaciones" backPath="/rfqs">
+      <ng-container detailHeading>
+        @if (res.isLoading() && !res.hasValue()) {
+          <sd-skeleton class="h-7 w-72" />
+        } @else if (r(); as r) {
           <p class="text-sm font-semibold text-slate-500">{{ r.company.name }} · {{ r.folio }}</p>
           <h1 class="mt-1 text-2xl font-semibold tracking-tight text-navy-900">{{ r.request.title }}</h1>
           <p class="mt-1 flex items-center gap-1 text-sm" [class]="canQuote() ? 'font-medium text-orange-600' : 'text-slate-500'">
             <svg lucideCalendarClock size="15" aria-hidden="true"></svg>
             {{ r.accepting_quotes ? 'Fecha límite ' + (r.due_at | sdDate: true) + ' (' + (r.due_at | relative) + ')' : 'Cerró el ' + (r.due_at | sdDate: true) }}
           </p>
-        </div>
-        <span [class]="'rounded-full px-3 py-1 text-sm font-semibold ring-1 ring-inset ' + stateCls()">{{ state().label }}</span>
-        <sd-help topic="quote" />
-      </header>
+        }
+      </ng-container>
+      <ng-container detailActions>
+        @if (r(); as r) {
+          <span [class]="'rounded-full px-3 py-1 text-sm font-semibold ring-1 ring-inset ' + stateCls()">{{ state().label }}</span>
+          <sd-help topic="quote" />
+        }
+      </ng-container>
+
+    @if (res.isLoading() && !res.hasValue()) {
+      <sd-skeleton class="h-96 rounded-xl" />
+    } @else if (res.error()) {
+      <sd-card><sd-empty-state title="No encontramos esta solicitud" description="Puede que no te la hayan enviado a ti.">
+        <a sdButton variant="secondary" routerLink="/rfqs">Volver</a>
+      </sd-empty-state></sd-card>
+    } @else if (r(); as r) {
 
       @if (r.quotation?.captured && canQuote()) {
         <div class="mb-6 rounded-[var(--radius-card)] border border-primary-200 bg-primary-50 px-5 py-4 text-sm text-primary-900">
@@ -167,6 +171,7 @@ function inDays(n: number) {
         </ng-container>
       </sd-modal>
     }
+    </sd-detail-frame>
   `,
 })
 export class RfqPage {

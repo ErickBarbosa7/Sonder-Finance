@@ -1,54 +1,72 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
-import { LucideBuilding2, LucideCalendarClock, LucideInbox, LucideChevronRight } from '@lucide/angular';
-import { MoneyPipe, RelativePipe, SdCard, SdDatePipe, SdEmptyState, SdPageHeader, SdSkeleton, SdHelp } from 'ui';
+import { LucideBuilding2, LucideCalendarClock, LucideInbox } from '@lucide/angular';
+import {
+  MoneyPipe, RelativePipe, SdDatePipe, SdEmptyState, SdPageHeader, SdSkeleton, SdHelp,
+  SdListToolbar, SdRecordList, SdRecordRow,
+} from 'ui';
 import { STATE_CLASS, SupplierRfqsApi, supplierRfqState } from './rfqs.api';
+import { filterByQuery } from '../../core/search';
 
 @Component({
   selector: 'app-rfqs-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SdHelp, RouterLink, SdPageHeader, SdCard, SdSkeleton, SdEmptyState, MoneyPipe, RelativePipe, SdDatePipe,
-    LucideInbox, LucideBuilding2, LucideCalendarClock, LucideChevronRight],
+  imports: [SdHelp, SdPageHeader, SdSkeleton, SdEmptyState, SdListToolbar, SdRecordList, SdRecordRow,
+    MoneyPipe, RelativePipe, SdDatePipe, LucideInbox, LucideBuilding2, LucideCalendarClock],
   template: `
-    <sd-page-header title="Solicitudes de cotización" description="Lo que tus clientes quieren comprar. Responde antes de la fecha límite."><sd-help topic="rfqs" /></sd-page-header>
+    <sd-page-header title="Cotizaciones" description="Lo que tus clientes quieren comprar. Responde antes de la fecha límite."><sd-help topic="rfqs" /></sd-page-header>
+
+    <sd-list-toolbar [(search)]="query" [count]="rows().length ? filtered().length : undefined" countLabel="solicitudes"
+      searchPlaceholder="Empresa, folio o título…" searchLabel="Buscar cotizaciones" />
 
     @if (list.isLoading() && !list.hasValue()) {
-      <div class="space-y-3">@for (i of [1,2,3]; track i) { <sd-skeleton class="h-24 rounded-xl" /> }</div>
+      <div class="space-y-px overflow-hidden rounded-[var(--radius-card)] border border-slate-200">
+        @for (i of [1,2,3]; track i) { <sd-skeleton class="h-[72px] rounded-none" /> }
+      </div>
     } @else if (rows().length === 0) {
-      <sd-card><sd-empty-state title="Sin solicitudes por ahora" description="Cuando una empresa cliente te pida cotización, aparecerá aquí y te avisaremos por correo.">
+      <sd-empty-state title="Sin solicitudes por ahora" description="Cuando una empresa cliente te pida cotización, aparecerá aquí y te avisaremos por correo.">
         <svg emptyIcon lucideInbox size="22"></svg>
-      </sd-empty-state></sd-card>
+      </sd-empty-state>
+    } @else if (filtered().length === 0) {
+      <sd-empty-state title="Sin resultados" [description]="'Ninguna solicitud coincide con «' + query() + '».'">
+        <svg emptyIcon lucideInbox size="22"></svg>
+        <button emptyAction class="mt-4 text-sm font-medium text-primary-700 hover:underline" type="button" (click)="query.set('')">Limpiar búsqueda</button>
+      </sd-empty-state>
     } @else {
-      <ul class="space-y-3">
-        @for (r of rows(); track r.id) {
-          <li>
-            <a [routerLink]="['/rfqs', r.id]" class="group flex flex-wrap items-center gap-4 rounded-[var(--radius-card)] border border-slate-200 bg-white p-5 transition-shadow hover:shadow-md">
-              <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-primary-50 text-primary-600" aria-hidden="true"><svg lucideBuilding2 size="20"></svg></span>
-              <div class="min-w-0 flex-1">
-                <p class="text-xs font-semibold text-slate-500">{{ r.company.name }} · {{ r.folio }}</p>
-                <p class="truncate text-base font-semibold text-navy-900">{{ r.title }}</p>
-                <p class="mt-0.5 flex items-center gap-1 text-sm" [class]="r.accepting_quotes && !r.quotation ? 'text-orange-600' : 'text-slate-500'">
-                  <svg lucideCalendarClock size="14" aria-hidden="true"></svg>
-                  {{ r.accepting_quotes ? 'Cierra ' + (r.due_at | relative) : 'Cerró el ' + (r.due_at | sdDate) }} · {{ r.items_count }} artículos
-                </p>
-              </div>
-              <div class="flex items-center gap-3">
-                @if (r.quotation) { <span class="tabular text-sm font-semibold text-navy-900">{{ r.quotation.total | money }}</span> }
-                <span [class]="'rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ' + cls(r)">{{ state(r).label }}</span>
-                <svg lucideChevronRight size="18" class="text-slate-300 group-hover:text-slate-500" aria-hidden="true"></svg>
-              </div>
-            </a>
-          </li>
+      <sd-record-list>
+        @for (r of filtered(); track r.id) {
+          <sd-record-row
+            [link]="['/rfqs', r.id]"
+            [icon]="buildingIcon"
+            [eyebrow]="r.company.name + ' · ' + r.folio"
+            [title]="r.title"
+          >
+            <span rowMeta class="flex items-center gap-1" [class]="r.accepting_quotes && !r.quotation ? 'text-orange-600' : ''">
+              <svg lucideCalendarClock size="13" aria-hidden="true"></svg>
+              {{ r.accepting_quotes ? 'Cierra ' + (r.due_at | relative) : 'Cerró el ' + (r.due_at | sdDate) }}
+              · {{ r.items_count }} artículos
+            </span>
+            <div rowTrailing class="flex items-center gap-2">
+              @if (r.quotation) {
+                <span class="tabular text-sm font-semibold text-navy-900">{{ r.quotation.total | money }}</span>
+              }
+              <span [class]="'rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ' + cls(r)">{{ state(r).label }}</span>
+            </div>
+          </sd-record-row>
         }
-      </ul>
+      </sd-record-list>
     }
   `,
 })
 export class RfqsPage {
+  protected readonly buildingIcon = LucideBuilding2;
   private readonly api = inject(SupplierRfqsApi);
   protected readonly list = rxResource({ stream: () => this.api.list() });
   protected readonly rows = computed(() => this.list.value()?.data ?? []);
+  protected readonly query = signal('');
+  protected readonly filtered = computed(() =>
+    filterByQuery(this.rows(), this.query(), (r) => [r.company.name, r.folio, r.title]),
+  );
   protected readonly state = supplierRfqState;
   protected cls(r: Parameters<typeof supplierRfqState>[0]) { return STATE_CLASS[supplierRfqState(r).tone]; }
 }

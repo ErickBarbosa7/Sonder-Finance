@@ -1,11 +1,25 @@
-import { Routes } from '@angular/router';
-import { authGuard, guestGuard } from 'ui';
+import { CanActivateFn, Routes } from '@angular/router';
+import { inject } from '@angular/core';
+import { authGuard, guestGuard, goToLanding, LANDING_URL } from 'ui';
 
 const PRODUCT = { product: 'Suppliers' };
 
+/** Redirige al login de la landing sin renderizar SdLoginPage (evita flash azul). */
+const loginRedirectGuard: CanActivateFn = (route) => {
+  const landing = inject(LANDING_URL);
+  if (landing) {
+    goToLanding(landing, 'suppliers', {
+      volver: route.queryParams['volver'],
+      expirada: route.queryParams['expirada'],
+    });
+    return false;
+  }
+  return true;
+};
+
 export const routes: Routes = [
   { path: 'entrar', title: 'Entrando · Sonder', loadComponent: () => import('./core/auth-pages').then((m) => m.HandoffPage) },
-  { path: 'login', title: 'Iniciar sesión · Sonder', canActivate: [guestGuard], data: PRODUCT,
+  { path: 'login', title: 'Iniciar sesión · Sonder', canActivate: [loginRedirectGuard, guestGuard], data: PRODUCT,
     loadComponent: () => import('./core/auth-pages').then((m) => m.LoginPage) },
   { path: 'registro', title: 'Registro de proveedor · Sonder', canActivate: [guestGuard],
     loadComponent: () => import('./features/register/register-page').then((m) => m.RegisterPage) },

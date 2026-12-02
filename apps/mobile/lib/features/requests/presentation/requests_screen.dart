@@ -24,6 +24,7 @@ class RequestsScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Mis solicitudes')),
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'fab-requests',
         onPressed: () => context.push('/solicitudes/nueva'),
         icon: const Icon(Icons.add),
         label: const Text('Nueva solicitud'),

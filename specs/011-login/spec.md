@@ -2,6 +2,8 @@
 
 **Estado:** Aprobada (pedida por Erick el 2026-11-30) · **Apps:** Business, Suppliers · **Depende de:** 001
 
+> El acceso único de la landing y el registro de empresa siguen además la dirección visual de `specs/020-rediseno-acceso-landing`.
+
 ## Objetivo
 Alinear login, registro y recuperación de contraseña con el lenguaje visual claro del resto de Sonder, sin eslóganes: la palabra "Sonder" en grande y una sola frase descriptiva. Sonder sirve a cualquier empresa, no a un giro en particular.
 

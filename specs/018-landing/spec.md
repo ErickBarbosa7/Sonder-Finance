@@ -2,6 +2,8 @@
 
 **Estado:** Hecha · **Apps:** Landing (nueva) · **Depende de:** 001, 004
 
+> El rediseño visual de esta pantalla está en `specs/020-rediseno-acceso-landing`. El comportamiento de esta spec no cambia.
+
 ## Objetivo
 Una página pública que explique Sonder en un minuto a dos públicos —empresas que compran y proveedores que venden— y los lleve a entrar o registrarse. Sin eslóganes vacíos: mostrar cómo funciona con el producto real.
 
