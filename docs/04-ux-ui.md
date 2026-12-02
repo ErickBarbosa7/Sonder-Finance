@@ -142,3 +142,7 @@ El `sd-shell` muestra bajo el logo un bloque "Panel de **Proveedores**" (ícono 
 - Donde se elige una categoría hay "+ Otra categoría": se escribe, se agrega como un chip más (2 a 40 caracteres, solo letras, números y espacios) y cuenta dentro del tope de 6 del proveedor.
 - Si lo escrito coincide con una categoría de la lista se usa esa; no se admiten repetidas. Los filtros por categoría siguen siendo los de la lista; la búsqueda por texto sí encuentra las propias.
 - Aplica al registro y perfil del proveedor, al alta de proveedor por la empresa y a "¿Qué compras?" de Mi empresa.
+
+## Equipo del proveedor (spec 023)
+- Suppliers, Cuenta, "Equipo": lista de personas con estado (Activa, Invitación pendiente, Desactivada), invitar por correo, reenviar la invitación, desactivar y activar.
+- No hay roles: todas las personas ven lo mismo. La cuenta siempre conserva al menos una persona activa. Desactivar cierra la sesión de esa persona y le impide entrar; su historial se conserva.
