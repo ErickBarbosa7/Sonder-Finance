@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { NavGroup, SdShell, SdUserMenu } from 'ui';
-import { LucideLayoutDashboard, LucideClipboardList, LucideCircleCheck, LucideScale, LucidePackage, LucideTruck, LucideBuilding2, LucideUsers, LucideNetwork, LucideSettings } from '@lucide/angular';
+import { LucideLayoutDashboard, LucideClipboardList, LucideCircleCheck, LucideScale, LucidePackage, LucideTruck, LucideBuilding2, LucideUsers, LucideNetwork, LucideSettings, LucideLandmark } from '@lucide/angular';
 
 @Component({
   selector: 'app-layout',
@@ -28,6 +28,7 @@ export class AppLayout {
       { label: 'Proveedores', path: '/proveedores', icon: LucideBuilding2 },
     ] },
     { title: 'Administración', items: [
+      { label: 'Mi empresa', path: '/empresa', icon: LucideLandmark },
       { label: 'Usuarios', path: '/usuarios', icon: LucideUsers },
       { label: 'Departamentos', path: '/departamentos', icon: LucideNetwork },
       { label: 'Configuración', path: '/configuracion', icon: LucideSettings },

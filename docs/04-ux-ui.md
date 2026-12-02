@@ -120,3 +120,8 @@ Bottom navigation de 4 destinos: **Inicio**, **Solicitudes**, **Notificaciones**
 
 ## Identidad del panel
 El `sd-shell` muestra bajo el logo un bloque "Panel de **Proveedores**" (ícono de camión) o "Panel de **Empresas**" (ícono de edificio), y en móvil el nombre junto al botón de menú. Así quien tiene ambas cuentas sabe en qué panel está.
+
+## Conexión en ambos sentidos (spec 028)
+- Suppliers, Empresas: pestañas Mis clientes, Invitaciones, Descubrir y Enviadas. Descubrir lista empresas visibles con "Pedir conexión" y un mensaje de hasta 300 caracteres.
+- Business, Mi empresa: interruptor "Visible para proveedores" (apagado por defecto, solo admin) con categorías que compra y una descripción corta.
+- Business, Proveedores: pestaña Solicitudes con Aceptar y Rechazar (admin y comprador).
