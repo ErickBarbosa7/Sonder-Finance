@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard, landingRedirect } from 'ui';
+import { roleGuard } from './core/access';
 
 export const routes: Routes = [
   { path: 'entrar', title: 'Entrando · Sonder', loadComponent: () => import('./core/auth-pages').then((m) => m.HandoffPage) },
@@ -11,6 +12,8 @@ export const routes: Routes = [
     path: '',
     canActivate: [authGuard],
     loadComponent: () => import('./core/app-layout').then((m) => m.AppLayout),
+    // Spec 037 · CA-5: cada ruta hija revisa el rol (las libres pasan siempre).
+    canActivateChild: [roleGuard],
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'inicio' },
       { path: 'configuracion', title: 'Configuración · Sonder', loadComponent: () => import('./features/settings/configuration-page').then((m) => m.ConfigurationPage) },

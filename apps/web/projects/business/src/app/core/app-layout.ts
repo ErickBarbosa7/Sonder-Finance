@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { NavGroup, SdShell, SdUserMenu } from 'ui';
+import { AuthStore, NavGroup, SdShell, SdUserMenu } from 'ui';
+import { canAccess } from './access';
 import { LucideLayoutDashboard, LucideClipboardList, LucideCircleCheck, LucideScale, LucidePackage, LucideTruck, LucideBuilding2, LucideUsers, LucideNetwork, LucideSettings, LucideLandmark } from '@lucide/angular';
 
 @Component({
@@ -8,14 +9,16 @@ import { LucideLayoutDashboard, LucideClipboardList, LucideCircleCheck, LucideSc
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterOutlet, SdShell, SdUserMenu],
   template: `
-    <sd-shell product="Business" [nav]="nav" notificationsEndpoint="/notifications">
+    <sd-shell product="Business" [nav]="nav()" notificationsEndpoint="/notifications">
       <sd-user-menu shellUser />
       <router-outlet />
     </sd-shell>
   `,
 })
 export class AppLayout {
-  protected readonly nav: NavGroup[] = [
+  private readonly auth = inject(AuthStore);
+
+  private readonly allNav: NavGroup[] = [
     { title: 'Principal', items: [
       { label: 'Inicio', path: '/inicio', icon: LucideLayoutDashboard },
       { label: 'Solicitudes', path: '/solicitudes', icon: LucideClipboardList },
@@ -34,4 +37,12 @@ export class AppLayout {
       { label: 'Configuración', path: '/configuracion', icon: LucideSettings },
     ] },
   ];
+
+  /** Spec 037 · CA-1 a CA-4: solo las secciones del rol; grupos vacíos fuera. */
+  protected readonly nav = computed(() => {
+    const roles = this.auth.roles();
+    return this.allNav
+      .map((g) => ({ ...g, items: g.items.filter((i) => canAccess(roles, i.path)) }))
+      .filter((g) => g.items.length > 0);
+  });
 }
