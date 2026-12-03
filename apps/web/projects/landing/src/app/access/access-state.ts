@@ -1,3 +1,4 @@
+import { LoginResponse, isRequesterOnly } from 'ui';
 /** Reglas y textos del modal de acceso único (spec 029). Sin Angular: se prueban solas. */
 export type AccountType = 'business' | 'suppliers';
 export type AccessView = 'entrar' | 'crear' | 'recuperar' | 'restablecer';
@@ -86,4 +87,13 @@ export function safeReturnPath(back: string | undefined, app: string | undefined
 /** El token viaja en el fragmento; ningún servidor lo recibe (RN-3). */
 export function handoffUrl(base: string, token: string, volver: string): string {
   return `${base}/entrar#${new URLSearchParams({ token, volver })}`;
+}
+
+export interface EntryUrls { business: string; suppliers: string; mobile: string; }
+
+/** Specs 018 y 038: a dónde va una cuenta al entrar. Solo solicitante → app móvil (sin token, RN-1). */
+export function entryUrl(res: LoginResponse, back: string | undefined, app: string | undefined, urls: EntryUrls): string {
+  if (res.user.type === 'supplier') return handoffUrl(urls.suppliers, res.token, safeReturnPath(back, app, 'suppliers'));
+  if (isRequesterOnly(res.user.companies.flatMap((c) => c.roles))) return urls.mobile;
+  return handoffUrl(urls.business, res.token, safeReturnPath(back, app, 'business'));
 }

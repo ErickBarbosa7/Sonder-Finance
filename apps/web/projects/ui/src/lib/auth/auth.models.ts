@@ -25,3 +25,8 @@ export const ROLE_LABELS: Record<CompanyRole, string> = {
   buyer: 'Comprador',
   requester: 'Solicitante',
 };
+
+/** Spec 038: quien solo pide (requester) usa la app móvil, no Business. */
+export function isRequesterOnly(roles: readonly CompanyRole[]): boolean {
+  return roles.length > 0 && roles.every((r) => r === 'requester');
+}
