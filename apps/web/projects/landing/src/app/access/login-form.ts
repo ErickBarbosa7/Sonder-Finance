@@ -4,10 +4,11 @@ import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { CONNECTION_ERROR, apiMessage } from './access-api';
-import { AccountType, handoffUrl, safeReturnPath } from './access-state';
+import { AccountType, entryUrl } from './access-state';
+import { ENTRY_URLS } from './entry-urls';
+import { LoginResponse } from 'ui';
 import { PasswordField } from './password-field';
 
-interface LoginResponse { token: string; user: { type: 'company' | 'supplier' } }
 
 /** Paso "Entra a tu cuenta" (spec 029 · CA-1, CA-6). La sesión pasa a la app por el fragmento de la URL. */
 @Component({
@@ -55,9 +56,7 @@ export class LoginForm {
       const res = await firstValueFrom(this.http.post<LoginResponse>(`${environment.apiUrl}/auth/login`, {
         email: this.email.trim(), password: this.password(), client: 'web',
       }));
-      const target: AccountType = res.user.type === 'supplier' ? 'suppliers' : 'business';
-      const base = target === 'suppliers' ? environment.suppliersUrl : environment.businessUrl;
-      window.location.replace(handoffUrl(base, res.token, safeReturnPath(this.volver(), this.type(), target)));
+      window.location.replace(entryUrl(res, this.volver(), this.type(), ENTRY_URLS));
     } catch (e) {
       this.error.set(apiMessage(e, CONNECTION_ERROR));
       this.loading.set(false);

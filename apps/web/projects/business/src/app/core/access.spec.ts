@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
 import { Router, UrlTree, provideRouter } from '@angular/router';
 import { AuthStore, CompanyRole } from 'ui';
-import { canAccess, roleGuard } from './access';
+import { canAccess, external, roleGuard } from './access';
 import { AppLayout } from './app-layout';
 
 const ALL = ['/inicio', '/solicitudes', '/aprobaciones', '/cotizaciones', '/ordenes', '/recepciones', '/proveedores', '/empresa', '/usuarios', '/departamentos', '/configuracion'];
@@ -41,11 +41,21 @@ describe('business access by role (spec 037)', () => {
     });
 
     it('CA-5: guard sends a user without access back to /inicio', () => {
-      roles.set(['requester']);
+      roles.set(['buyer']);
       const run = (url: string) => TestBed.runInInjectionContext(() => roleGuard({} as never, { url } as never));
       const denied = run('/usuarios') as UrlTree;
       expect(TestBed.inject(Router).serializeUrl(denied)).toBe('/inicio');
+      roles.set(['buyer']);
       expect(run('/solicitudes')).toBe(true);
+    });
+
+    it('spec 038 · CA-4: requester-only user is sent to the mobile app', () => {
+      const go = vi.spyOn(external, 'goTo').mockImplementation(() => undefined);
+      roles.set(['requester']);
+      const result = TestBed.runInInjectionContext(() => roleGuard({} as never, { url: '/solicitudes' } as never));
+      expect(result).toBe(false);
+      expect(go).toHaveBeenCalledWith('http://localhost:5000');
+      go.mockRestore();
     });
   });
 });
