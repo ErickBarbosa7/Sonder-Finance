@@ -23,6 +23,15 @@ class NotificationController extends Controller
 
     public function index(Request $request): JsonResponse
     {
+        // Spec 039 · CA-7: una consulta de conteo decide si hubo cambios; si no, 304 sin leer la lista.
+        $sig = $this->scope($request)->reorder()->toBase()
+            ->selectRaw('count(*) as total, max(updated_at) as last, sum(case when read_at is null then 1 else 0 end) as unread')
+            ->first();
+        $etag = '"'.sha1("{$sig?->total}|{$sig?->last}|{$sig?->unread}").'"';
+        if (in_array($etag, $request->getETags(), true)) {
+            return response()->json(null, 304)->setEtag(trim($etag, '"'))->setPrivate();
+        }
+
         $items = $this->scope($request)
             ->orderByRaw('read_at is not null')->latest()->limit(self::LIMIT)->get()
             ->map(fn (DatabaseNotification $n) => [
@@ -35,7 +44,8 @@ class NotificationController extends Controller
                 'at' => $n->created_at?->toIso8601String(),
             ]);
 
-        return response()->json(['data' => $items, 'meta' => ['unread' => $this->scope($request)->whereNull('read_at')->count()]]);
+        return response()->json(['data' => $items, 'meta' => ['unread' => (int) $sig?->unread]])
+            ->setEtag(trim($etag, '"'))->setPrivate();
     }
 
     public function read(Request $request, string $id): JsonResponse

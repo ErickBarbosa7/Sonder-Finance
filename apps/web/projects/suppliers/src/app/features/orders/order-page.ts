@@ -5,8 +5,7 @@ import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { LucideDownload } from '@lucide/angular';
 import {
-  MoneyPipe, SdButton, SdCard, SdDatePipe, SdDetailFrame, SdEmptyState, SdField, SdInput, SdModal, SdSkeleton, SdStatusBadge, SdTable, SdTimeline, ToastService, toApiError,
-} from 'ui';
+  MoneyPipe, SdButton, SdCard, SdDatePipe, SdDetailFrame, SdEmptyState, SdField, SdInput, SdModal, SdSkeleton, SdStatusBadge, SdTable, SdTimeline, ToastService, toApiError, onLiveChange } from 'ui';
 import { NEXT_ACTION, NOTE_LIMIT, SupplierOrdersApi, missingQuantity } from './orders.api';
 
 @Component({
@@ -113,6 +112,8 @@ export class OrderPage {
   private readonly toast = inject(ToastService);
 
   protected readonly res = rxResource({ params: () => Number(this.id()), stream: ({ params }) => this.api.get(params) });
+  /** Spec 039: se actualiza con avisos nuevos. */
+  private readonly live = onLiveChange(['order_'], () => this.res.reload());
   protected readonly o = computed(() => this.res.value()?.data);
   protected readonly next = computed(() => {
     const s = this.o()?.next_supplier_status;

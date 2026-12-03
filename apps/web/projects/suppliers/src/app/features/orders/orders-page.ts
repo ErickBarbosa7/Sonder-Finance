@@ -3,8 +3,7 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { LucidePackage } from '@lucide/angular';
 import {
   MoneyPipe, SdDatePipe, SdEmptyState, SdPageHeader, SdSkeleton, SdStatusBadge, SdHelp,
-  SdListToolbar, SdRecordList, SdRecordRow,
-} from 'ui';
+  SdListToolbar, SdRecordList, SdRecordRow, onLiveChange } from 'ui';
 import { ORDER_FILTERS, OrderFilter, SupplierOrder, SupplierOrdersApi, isLate, orderMatchesFilter, promisedAt } from './orders.api';
 import { filterByQuery } from '../../core/search';
 
@@ -75,6 +74,8 @@ export class OrdersPage {
   protected readonly packageIcon = LucidePackage;
   private readonly api = inject(SupplierOrdersApi);
   protected readonly list = rxResource({ stream: () => this.api.list() });
+  /** Spec 039: se actualiza con avisos nuevos. */
+  private readonly live = onLiveChange(['order_'], () => this.list.reload());
   protected readonly rows = computed(() => this.list.value()?.data ?? []);
   protected readonly query = signal('');
   protected readonly filters = ORDER_FILTERS;

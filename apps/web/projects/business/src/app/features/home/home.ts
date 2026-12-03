@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } 
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { LucideCircleCheck, LucideClock, LucideScale, LucideWallet, LucideArrowRight, LucideCheck } from '@lucide/angular';
-import { AuthStore, MoneyPipe, SdCard, SdEmptyState, SdPageHeader, SdSkeleton, SdStat, SdHelp } from 'ui';
+import { AuthStore, MoneyPipe, SdCard, SdEmptyState, SdPageHeader, SdSkeleton, SdStat, SdHelp, onLiveChange } from 'ui';
 import { ApprovalCard } from '../requests/approval-card';
 import { DecisionController } from '../requests/decision';
 import { RejectModal } from '../requests/reject-modal';
@@ -86,6 +86,8 @@ export class Home {
   protected readonly auth = inject(AuthStore);
   private readonly api = inject(RequestsApi);
   protected readonly dash = rxResource({ stream: () => this.api.dashboard() });
+  /** Spec 039: se actualiza con avisos nuevos. */
+  private readonly live = onLiveChange(['request_', 'quotation_', 'order_'], () => this.dash.reload());
   protected readonly data = computed(() => this.dash.value()?.data);
   protected readonly firstName = computed(() => this.auth.user()?.name.split(' ')[0] ?? '');
   protected readonly today = new Intl.DateTimeFormat('es-MX', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());

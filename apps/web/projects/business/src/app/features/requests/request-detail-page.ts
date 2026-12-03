@@ -5,8 +5,7 @@ import { LucideArrowLeft, LucideCheck, LucidePackage, LucideScale, LucideX } fro
 import { NewRfqModal } from '../sourcing/new-rfq-modal';
 import { DirectOrderModal } from '../orders/direct-order-modal';
 import {
-  AuthStore, MoneyPipe, SdButton, SdCard, SdDatePipe, SdEmptyState, SdPriorityBadge, SdSkeleton, SdStatusBadge, SdTable, SdTimeline,
-} from 'ui';
+  AuthStore, MoneyPipe, SdButton, SdCard, SdDatePipe, SdEmptyState, SdPriorityBadge, SdSkeleton, SdStatusBadge, SdTable, SdTimeline, onLiveChange } from 'ui';
 import { DecisionController } from './decision';
 import { RejectModal } from './reject-modal';
 import { RequestsApi } from './requests.api';
@@ -112,6 +111,8 @@ export class RequestDetailPage {
   protected readonly rfqOpen = signal(false);
   protected readonly directOpen = signal(false);
   protected readonly res = rxResource({ params: () => Number(this.id()), stream: ({ params }) => this.api.get(params) });
+  /** Spec 039: se actualiza con avisos nuevos. */
+  private readonly live = onLiveChange(['request_'], () => this.res.reload());
   protected readonly r = computed(() => this.res.value()?.data);
 
   protected async approve() {

@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } 
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { LucideArrowRight, LucideCheck, LucideDynamicIcon, LucideCircleCheck, LucideClock, LucideInbox, LucidePackage, LucideTrophy } from '@lucide/angular';
-import { AuthStore, RelativePipe, SdCard, SdEmptyState, SdHelp, SdPageHeader, SdSkeleton, SdStat } from 'ui';
+import { AuthStore, RelativePipe, SdCard, SdEmptyState, SdHelp, SdPageHeader, SdSkeleton, SdStat, onLiveChange } from 'ui';
 import { PortalApi, SupplierDashboard } from '../portal/portal.api';
 import { attentionView, setupCount, winRateText } from './attention';
 
@@ -104,6 +104,8 @@ export class Home {
   protected readonly auth = inject(AuthStore);
   private readonly api = inject(PortalApi);
   protected readonly dash = rxResource({ stream: () => this.api.dashboard() });
+  /** Spec 039: se actualiza con avisos nuevos. */
+  private readonly live = onLiveChange(['rfq_', 'quotation_', 'order_'], () => this.dash.reload());
   protected readonly data = computed(() => this.dash.value()?.data);
   protected readonly firstName = computed(() => this.auth.user()?.name.split(' ')[0] ?? '');
   protected readonly icons = { inbox: LucideInbox, clock: LucideClock, package: LucidePackage, trophy: LucideTrophy };
