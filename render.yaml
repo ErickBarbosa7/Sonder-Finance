@@ -20,6 +20,10 @@ services:
         value: production
       - key: APP_DEBUG
         value: "false"
+      - key: APP_LOCALE
+        value: es
+      - key: APP_FALLBACK_LOCALE
+        value: es
       - key: APP_KEY
         sync: false
       - key: APP_URL
