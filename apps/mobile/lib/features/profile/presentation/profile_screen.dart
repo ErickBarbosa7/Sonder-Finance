@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sonder_mobile/core/theme/sonder_colors.dart';
 import 'package:sonder_mobile/features/auth/presentation/auth_controller.dart';
+import 'package:sonder_mobile/core/widgets/confirm_dialog.dart';
 
 const _roleLabels = {
   'admin': 'Administrador',
@@ -99,23 +100,12 @@ class ProfileScreen extends ConsumerWidget {
   }
 
   Future<void> _confirmLogout(BuildContext context, WidgetRef ref) async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('¿Cerrar sesión?'),
-        content: const Text('Tendrás que volver a ingresar tu contraseña.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancelar'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Cerrar sesión'),
-          ),
-        ],
-      ),
+    final ok = await showConfirmDialog(
+      context,
+      title: '¿Cerrar sesión?',
+      message: 'Tendrás que volver a ingresar tu contraseña.',
+      confirmLabel: 'Cerrar sesión',
     );
-    if (ok ?? false) await ref.read(authControllerProvider.notifier).logout();
+    if (ok) await ref.read(authControllerProvider.notifier).logout();
   }
 }
