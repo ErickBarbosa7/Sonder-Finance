@@ -3,10 +3,11 @@ import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { CONNECTION_ERROR, apiMessage } from './access-api';
-import { AccountType, handoffUrl, safeReturnPath } from './access-state';
+import { AccountType, entryUrl } from './access-state';
+import { ENTRY_URLS } from './entry-urls';
+import { LoginResponse } from 'ui';
 import { PasswordField } from './password-field';
 
-interface LoginResponse { token: string; user: { type: 'company' | 'supplier' } }
 
 /** Paso "Elige una contraseña nueva" (spec 029 · CA-5). Con `volver`, entra solo (012 · CA-9). */
 @Component({
@@ -75,8 +76,6 @@ export class ResetForm {
     const res = await firstValueFrom(this.http.post<LoginResponse>(`${environment.apiUrl}/auth/login`, {
       email: this.email(), password: this.password(), client: 'web',
     }));
-    const target: AccountType = res.user.type === 'supplier' ? 'suppliers' : 'business';
-    const base = target === 'suppliers' ? environment.suppliersUrl : environment.businessUrl;
-    window.location.replace(handoffUrl(base, res.token, safeReturnPath(back, this.type(), target)));
+    window.location.replace(entryUrl(res, back, this.type(), ENTRY_URLS));
   }
 }
