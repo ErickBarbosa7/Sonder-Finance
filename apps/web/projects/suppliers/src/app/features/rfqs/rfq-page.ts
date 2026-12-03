@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { LucideCalendarClock, LucidePartyPopper, LucidePencil, LucideSend } from '@lucide/angular';
-import { MoneyPipe, RelativePipe, SdButton, SdCard, SdDatePipe, SdDetailFrame, SdEmptyState, SdField, SdInput, SdModal, SdSkeleton, ToastService, toApiError, SdHelp, SdTerm, SdSelect, SelectOption, SdCharCount } from 'ui';
+import { MoneyPipe, RelativePipe, SdButton, SdCard, SdDatePipe, SdDetailFrame, SdEmptyState, SdField, SdInput, SdModal, SdSkeleton, ToastService, toApiError, SdHelp, SdTerm, SdSelect, SelectOption, SdCharCount, onLiveChange } from 'ui';
 import { STATE_CLASS, SupplierRfqsApi, supplierRfqState } from './rfqs.api';
 import { QuoteDraft, clearDraft, loadDraft, saveDraft } from './quote-draft';
 import { buildSummary } from './quote-summary';
@@ -226,6 +226,8 @@ export class RfqPage {
   private readonly toast = inject(ToastService);
 
   protected readonly res = rxResource({ params: () => Number(this.id()), stream: ({ params }) => this.api.get(params) });
+  /** Spec 039: se actualiza con avisos nuevos. */
+  private readonly live = onLiveChange(['rfq_', 'quotation_'], () => this.res.reload());
   protected readonly r = computed(() => this.res.value()?.data);
   protected readonly state = computed(() => supplierRfqState(this.r()!));
   protected readonly stateCls = computed(() => STATE_CLASS[this.state().tone]);

@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { LucideScale } from '@lucide/angular';
-import { SdButton, SdCard, SdDatePipe, SdEmptyState, SdPageHeader, SdSegmented, SdSkeleton, SdStatusBadge, SdTable, SdHelp } from 'ui';
+import { SdButton, SdCard, SdDatePipe, SdEmptyState, SdPageHeader, SdSegmented, SdSkeleton, SdStatusBadge, SdTable, SdHelp, onLiveChange } from 'ui';
 import { SourcingApi } from './sourcing.api';
 
 @Component({
@@ -57,5 +57,7 @@ export class RfqsPage {
     { value: '', label: 'Todas' }, { value: 'open', label: 'Abiertas' }, { value: 'awarded', label: 'Adjudicadas' }, { value: 'cancelled', label: 'Canceladas' },
   ];
   protected readonly list = rxResource({ params: () => this.estado() ?? '', stream: ({ params }) => this.api.list(params) });
+  /** Spec 039: se actualiza con avisos nuevos. */
+  private readonly live = onLiveChange(['quotation_', 'request_approved'], () => this.list.reload());
   protected readonly rows = computed(() => this.list.value()?.data ?? []);
 }

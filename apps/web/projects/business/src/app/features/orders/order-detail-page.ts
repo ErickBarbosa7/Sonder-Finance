@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { LucideArrowLeft, LucideDownload, LucidePackageCheck } from '@lucide/angular';
-import { MoneyPipe, SdButton, SdCard, SdDatePipe, SdEmptyState, SdField, SdInput, SdModal, SdSkeleton, SdStatusBadge, SdTable, SdTimeline, ToastService, toApiError, SdCharCount } from 'ui';
+import { MoneyPipe, SdButton, SdCard, SdDatePipe, SdEmptyState, SdField, SdInput, SdModal, SdSkeleton, SdStatusBadge, SdTable, SdTimeline, ToastService, toApiError, SdCharCount, onLiveChange } from 'ui';
 import { OrdersApi, receivedPct } from './orders.api';
 
 const STEPS = [
@@ -155,6 +155,8 @@ export class OrderDetailPage {
 
   protected readonly steps = STEPS;
   protected readonly res = rxResource({ params: () => Number(this.id()), stream: ({ params }) => this.api.get(params) });
+  /** Spec 039: se actualiza con avisos nuevos. */
+  private readonly live = onLiveChange(['order_'], () => this.res.reload());
   protected readonly o = computed(() => this.res.value()?.data);
   protected readonly stepIndex = computed(() => STEPS.findIndex((s) => s.status === this.o()?.status));
   protected readonly pct = computed(() => receivedPct(this.o()?.items ?? []));

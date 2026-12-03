@@ -8,7 +8,7 @@ import {
   LucideArrowLeft, LucideBadgeCheck, LucideCalendarClock, LucideTrophy, LucideTruck,
   LucideHourglass, LucideChevronRight, LucideSearch, LucidePaperclip,
 } from '@lucide/angular';
-import { MoneyPipe, RelativePipe, SdButton, SdCard, SdDatePipe, SdEmptyState, SdField, SdInput, SdModal, SdPriorityBadge, SdSkeleton, SdStatusBadge, SdTimeline, ToastService, formatMoney, toApiError, SdHelp, SdTerm } from 'ui';
+import { MoneyPipe, RelativePipe, SdButton, SdCard, SdDatePipe, SdEmptyState, SdField, SdInput, SdModal, SdPriorityBadge, SdSkeleton, SdStatusBadge, SdTimeline, ToastService, formatMoney, toApiError, SdHelp, SdTerm, onLiveChange } from 'ui';
 import { OrdersApi } from '../orders/orders.api';
 import { QuoteCard, SourcingApi } from './sourcing.api';
 import { CaptureQuoteModal } from './capture-quote-modal';
@@ -405,6 +405,8 @@ export class ComparisonPage {
   private readonly router = inject(Router);
 
   protected readonly res = rxResource({ params: () => Number(this.id()), stream: ({ params }) => this.api.comparison(params) });
+  /** Spec 039: se actualiza con avisos nuevos. */
+  private readonly live = onLiveChange(['quotation_', 'request_approved'], () => this.res.reload());
   protected readonly c = computed(() => this.res.value()?.data);
   protected readonly savings = computed(() => {
     const s = this.c()?.summary;

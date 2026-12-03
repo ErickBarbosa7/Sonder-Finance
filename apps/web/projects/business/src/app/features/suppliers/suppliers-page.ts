@@ -5,7 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { LucideBuilding2, LucidePlus, LucideSearch } from '@lucide/angular';
 import {
-  AuthStore, SdButton, SdCard, SdEmptyState, SdInput, SdPageHeader, SdSegmented, SdSkeleton, SupplierProfile, ToastService, toApiError, SdHelp, SdSelect, SelectOption, SdModal } from 'ui';
+  AuthStore, SdButton, SdCard, SdEmptyState, SdInput, SdPageHeader, SdSegmented, SdSkeleton, SupplierProfile, ToastService, toApiError, SdHelp, SdSelect, SelectOption, SdModal, onLiveChange } from 'ui';
 import { OnboardSupplierModal } from './onboard-supplier-modal';
 import { SupplierCard } from './supplier-card';
 import { SupplierRequests } from './supplier-requests';
@@ -113,6 +113,8 @@ export class SuppliersPage {
   private readonly onboardModal = viewChild.required(OnboardSupplierModal);
   protected readonly draft = signal<string | null>(null);
 
+  /** Spec 039: se actualiza con avisos nuevos. */
+  private readonly live = onLiveChange(['supplier_'], () => { this.mine.reload(); this.directory.reload(); });
   constructor() {
     let t: ReturnType<typeof setTimeout> | undefined;
     effect(() => {
