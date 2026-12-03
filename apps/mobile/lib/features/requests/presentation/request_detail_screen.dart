@@ -6,6 +6,7 @@ import 'package:sonder_mobile/core/theme/sonder_colors.dart';
 import 'package:sonder_mobile/core/widgets/status_badge.dart';
 import 'package:sonder_mobile/features/requests/data/requests_repository.dart';
 import 'package:sonder_mobile/features/requests/domain/purchase_request.dart';
+import 'package:sonder_mobile/core/widgets/confirm_dialog.dart';
 
 class RequestDetailScreen extends ConsumerWidget {
   const new({required this.id, super.key});
@@ -112,24 +113,15 @@ class _Body extends ConsumerWidget {
       q == q.roundToDouble() ? q.toInt().toString() : q.toString();
 
   Future<void> _cancel(BuildContext context, WidgetRef ref) async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: const Text('¿Cancelar esta solicitud?'),
-        content: const Text('Ya no se revisará ni se comprará.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(c, false),
-            child: const Text('No'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(c, true),
-            child: const Text('Sí, cancelar'),
-          ),
-        ],
-      ),
+    final ok = await showConfirmDialog(
+      context,
+      title: '¿Cancelar esta solicitud?',
+      message: 'Ya no se revisará ni se comprará.',
+      cancelLabel: 'No',
+      confirmLabel: 'Sí, cancelar',
+      destructive: true,
     );
-    if (!(ok ?? false)) return;
+    if (!ok) return;
     try {
       await ref.read(requestsRepositoryProvider).cancel(request.id);
       ref
