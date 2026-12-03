@@ -3,8 +3,7 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { LucideBuilding2, LucideCalendarClock, LucideInbox } from '@lucide/angular';
 import {
   MoneyPipe, RelativePipe, SdDatePipe, SdEmptyState, SdPageHeader, SdSkeleton, SdHelp,
-  SdListToolbar, SdRecordList, SdRecordRow,
-} from 'ui';
+  SdListToolbar, SdRecordList, SdRecordRow, onLiveChange } from 'ui';
 import { RFQ_FILTERS, RfqFilter, STATE_CLASS, SupplierRfqsApi, rfqMatchesFilter, supplierRfqState } from './rfqs.api';
 import { filterByQuery } from '../../core/search';
 
@@ -72,6 +71,8 @@ export class RfqsPage {
   protected readonly buildingIcon = LucideBuilding2;
   private readonly api = inject(SupplierRfqsApi);
   protected readonly list = rxResource({ stream: () => this.api.list() });
+  /** Spec 039: se actualiza con avisos nuevos. */
+  private readonly live = onLiveChange(['rfq_', 'quotation_'], () => this.list.reload());
   protected readonly rows = computed(() => this.list.value()?.data ?? []);
   protected readonly query = signal('');
   protected readonly filters = RFQ_FILTERS;

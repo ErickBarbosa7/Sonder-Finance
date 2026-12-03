@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { LucideCircleCheck } from '@lucide/angular';
-import { MoneyPipe, SdButton, SdCard, SdEmptyState, SdPageHeader, SdSkeleton, SdHelp } from 'ui';
+import { MoneyPipe, SdButton, SdCard, SdEmptyState, SdPageHeader, SdSkeleton, SdHelp, onLiveChange } from 'ui';
 import { ApprovalCard } from './approval-card';
 import { DecisionController } from './decision';
 import { RejectModal } from './reject-modal';
@@ -47,6 +47,8 @@ import { RequestsApi } from './requests.api';
 export class ApprovalsPage {
   private readonly api = inject(RequestsApi);
   protected readonly list = rxResource({ stream: () => this.api.list({ status: 'pending', per_page: 100 }) });
+  /** Spec 039: se actualiza con avisos nuevos. */
+  private readonly live = onLiveChange(['request_'], () => this.list.reload());
   protected readonly pending = computed(() =>
     (this.list.value()?.data ?? []).filter((r) => r.can?.decide).sort((a, b) => a.id - b.id),
   );

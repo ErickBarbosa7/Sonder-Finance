@@ -5,6 +5,7 @@ import { firstValueFrom } from 'rxjs';
 import { LucideBell, LucideCheckCheck } from '@lucide/angular';
 import { API_URL } from '../api/api';
 import { RelativePipe } from '../format/format';
+import { LiveUpdates } from '../live/live-updates';
 
 export interface AppNotificationItem { id: string; kind: string; title: string; body: string; path: string | null; read: boolean; at: string; }
 interface ListResponse { data: AppNotificationItem[]; meta: { unread: number } }
@@ -15,7 +16,7 @@ export function unreadBadge(n: number): string | null {
   return n > 9 ? '9+' : String(n);
 }
 
-const POLL_MS = 60_000; // spec 007 · UX
+const POLL_MS = 30_000; // spec 039 · CA-6 (antes 60 s, spec 007)
 
 /** Campana con contador y panel de notificaciones (spec 007, CA-2 y CA-3). */
 @Component({
@@ -72,6 +73,7 @@ export class SdNotificationBell implements OnInit {
   private readonly router = inject(Router);
   private readonly host = inject(ElementRef<HTMLElement>);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly live = inject(LiveUpdates);
 
   protected readonly open = signal(false);
   protected readonly items = signal<AppNotificationItem[]>([]);
@@ -79,9 +81,13 @@ export class SdNotificationBell implements OnInit {
   protected badge() { return unreadBadge(this.unread()); }
 
   ngOnInit() {
+    this.live.reset();
     void this.load();
     const timer = setInterval(() => { if (document.visibilityState === 'visible') void this.load(); }, POLL_MS);
-    this.destroyRef.onDestroy(() => clearInterval(timer));
+    // Spec 039 · CA-5: al volver a la pestaña se consulta en ese momento.
+    const onVisible = () => { if (document.visibilityState === 'visible') void this.load(); };
+    document.addEventListener('visibilitychange', onVisible);
+    this.destroyRef.onDestroy(() => { clearInterval(timer); document.removeEventListener('visibilitychange', onVisible); });
   }
 
   protected toggle() {
@@ -123,6 +129,7 @@ export class SdNotificationBell implements OnInit {
       const res = await firstValueFrom(this.http.get<ListResponse>(this.url()));
       this.items.set(res.data);
       this.unread.set(res.meta.unread);
+      this.live.ingest(res.data);
     } catch { /* sin red: se reintenta en el siguiente ciclo */ }
   }
 }

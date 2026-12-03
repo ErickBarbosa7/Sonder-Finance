@@ -4,7 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { LucideClipboardList, LucidePlus, LucideSearch } from '@lucide/angular';
 import {
   MoneyPipe, RelativePipe, SdButton, SdCard, SdEmptyState, SdInput, SdPageHeader, SdPriorityBadge, SdSegmented, SdSkeleton,
-  SdStatusBadge, SdTable, SegmentOption, SdHelp, AuthStore } from 'ui';
+  SdStatusBadge, SdTable, SegmentOption, SdHelp, AuthStore, onLiveChange } from 'ui';
 import { RequestsApi } from './requests.api';
 
 const FILTERS: SegmentOption[] = [
@@ -113,6 +113,8 @@ export class RequestsPage {
   protected readonly rows = computed(() => this.list.value()?.data ?? []);
   protected readonly meta = computed(() => this.list.value()?.meta);
 
+  /** Spec 039: se actualiza con avisos nuevos. */
+  private readonly live = onLiveChange(['request_'], () => this.list.reload());
   constructor() {
     // Debounce de la búsqueda antes de tocar la URL.
     let timer: ReturnType<typeof setTimeout> | undefined;

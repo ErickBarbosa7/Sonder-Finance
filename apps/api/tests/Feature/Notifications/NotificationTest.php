@@ -133,3 +133,19 @@ it('scopes notifications by active company and by app (CA-4)', function () {
     Sanctum::actingAs($this->supplierUser);
     $this->getJson('/api/v1/supplier/notifications')->assertJsonPath('meta.unread', 1)->assertJsonPath('data.0.kind', 'supplier_invited');
 });
+
+// Spec 039 · CA-7
+it('answers 304 when nothing changed since the last poll and 200 after a change', function () {
+    submitRequest();
+    $first = actingInCompany($this->admin, $this->company)->getJson('/api/v1/notifications')->assertOk();
+    $etag = $first->headers->get('ETag');
+    expect($etag)->not->toBeNull();
+
+    actingInCompany($this->admin, $this->company)->getJson('/api/v1/notifications', ['If-None-Match' => $etag])
+        ->assertStatus(304)->assertNoContent(304);
+
+    $id = $first->json('data.0.id');
+    actingInCompany($this->admin, $this->company)->postJson("/api/v1/notifications/{$id}/read")->assertOk();
+    actingInCompany($this->admin, $this->company)->getJson('/api/v1/notifications', ['If-None-Match' => $etag])
+        ->assertOk()->assertJsonPath('meta.unread', 0);
+});

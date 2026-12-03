@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { LucidePackage } from '@lucide/angular';
-import { MoneyPipe, SdButton, SdCard, SdDatePipe, SdEmptyState, SdPageHeader, SdSegmented, SdSkeleton, SdStatusBadge, SdTable, SdHelp } from 'ui';
+import { MoneyPipe, SdButton, SdCard, SdDatePipe, SdEmptyState, SdPageHeader, SdSegmented, SdSkeleton, SdStatusBadge, SdTable, SdHelp, onLiveChange } from 'ui';
 import { OrdersApi } from './orders.api';
 
 @Component({
@@ -58,6 +58,8 @@ export class OrdersPage {
     { value: 'in_progress', label: 'En proceso' }, { value: 'delivered', label: 'Entregadas' }, { value: 'closed', label: 'Cerradas' },
   ];
   protected readonly list = rxResource({ params: () => (this.receiving() ? '' : this.estado() ?? ''), stream: ({ params }) => this.api.list(params) });
+  /** Spec 039: se actualiza con avisos nuevos. */
+  private readonly live = onLiveChange(['order_'], () => this.list.reload());
   protected readonly rows = computed(() => {
     const all = this.list.value()?.data ?? [];
     if (!this.receiving()) return all;
