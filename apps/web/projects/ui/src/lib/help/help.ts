@@ -1,7 +1,7 @@
 import {
   ChangeDetectionStrategy, Component, ElementRef, Injectable, InjectionToken, computed, inject, input, signal, viewChild,
 } from '@angular/core';
-import { LucideArrowRight, LucideCircleHelp, LucideX } from '@lucide/angular';
+import { LucideCircleHelp, LucideX } from '@lucide/angular';
 import { AuthStore } from '../auth/auth.store';
 
 /** Spec 014 · Ayuda en pantalla. */
@@ -60,12 +60,12 @@ export class HelpStore {
 @Component({
   selector: 'sd-help',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [LucideCircleHelp, LucideX, LucideArrowRight],
+  imports: [LucideCircleHelp, LucideX],
   host: { class: 'inline-flex' },
   template: `
     @if (content(); as h) {
       <button type="button" (click)="show()"
-        class="relative inline-flex h-9 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 text-sm font-medium text-slate-700 hover:border-primary-200 hover:bg-primary-50 hover:text-primary-700 focus-visible:outline-2 focus-visible:outline-primary-600">
+        class="relative inline-flex h-9 items-center gap-1.5 rounded-md px-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-primary-600">
         <svg lucideCircleHelp size="16" aria-hidden="true"></svg> ¿Cómo funciona?
         @if (isNew()) {
           <span class="absolute -right-0.5 -top-0.5 size-2.5 rounded-full border-2 border-white bg-primary-600" aria-hidden="true"></span>
@@ -74,41 +74,35 @@ export class HelpStore {
       </button>
 
       <dialog #panel (close)="closed()" (click)="backdrop($event)" [attr.aria-labelledby]="'help-title-' + topic()"
-        class="help-sheet m-auto w-[calc(100%-2rem)] max-w-lg overflow-hidden rounded-2xl bg-white p-0 shadow-2xl ring-1 ring-slate-900/5 backdrop:bg-navy-950/40 backdrop:backdrop-blur-[2px] sm:mr-6 sm:mt-6 sm:mb-auto">
-        <header class="relative bg-gradient-to-br from-primary-50 to-white px-6 pb-5 pt-6">
+        class="help-sheet m-auto w-[calc(100%-2rem)] max-w-lg rounded-[var(--radius-card)] border border-slate-200 bg-white p-0 shadow-lg backdrop:bg-navy-950/40 sm:mr-6 sm:mt-6 sm:mb-auto">
+        <header class="flex items-start justify-between gap-4 border-b border-slate-200 px-6 py-4">
+          <div>
+            <h2 [id]="'help-title-' + topic()" class="text-lg font-semibold text-navy-900">{{ h.title }}</h2>
+            <p class="mt-0.5 text-sm text-slate-500">{{ h.steps.length }} pasos para entender esta pantalla.</p>
+          </div>
           <button type="button" (click)="close()" aria-label="Cerrar ayuda"
-            class="absolute right-4 top-4 grid size-8 place-items-center rounded-full text-slate-500 hover:bg-white hover:text-slate-800">
+            class="-mr-2 grid size-8 shrink-0 place-items-center rounded-md text-slate-500 hover:bg-slate-100 hover:text-slate-800">
             <svg lucideX size="18" aria-hidden="true"></svg>
           </button>
-          <span class="grid size-10 place-items-center rounded-xl bg-white text-primary-600 shadow-sm ring-1 ring-primary-100" aria-hidden="true">
-            <svg lucideCircleHelp size="20"></svg>
-          </span>
-          <h2 [id]="'help-title-' + topic()" class="mt-4 text-xl font-semibold tracking-tight text-navy-900">{{ h.title }}</h2>
-          <p class="mt-1 text-sm text-slate-500">{{ h.steps.length }} pasos para entender esta pantalla.</p>
         </header>
 
-        <ol class="relative max-h-[50dvh] overflow-y-auto px-6 py-5">
-          @for (s of h.steps; track $index; let last = $last) {
-            <li class="relative flex gap-4 pb-5 last:pb-0">
-              @if (!last) { <span class="absolute left-[13px] top-8 h-[calc(100%-1.75rem)] w-px bg-slate-200" aria-hidden="true"></span> }
-              <span class="relative grid size-7 shrink-0 place-items-center rounded-full bg-primary-600 text-xs font-semibold text-white" aria-hidden="true">{{ $index + 1 }}</span>
-              <p class="pt-0.5 text-[15px] leading-6 text-slate-700"><span class="sr-only">Paso {{ $index + 1 }}: </span>{{ s }}</p>
+        <ol class="max-h-[50dvh] space-y-3 overflow-y-auto px-6 py-5">
+          @for (s of h.steps; track $index) {
+            <li class="flex gap-3 text-[15px] leading-6 text-slate-700">
+              <span class="tabular w-5 shrink-0 text-right font-semibold text-slate-400" aria-hidden="true">{{ $index + 1 }}.</span>
+              <p><span class="sr-only">Paso {{ $index + 1 }}: </span>{{ s }}</p>
             </li>
           }
         </ol>
 
-        <footer class="px-6 pb-6">
-          <div class="flex gap-3 rounded-xl bg-amber-50 p-4 ring-1 ring-amber-200/70">
-            <svg lucideArrowRight size="18" class="mt-0.5 shrink-0 text-amber-700" aria-hidden="true"></svg>
-            <div>
-              <p class="text-sm font-semibold text-amber-900">Qué hacer ahora</p>
-              <p class="mt-0.5 text-sm text-amber-900/80">{{ h.next }}</p>
-            </div>
+        <footer class="border-t border-slate-200 px-6 py-4">
+          <p class="text-sm text-slate-700"><span class="font-semibold text-navy-900">Qué hacer ahora: </span>{{ h.next }}</p>
+          <div class="mt-4 flex justify-end">
+            <button type="button" (click)="close()"
+              class="inline-flex h-9 items-center rounded-md bg-navy-900 px-4 text-sm font-medium text-white hover:bg-navy-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600">
+              Entendido
+            </button>
           </div>
-          <button type="button" (click)="close()"
-            class="mt-4 inline-flex h-11 w-full items-center justify-center rounded-xl bg-navy-900 text-sm font-semibold text-white hover:bg-navy-800">
-            Entendido
-          </button>
         </footer>
       </dialog>
     }

@@ -8,6 +8,7 @@ export * from './lib/components/feedback';
 export * from './lib/components/modal';
 export * from './lib/components/toast';
 export * from './lib/layout/shell';
+export * from './lib/layout/visited-sections';
 export * from './lib/layout/page-header';
 export * from './lib/layout/list-toolbar';
 export * from './lib/layout/record-list';
