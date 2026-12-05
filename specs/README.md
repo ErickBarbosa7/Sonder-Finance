@@ -77,5 +77,6 @@ Pendientes heredados que se cierran en este entregable: 014 · T6 (estados vací
 |---|------|------|--------|
 | 041 | [Panel de super administrador y estadísticas de uso](041-panel-super-admin/spec.md) | API, Admin | Borrador |
 | 042 | [Estilo del panel y recorrido de apartados](042-estilo-panel-y-recorrido/spec.md) | API, Business, Suppliers, UI | Hecha |
+| 043 | [Formulario de proveedor: diseño y distribución](043-formulario-proveedor/spec.md) | Business | Hecha |
 
 Plantilla: [`_template/spec.md`](_template/spec.md).
