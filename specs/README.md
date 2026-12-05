@@ -57,7 +57,7 @@ Objetivo: llevar la app de proveedores al mismo nivel de UX que Business. Base y
 | 028 | [Conexión empresa–proveedor en ambos sentidos](028-conexion-bidireccional/spec.md) | Suppliers, Business, API | En progreso |
 | 029 | [Acceso único en el modal de la landing](029-acceso-unico-modal/spec.md) | Landing, Business, Suppliers | En progreso |
 | 030 | [Categorías propias](030-categorias-propias/spec.md) | Suppliers, Business, Landing, API | En progreso |
-| 031 | [Validación de campos](031-validacion-campos/spec.md) | Landing, Business, Suppliers, Mobile, API | Aprobada |
+| 031 | [Validación de campos](031-validacion-campos/spec.md) | Landing, Business, Suppliers, Mobile, API | Hecha |
 
 Prioridad sugerida: 026 → 021 → 020 → 022 → 024 → 023 (la plantilla primero; cotizar alimenta el comparador de Business).
 
@@ -78,5 +78,6 @@ Pendientes heredados que se cierran en este entregable: 014 · T6 (estados vací
 | 041 | [Panel de super administrador y estadísticas de uso](041-panel-super-admin/spec.md) | API, Admin | Borrador |
 | 042 | [Estilo del panel y recorrido de apartados](042-estilo-panel-y-recorrido/spec.md) | API, Business, Suppliers, UI | Hecha |
 | 043 | [Formulario de proveedor: diseño y distribución](043-formulario-proveedor/spec.md) | Business | Hecha |
+| 044 | [Ordenar y filtrar listas](044-ordenar-y-filtrar-listas/spec.md) | Business, Suppliers, API | Hecha |
 
 Plantilla: [`_template/spec.md`](_template/spec.md).

@@ -1,6 +1,6 @@
 # 031 · Validación de campos
 
-**Estado:** Aprobada · **Apps:** Business, Suppliers, Landing, Mobile, API · **Depende de:** 001, 004, 019
+**Estado:** Hecha · **Apps:** Business, Suppliers, Landing, Mobile, API · **Depende de:** 001, 004, 019
 
 ## Objetivo
 Que todos los formularios limiten el largo de lo que se escribe y acepten solo el tipo de dato correcto (teléfono solo números, nombres sin dígitos, montos numéricos). La API es la fuente de verdad; la interfaz evita el error antes de enviar.
