@@ -7,6 +7,7 @@ export interface SupplierRfq {
   folio: string;
   status: 'open' | 'awarded' | 'cancelled';
   due_at: string;
+  created_at?: string;
   accepting_quotes: boolean;
   company: { id: number; name: string };
   title: string;

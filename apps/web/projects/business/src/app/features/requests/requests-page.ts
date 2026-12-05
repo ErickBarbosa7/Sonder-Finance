@@ -4,7 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { LucideClipboardList, LucidePlus, LucideSearch } from '@lucide/angular';
 import {
   MoneyPipe, RelativePipe, SdButton, SdCard, SdEmptyState, SdInput, SdPageHeader, SdPriorityBadge, SdSegmented, SdSkeleton,
-  SdStatusBadge, SdTable, SegmentOption, SdHelp, AuthStore, onLiveChange } from 'ui';
+  SdStatusBadge, SdTable, SegmentOption, SdHelp, AuthStore, onLiveChange, SdListControls, ListFilterState, DEFAULT_LIST_FILTERS, parseListFilters, listFilterParams, listFilterApiParams } from 'ui';
 import { RequestsApi } from './requests.api';
 
 const FILTERS: SegmentOption[] = [
@@ -18,7 +18,7 @@ const FILTERS: SegmentOption[] = [
 @Component({
   selector: 'app-requests-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, LucidePlus, SdHelp, SdPageHeader, SdCard, SdTable, SdSkeleton, SdEmptyState, SdButton, SdInput, SdSegmented, SdStatusBadge, SdPriorityBadge,
+  imports: [SdListControls, RouterLink, LucidePlus, SdHelp, SdPageHeader, SdCard, SdTable, SdSkeleton, SdEmptyState, SdButton, SdInput, SdSegmented, SdStatusBadge, SdPriorityBadge,
     MoneyPipe, RelativePipe, LucideSearch, LucideClipboardList],
   template: `
     <sd-page-header title="Solicitudes de compra" description="Todo lo que tu equipo ha pedido, desde la app móvil o capturado por compras."><sd-help topic="requests" />
@@ -33,6 +33,7 @@ const FILTERS: SegmentOption[] = [
         <input sdInput type="search" class="pl-9" placeholder="Buscar folio o título" [value]="search()"
           (input)="searchDraft.set($any($event.target).value)" />
       </label>
+      <sd-list-controls [state]="filterState()" [sortOptions]="sorts" (stateChange)="setFilters($event)" />
     </div>
 
     <sd-card [padded]="false">
@@ -41,6 +42,10 @@ const FILTERS: SegmentOption[] = [
       } @else if (list.error()) {
         <sd-empty-state title="No pudimos cargar las solicitudes" description="Revisa tu conexión e inténtalo de nuevo.">
           <button sdButton variant="secondary" (click)="list.reload()">Reintentar</button>
+        </sd-empty-state>
+      } @else if (rows().length === 0 && hasListFilters()) {
+        <sd-empty-state title="Sin resultados con estos filtros" description="Cambia el orden o el rango de fechas.">
+          <button sdButton variant="secondary" (click)="setFilters(clearState)">Limpiar filtros</button>
         </sd-empty-state>
       } @else if (rows().length === 0) {
         <sd-empty-state title="No hay solicitudes" [description]="search() || status() ? 'Prueba con otro filtro o búsqueda.' : 'Cuando tu equipo pida algo desde la app, aparecerá aquí.'">
@@ -98,6 +103,14 @@ export class RequestsPage {
   readonly estado = input<string>();
   readonly q = input<string>();
   readonly pagina = input<string>();
+  readonly orden = input<string>();
+  readonly fecha = input<string>();
+  readonly desde = input<string>();
+  readonly hasta = input<string>();
+  protected readonly clearState = DEFAULT_LIST_FILTERS;
+  protected readonly sorts = ['recent', 'oldest', 'name_asc', 'name_desc', 'amount_desc', 'amount_asc'] as const;
+  protected readonly filterState = computed(() => parseListFilters({ orden: this.orden(), fecha: this.fecha(), desde: this.desde(), hasta: this.hasta() }));
+  protected readonly hasListFilters = computed(() => this.filterState().sort !== 'recent' || !!this.filterState().range);
 
   private readonly api = inject(RequestsApi);
   private readonly router = inject(Router);
@@ -107,7 +120,7 @@ export class RequestsPage {
   protected readonly searchDraft = signal('');
 
   protected readonly list = rxResource({
-    params: () => ({ status: this.status(), search: this.search(), page: Number(this.pagina() ?? 1) }),
+    params: () => ({ status: this.status(), search: this.search(), page: Number(this.pagina() ?? 1), ...listFilterApiParams(this.filterState()) }),
     stream: ({ params }) => this.api.list(params),
   });
   protected readonly rows = computed(() => this.list.value()?.data ?? []);
@@ -128,6 +141,8 @@ export class RequestsPage {
   protected setQuery(params: Record<string, string | number | null>) {
     void this.router.navigate([], { queryParams: params, queryParamsHandling: 'merge' });
   }
+
+  protected setFilters(s: ListFilterState) { this.setQuery({ ...listFilterParams(s), pagina: null }); }
 
   protected open(id: number) { void this.router.navigate(['/solicitudes', id]); }
 }

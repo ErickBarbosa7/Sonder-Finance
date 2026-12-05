@@ -11,6 +11,7 @@ export * from './lib/layout/shell';
 export * from './lib/layout/visited-sections';
 export * from './lib/layout/page-header';
 export * from './lib/layout/list-toolbar';
+export * from './lib/layout/list-controls';
 export * from './lib/layout/record-list';
 export * from './lib/layout/detail-frame';
 export * from './lib/api/api';

@@ -2,20 +2,27 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { LucideScale } from '@lucide/angular';
-import { SdButton, SdCard, SdDatePipe, SdEmptyState, SdPageHeader, SdSegmented, SdSkeleton, SdStatusBadge, SdTable, SdHelp, onLiveChange } from 'ui';
+import { SdButton, SdCard, SdDatePipe, SdEmptyState, SdPageHeader, SdSegmented, SdSkeleton, SdStatusBadge, SdTable, SdHelp, onLiveChange, SdListControls, ListFilterState, DEFAULT_LIST_FILTERS, parseListFilters, listFilterParams, listFilterApiParams } from 'ui';
 import { SourcingApi } from './sourcing.api';
 
 @Component({
   selector: 'app-rfqs-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SdHelp, RouterLink, SdPageHeader, SdSegmented, SdCard, SdTable, SdSkeleton, SdEmptyState, SdButton, SdStatusBadge, SdDatePipe, LucideScale],
+  imports: [SdListControls, SdHelp, RouterLink, SdPageHeader, SdSegmented, SdCard, SdTable, SdSkeleton, SdEmptyState, SdButton, SdStatusBadge, SdDatePipe, LucideScale],
   template: `
     <sd-page-header title="Cotizaciones" description="Solicitudes de cotización enviadas a proveedores. Abre una para comparar propuestas."><sd-help topic="rfqs" /></sd-page-header>
-    <sd-segmented class="mb-4" [options]="filters" [value]="estado() ?? ''" (valueChange)="router.navigate([], { queryParams: { estado: $event || null } })" />
+    <div class="mb-4 flex flex-wrap items-center gap-3">
+      <sd-segmented [options]="filters" [value]="estado() ?? ''" (valueChange)="router.navigate([], { queryParams: { estado: $event || null }, queryParamsHandling: 'merge' })" />
+      <sd-list-controls [state]="filterState()" (stateChange)="setFilters($event)" />
+    </div>
 
     <sd-card [padded]="false">
       @if (list.isLoading() && !list.hasValue()) {
         <div class="space-y-3 p-5">@for (i of [1,2,3]; track i) { <sd-skeleton class="h-10" /> }</div>
+      } @else if (rows().length === 0 && hasListFilters()) {
+        <sd-empty-state title="Sin resultados con estos filtros" description="Cambia el orden o el rango de fechas.">
+          <button sdButton variant="secondary" (click)="setFilters(clearState)">Limpiar filtros</button>
+        </sd-empty-state>
       } @else if (rows().length === 0) {
         <sd-empty-state title="Aún no hay solicitudes de cotización" description="Abre una solicitud aprobada y usa “Solicitar cotizaciones”.">
           <svg emptyIcon lucideScale size="22"></svg>
@@ -51,12 +58,20 @@ import { SourcingApi } from './sourcing.api';
 })
 export class RfqsPage {
   readonly estado = input<string>();
+  readonly orden = input<string>();
+  readonly fecha = input<string>();
+  readonly desde = input<string>();
+  readonly hasta = input<string>();
+  protected readonly filterState = computed(() => parseListFilters({ orden: this.orden(), fecha: this.fecha(), desde: this.desde(), hasta: this.hasta() }));
+  protected readonly hasListFilters = computed(() => this.filterState().sort !== 'recent' || !!this.filterState().range);
+  protected setFilters(s: ListFilterState) { void this.router.navigate([], { queryParams: listFilterParams(s), queryParamsHandling: 'merge' }); }
+  protected readonly clearState = DEFAULT_LIST_FILTERS;
   protected readonly router = inject(Router);
   private readonly api = inject(SourcingApi);
   protected readonly filters = [
     { value: '', label: 'Todas' }, { value: 'open', label: 'Abiertas' }, { value: 'awarded', label: 'Adjudicadas' }, { value: 'cancelled', label: 'Canceladas' },
   ];
-  protected readonly list = rxResource({ params: () => this.estado() ?? '', stream: ({ params }) => this.api.list(params) });
+  protected readonly list = rxResource({ params: () => ({ status: this.estado() ?? '', extra: listFilterApiParams(this.filterState()) }), stream: ({ params }) => this.api.list(params.status, params.extra) });
   /** Spec 039: se actualiza con avisos nuevos. */
   private readonly live = onLiveChange(['quotation_', 'request_approved'], () => this.list.reload());
   protected readonly rows = computed(() => this.list.value()?.data ?? []);

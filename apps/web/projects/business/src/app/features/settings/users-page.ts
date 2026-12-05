@@ -1,9 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { LucideUserPlus, LucideUsers, LucideSearch } from '@lucide/angular';
-import { AuthStore, CompanyRole, ROLE_LABELS, SdButton, SdCard, SdEmptyState, SdField, SdInput, SdModal, SdPageHeader, SdSkeleton, SdTable, ToastService, toApiError, SdHelp, SdSelect, SelectOption, SdPersonName } from 'ui';
+import { AuthStore, CompanyRole, ROLE_LABELS, SdButton, SdCard, SdEmptyState, SdField, SdInput, SdModal, SdPageHeader, SdSkeleton, SdTable, ToastService, toApiError, SdHelp, SdSelect, SelectOption, SdPersonName, SdListControls, ListFilterState, parseListFilters, listFilterParams, applyListFilters } from 'ui';
+import { Router } from '@angular/router';
 import { CompanyUser, SettingsApi } from './settings.api';
 
 const ASSIGNABLE: CompanyRole[] = ['admin', 'buyer', 'requester'];
@@ -16,7 +17,7 @@ const ROLE_HINT: Record<string, string> = {
 @Component({
   selector: 'app-users-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SdPersonName, SdSelect, SdHelp, ReactiveFormsModule, SdPageHeader, SdCard, SdButton, SdTable, SdSkeleton, SdEmptyState, SdModal, SdField, SdInput,
+  imports: [SdListControls, SdPersonName, SdSelect, SdHelp, ReactiveFormsModule, SdPageHeader, SdCard, SdButton, SdTable, SdSkeleton, SdEmptyState, SdModal, SdField, SdInput,
     LucideUserPlus, LucideUsers, LucideSearch],
   template: `
     <sd-page-header title="Usuarios" description="Personas de tu empresa, sus roles y departamento.">
@@ -25,12 +26,13 @@ const ROLE_HINT: Record<string, string> = {
     </sd-page-header>
 
     <sd-card [padded]="false">
-      <div class="flex items-center gap-3 border-b border-slate-200 p-4">
+      <div class="flex flex-wrap items-center gap-3 border-b border-slate-200 p-4">
         <label class="relative w-full max-w-xs">
           <span class="sr-only">Buscar usuario</span>
           <svg lucideSearch size="16" class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true"></svg>
           <input sdInput type="search" class="pl-9" placeholder="Buscar por nombre o correo" maxlength="100" (input)="search.set($any($event.target).value)" />
         </label>
+        <sd-list-controls [state]="filterState()" [withDate]="false" (stateChange)="setFilters($event)" />
         <p class="ml-auto text-sm text-slate-500 tabular">{{ filtered().length }} usuarios</p>
       </div>
 
@@ -134,10 +136,17 @@ export class UsersPage {
     ...(this.departments.value()?.data ?? []).map((d) => ({ value: d.id, label: d.name })),
   ]);
   protected readonly search = signal('');
+  /** Spec 044: orden persistido en la URL; sin fechas en esta lista. */
+  readonly orden = input<string>();
+  private readonly router = inject(Router);
+  protected readonly filterState = computed(() => parseListFilters({ orden: this.orden() }));
+  protected setFilters(s: ListFilterState) { void this.router.navigate([], { queryParams: listFilterParams(s), queryParamsHandling: 'merge' }); }
+
   protected readonly filtered = computed(() => {
     const q = this.search().trim().toLowerCase();
     const list = this.users.value()?.data ?? [];
-    return q ? list.filter((u) => u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q)) : list;
+    const found = q ? list.filter((u) => u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q)) : list;
+    return applyListFilters(found, this.filterState(), { date: () => null, seq: (u) => u.id, name: (u) => u.name });
   });
 
   protected readonly assignable = ASSIGNABLE;

@@ -9,17 +9,21 @@ use App\Domain\Orders\Enums\OrderStatus;
 use App\Domain\Orders\Models\PurchaseOrder;
 use App\Domain\Sourcing\Models\Quotation;
 use App\Domain\Sourcing\Models\Rfq;
+use App\Http\Controllers\Concerns\SortsAndFiltersLists;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\PurchaseOrderResource;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Validation\Rule;
 
 class PurchaseOrderController extends Controller
 {
+    use SortsAndFiltersLists;
+
     private function authorizeBuyer(Request $request): void
     {
         /** @var User $user */
@@ -30,12 +34,13 @@ class PurchaseOrderController extends Controller
     public function index(Request $request): AnonymousResourceCollection
     {
         $this->authorizeBuyer($request);
-        $request->validate(['status' => ['nullable', Rule::enum(OrderStatus::class)]]);
+        $request->validate(['status' => ['nullable', Rule::enum(OrderStatus::class)], ...$this->listRules()]);
 
         return PurchaseOrderResource::collection(
-            PurchaseOrder::with(['supplier', 'purchaseRequest'])
-                ->when($request->input('status'), fn ($q, $s) => $q->where('status', $s))
-                ->latest('id')->paginate(20),
+            $this->applyListFilters(PurchaseOrder::with(['supplier', 'purchaseRequest'])
+                ->when($request->input('status'), fn ($q, $s) => $q->where('status', $s)),
+                $request, DB::raw('(select name from suppliers where suppliers.id = purchase_orders.supplier_id) COLLATE "es-x-icu"'), 'total')
+                ->paginate(20),
         );
     }
 
