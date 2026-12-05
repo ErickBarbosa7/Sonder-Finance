@@ -11,7 +11,7 @@ Dejar Sonder Mobile lista para distribuirse en Google Play (primero prueba cerra
 - Como Erick, quiero una guía clara de publicación, para subir y mantener la app sin depender de un experto.
 
 ## Criterios de aceptación
-**CA-1** Dado el proyecto Android, cuando se compila en release, entonces el `applicationId` es `com.sonder.app`, el nombre visible es «Sonder» y el permiso `INTERNET` está declarado en el manifest principal.
+**CA-1** Dado el proyecto Android, cuando se compila en release, entonces el `applicationId` es `com.sonder.platform`, el nombre visible es «Sonder» y el permiso `INTERNET` está declarado en el manifest principal.
 **CA-2** Dado el build de release, cuando se firma, entonces usa un keystore de producción leído desde `key.properties` y no la llave de depuración.
 **CA-3** Dado el repositorio, cuando se revisa, entonces `key.properties` y los keystores están ignorados y no se versionan; solo se incluye `key.properties.example`.
 **CA-4** Dado un dispositivo Android, cuando se instala el AAB de release, entonces el ícono y el nombre de la app corresponden a la marca Sonder.

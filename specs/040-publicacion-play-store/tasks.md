@@ -1,6 +1,6 @@
 # Tasks · 040 Publicación en Google Play
 
-- [x] T1 Mobile: `applicationId`/`namespace` `com.sonder.app`, mover `MainActivity`, label «Sonder» e `INTERNET` (CA-1).
+- [x] T1 Mobile: `applicationId`/`namespace` `com.sonder.platform`, mover `MainActivity`, label «Sonder» e `INTERNET` (CA-1).
 - [x] T2 Mobile: firma de release con `key.properties`, `key.properties.example` y `.gitignore` (CA-2, CA-3).
 - [x] T3 Mobile: ícono legacy + adaptive con la imagen de marca (CA-4).
 - [x] T4 Mobile: verificar AAB de release con `API_URL` de producción e `INTERNET` (CA-5). AAB generado y verificado; librerías sin símbolos de depuración.

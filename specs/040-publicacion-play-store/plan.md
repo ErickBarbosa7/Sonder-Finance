@@ -3,12 +3,12 @@
 ## Mobile (`apps/mobile`)
 
 ### Identidad y build
-- `android/app/build.gradle.kts`: `namespace` y `applicationId` a `com.sonder.app`; leer `key.properties` para la firma de release; usar `signingConfigs.release` y dejar `debug` solo para debug.
-- Mover `MainActivity.kt` a `android/app/src/main/kotlin/com/sonder/app/MainActivity.kt` con `package com.sonder.app`.
+- `android/app/build.gradle.kts`: `namespace` y `applicationId` a `com.sonder.platform`; leer `key.properties` para la firma de release; usar `signingConfigs.release` y dejar `debug` solo para debug.
+- Mover `MainActivity.kt` a `android/app/src/main/kotlin/com/sonder/platform/MainActivity.kt` con `package com.sonder.platform`.
 - `android/app/src/main/AndroidManifest.xml`: `android:label="Sonder"` y `<uses-permission android:name="android.permission.INTERNET"/>`.
 - `android/key.properties.example`: plantilla de firma (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`).
 - `.gitignore`: ignorar `key.properties`, `*.jks`, `*.keystore`.
-- Ícono: usar `docs/img/logo.png` como fuente; generar mipmaps legacy y adaptive icon (background navy, foreground con el logo en zona segura).
+- Ícono: usar `docs/img/play-store/logo.png` como fuente; generar mipmaps legacy y adaptive icon (background navy, foreground con el logo en zona segura).
 - `pubspec.yaml`: versión `1.0.0+1` (primera versión de tienda).
 
 ### Privacidad y borrado
@@ -37,7 +37,7 @@
 - Actualizar `README.md` y `docs/07-despliegue.md` (hoy dice «Mobile: APK, sin tienda»).
 
 ## Pruebas
-- Mobile: `flutter analyze`, `flutter test`, build de AAB y revisión del manifest fusionado (INTERNET, `com.sonder.app`).
+- Mobile: `flutter analyze`, `flutter test`, build de AAB y revisión del manifest fusionado (INTERNET, `com.sonder.platform`).
 - API: `pest`, `pint --test`, `phpstan analyse`.
 - Landing: `npx ng build landing` y pruebas de rutas.
 
