@@ -33,6 +33,8 @@ void main() {
     });
     test('money formatter allows 2 decimals (CA-5)', () {
       expect(apply(moneyFormatters(), '12.345'), '12.34');
+      expect(apply(moneyFormatters(), '1,5'), '1.5');
+      expect(apply(moneyFormatters(decimals: 3), '2,125'), '2.125');
     });
     test('amountError enforces > 0 and the cap', () {
       expect(amountError('10.5', max: 100), isNull);
