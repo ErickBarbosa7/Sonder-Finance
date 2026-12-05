@@ -8,11 +8,12 @@ describe('signup rules (spec 029)', () => {
   });
 
   it('account step: name, valid email and matching password of 8+ characters', () => {
-    const ok = { name: 'Ana', email: 'ana@mail.mx', password: 'secreto123', confirm: 'secreto123' };
+    const ok = { firstName: 'Ana', lastName: 'Torres', email: 'ana@mail.mx', password: 'secreto123', confirm: 'secreto123' };
     expect(accountErrors(ok, 'user')).toEqual({});
     expect(accountErrors({ ...ok, password: 'corta', confirm: 'corta' }, 'user')['user.password']).toContain('8 caracteres');
     expect(accountErrors({ ...ok, confirm: 'otra' }, 'user')['user.password']).toBe('Las contraseñas no coinciden.');
-    expect(Object.keys(accountErrors({ ...ok, name: '', email: 'x' }, 'user')).sort()).toEqual(['user.email', 'user.name']);
+    expect(Object.keys(accountErrors({ ...ok, firstName: '', email: 'x' }, 'user')).sort()).toEqual(['user.email', 'user.first_name']);
+    expect(accountErrors({ ...ok, lastName: '' }, 'user')['user.last_name']).toBe('Escribe tu apellido.');
   });
 
   it('CA-4 supplier business step requires RFC, legal name, sales email and phone', () => {
@@ -41,8 +42,8 @@ describe('signup rules (spec 029)', () => {
   });
 
   it('spec 031: rejects digits in person names and phones that are not 10 digits', () => {
-    const ok = { name: 'Ana', email: 'ana@mail.mx', password: 'secreto123', confirm: 'secreto123' };
-    expect(accountErrors({ ...ok, name: 'Ana 2' }, 'user')['user.name']).toBe('Solo letras y espacios.');
+    const ok = { firstName: 'Ana', lastName: 'Torres', email: 'ana@mail.mx', password: 'secreto123', confirm: 'secreto123' };
+    expect(accountErrors({ ...ok, firstName: 'Ana 2' }, 'user')['user.first_name']).toBe('Solo letras y espacios.');
     const biz = { name: 'Blancos', legal_name: 'Blancos SA', rfc: 'BDC160404TT1', email: 'v@b.mx', phone: '4771234567' };
     expect(supplierBusinessErrors(biz)).toEqual({});
     expect(supplierBusinessErrors({ ...biz, phone: '477-123' })['supplier.phone']).toBe('Escribe 10 dígitos.');

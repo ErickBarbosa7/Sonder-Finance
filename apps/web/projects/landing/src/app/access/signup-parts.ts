@@ -5,14 +5,17 @@ import { TextField } from './text-field';
 
 const BARS = ['bg-danger-600', 'bg-danger-600', 'bg-warning-500', 'bg-primary-600', 'bg-success-600'];
 
-/** Tu nombre, correo y contraseña con medidor de fuerza. Mismo paso para empresa y proveedor (spec 029). */
+/** Nombre, apellido, correo y contraseña con medidor de fuerza. Mismo paso para empresa y proveedor (spec 029). */
 @Component({
   selector: 'app-account-fields',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [TextField, PasswordField],
   template: `
     <div class="space-y-5">
-      <app-text-field inputId="signup-name" label="Tu nombre" autocomplete="name" kind="personName" [maxlength]="120" placeholder="Nombre y apellido" [(value)]="name" [error]="errors()['name']" />
+      <div class="grid gap-4 sm:grid-cols-2">
+        <app-text-field inputId="signup-first-name" label="Nombre" autocomplete="given-name" kind="personName" [maxlength]="60" placeholder="Ej. Ana" [(value)]="firstName" [error]="errors()['first_name']" />
+        <app-text-field inputId="signup-last-name" label="Apellido" autocomplete="family-name" kind="personName" [maxlength]="60" placeholder="Ej. Torres" [(value)]="lastName" [error]="errors()['last_name']" />
+      </div>
       <app-text-field inputId="signup-email" label="Correo de trabajo" type="email" [maxlength]="160" autocomplete="email" placeholder="nombre@empresa.com" [(value)]="email" [error]="errors()['email']" />
       <div>
         <app-password-field inputId="signup-password" label="Contraseña" autocomplete="new-password" [(value)]="password" [error]="errors()['password']" />
@@ -28,11 +31,12 @@ const BARS = ['bg-danger-600', 'bg-danger-600', 'bg-warning-500', 'bg-primary-60
   `,
 })
 export class AccountFields {
-  readonly name = model('');
+  readonly firstName = model('');
+  readonly lastName = model('');
   readonly email = model('');
   readonly password = model('');
   readonly confirm = model('');
-  /** Errores con la clave sin prefijo: `name`, `email`, `password`. */
+  /** Errores con la clave sin prefijo: `first_name`, `last_name`, `email`, `password`. */
   readonly errors = input<Record<string, string | undefined>>({});
   protected readonly strength = computed(() => passwordStrength(this.password()));
   protected readonly bar = computed(() => BARS[this.strength().score]);
