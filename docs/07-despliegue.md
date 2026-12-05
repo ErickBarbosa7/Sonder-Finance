@@ -33,11 +33,14 @@ Variables (ver `apps/api/.env.example`, bloque de producción):
 | `APP_URL` | URL pública de la API, `https://sonder-api-kt86.onrender.com` |
 | `FRONTEND_URL` | URL del sitio de Business |
 | `SUPPLIERS_URL` | URL del sitio de Suppliers |
+| `LANDING_URL` | URL del sitio de Landing |
+| `SUPPORT_EMAIL` | Buzón que recibe las solicitudes de eliminación de cuenta |
 | `CORS_ALLOWED_ORIGINS` | URLs de los tres sitios, separadas por comas |
 | `DB_URL` | La pone Render desde `sonder-db` |
 | `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS` | De Brevo |
 
 - Comprobación de salud: `/up`.
+- `SUPPORT_EMAIL` debe ser un buzón real: ahí llegan las solicitudes de eliminación de cuenta.
 - Los enlaces de los correos usan `FRONTEND_URL` y `SUPPLIERS_URL`. Si están mal, las invitaciones apuntan a un sitio que no existe.
 - **Archivos subidos** (PDF y fotos de cotizaciones): el disco de Render gratuito se borra en cada despliegue. Para conservarlos hay que añadir un disco persistente de Render (de pago) o mover `FILESYSTEM_DISK` a un almacenamiento externo. Hoy no está resuelto.
 - El plan gratuito de Render duerme el servicio tras 15 minutos sin tráfico: la primera petición tarda ~1 minuto.
