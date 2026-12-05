@@ -6,7 +6,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <label [attr.for]="for()" class="mb-1.5 block text-sm font-medium text-slate-800">
-      {{ label() }} @if (required()) { <span class="text-danger-600" aria-hidden="true">*</span> }
+      {{ label() }} @if (required()) { <span class="text-danger-600" aria-hidden="true">*</span> } @else if (optional()) { <span class="ml-1 text-xs font-normal text-slate-400">Opcional</span> }
     </label>
     <ng-content />
     @if (error()) {
@@ -22,6 +22,8 @@ export class SdField {
   readonly hint = input<string>();
   readonly error = input<string | null>();
   readonly required = input(false);
+  /** Muestra «Opcional» junto a la etiqueta (spec 043 · CA-3). */
+  readonly optional = input(false);
 }
 
 /** Estilo base para input, select y textarea: <input sdInput> */
