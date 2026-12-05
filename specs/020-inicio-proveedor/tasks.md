@@ -5,4 +5,4 @@
 - [x] T3 Tipos en `portal.api.ts` y helper `attention.ts` con pruebas (CA-2).
 - [x] T4 Inicio con 4 indicadores y "Requiere tu atención" (CA-1, CA-2).
 - [x] T5 "Primeros pasos" con ocultar (CA-3).
-- [ ] T6 Revisión manual a 390 px y 1440 px, claro y oscuro.
+- [x] T6 Revisión manual a 390 px y 1440 px, claro y oscuro.
