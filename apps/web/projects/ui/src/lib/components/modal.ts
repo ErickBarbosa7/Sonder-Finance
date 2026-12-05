@@ -6,12 +6,13 @@ import { ChangeDetectionStrategy, Component, ElementRef, effect, input, model, v
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <dialog #dialog (close)="open.set(false)" [attr.aria-labelledby]="'modal-title'"
-      class="m-auto w-full max-w-lg rounded-[var(--radius-card)] bg-white p-0 shadow-xl backdrop:bg-navy-950/50">
+      [class.max-w-lg]="size() === 'md'" [class.max-w-2xl]="size() === 'lg'"
+      class="m-auto w-[calc(100%-2rem)] rounded-[var(--radius-card)] bg-white p-0 shadow-xl backdrop:bg-navy-950/50">
       <header class="border-b border-slate-200 px-6 py-4">
         <h2 id="modal-title" class="text-lg font-semibold text-slate-900">{{ title() }}</h2>
         @if (description()) { <p class="mt-1 text-sm text-slate-500">{{ description() }}</p> }
       </header>
-      <div class="px-6 py-5"><ng-content /></div>
+      <div class="max-h-[70dvh] overflow-y-auto px-6 py-5"><ng-content /></div>
       <footer class="flex justify-end gap-3 bg-slate-50 px-6 py-4"><ng-content select="[modalActions]" /></footer>
     </dialog>
   `,
@@ -19,6 +20,8 @@ import { ChangeDetectionStrategy, Component, ElementRef, effect, input, model, v
 export class SdModal {
   readonly title = input.required<string>();
   readonly description = input<string>();
+  /** `lg` para formularios a dos columnas (spec 043). */
+  readonly size = input<'md' | 'lg'>('md');
   readonly open = model(false);
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
 
