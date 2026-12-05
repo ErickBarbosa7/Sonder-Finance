@@ -60,7 +60,7 @@ const SETUP_STEPS: { key: keyof SupplierDashboard['setup']; title: string; hint:
         <sd-stat label="Por cotizar" [value]="d.stats.to_quote" [icon]="icons.inbox" tone="blue" />
         <sd-stat label="Cierran en 48 h" [value]="d.stats.closing_48h" [icon]="icons.clock" [tone]="d.stats.closing_48h > 0 ? 'amber' : 'blue'" />
         <sd-stat label="Órdenes por entregar" [value]="d.stats.orders_to_deliver" [icon]="icons.package" tone="violet" />
-        <sd-stat [label]="'Ganadas en 90 días · éxito ' + rate(d)" [value]="d.stats.won_90d" [icon]="icons.trophy" tone="green" />
+        <sd-stat [label]="d.stats.win_rate === null ? 'Ganadas en 90 días' : 'Ganadas en 90 días · ' + rate(d) + ' de éxito'" [value]="d.stats.won_90d" [icon]="icons.trophy" tone="green" />
       </div>
 
       <section class="mt-8" aria-labelledby="attention">

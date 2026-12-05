@@ -29,7 +29,7 @@ export class SdRecordList {}
           <svg [lucideIcon]="i" size="18"></svg>
         </span>
       }
-      <div class="min-w-0 flex-1">
+      <div class="min-w-0 flex-1 basis-48">
         @if (eyebrow()) { <p class="text-xs font-semibold text-slate-500">{{ eyebrow() }}</p> }
         <p class="truncate text-base font-semibold text-navy-900" [class.text-slate-800]="!link()">{{ title() }}</p>
         <div class="mt-0.5 flex flex-wrap items-center gap-1 text-sm text-slate-500">

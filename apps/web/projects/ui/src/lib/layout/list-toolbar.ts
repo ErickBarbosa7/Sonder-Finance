@@ -21,7 +21,7 @@ import { LucideSearch } from '@lucide/angular';
     <div class="flex flex-wrap items-center gap-3"><ng-content select="[toolbarFilters]" /></div>
 
     @if (count() !== undefined) {
-      <p class="text-sm text-slate-500" aria-live="polite">{{ count() }} {{ countLabel() }}</p>
+      <p class="text-sm text-slate-500" aria-live="polite">{{ count() }} {{ count() === 1 && countLabelOne() ? countLabelOne() : countLabel() }}</p>
     }
 
     <div class="ml-auto flex flex-wrap items-center gap-3"><ng-content select="[toolbarActions]" /></div>
@@ -33,4 +33,6 @@ export class SdListToolbar {
   readonly searchLabel = input('Buscar');
   readonly count = input<number>();
   readonly countLabel = input('resultados');
+  /** Etiqueta en singular cuando hay un solo resultado. */
+  readonly countLabelOne = input<string>();
 }
