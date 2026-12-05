@@ -12,6 +12,9 @@ export const appConfig: ApplicationConfig = {
       ...['iniciar-sesion', 'crear-cuenta', 'recuperar', 'restablecer'].map((path) => ({
         path, title: 'Acceso · Sonder', loadComponent: () => import('./home').then((m) => m.HomePage),
       })),
+      // Spec 040 · requisitos de Google Play.
+      { path: 'privacidad', title: 'Política de privacidad · Sonder', loadComponent: () => import('./privacidad').then((m) => m.PrivacidadPage) },
+      { path: 'eliminar-cuenta', title: 'Eliminar cuenta · Sonder', loadComponent: () => import('./eliminar-cuenta').then((m) => m.EliminarCuentaPage) },
       { path: '**', redirectTo: '' },
     ], withComponentInputBinding(), withInMemoryScrolling({ anchorScrolling: 'enabled', scrollPositionRestoration: 'enabled' })),
     { provide: LOCALE_ID, useValue: 'es-MX' },
