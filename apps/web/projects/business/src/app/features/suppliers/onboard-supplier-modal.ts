@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, input, model, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, input, model, output, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { Category, RFC_PATTERN, SupplierProfile, SdButton, SdCategoryPicker, SdField, SdInput, SdModal, ToastService, toApiError, SdRfc, SdPersonName, SdPhone, PERSON_NAME_PATTERN, PHONE_PATTERN, MESSAGES } from 'ui';
@@ -10,50 +10,73 @@ import { SuppliersApi } from './suppliers.api';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [SdRfc, SdPersonName, SdPhone, ReactiveFormsModule, SdModal, SdField, SdInput, SdButton, SdCategoryPicker],
   template: `
-    <sd-modal [title]="editing() ? 'Editar proveedor' : 'Agregar proveedor'"
-      [description]="editing() ? 'Si cambias el correo, le reenviamos la invitación a la nueva dirección.' : 'Le enviaremos un correo para que cree su contraseña. Podrás invitarlo a cotizar desde ahora.'" [(open)]="open">
-      <form id="onboard-form" [formGroup]="form" (ngSubmit)="save()" class="space-y-4" novalidate>
-        <sd-field label="Nombre comercial" for="s-name" [required]="true" [error]="err('name')">
-          <input sdInput id="s-name" formControlName="name" autocomplete="off" maxlength="120" />
-        </sd-field>
-        <sd-field label="Razón social" for="s-legal" [required]="true" [error]="err('legal_name')">
-          <input sdInput id="s-legal" formControlName="legal_name" autocomplete="off" maxlength="200" />
-        </sd-field>
-        <sd-field label="RFC" for="s-rfc" [required]="true" [error]="err('rfc')" hint="12 o 13 caracteres.">
-          <input sdInput sdRfc id="s-rfc" formControlName="rfc" autocomplete="off" class="uppercase" maxlength="13" />
-        </sd-field>
+    <sd-modal size="lg" [title]="editing() ? 'Editar proveedor' : 'Nuevo proveedor'"
+      [description]="editing() ? 'Si cambias el correo, le enviamos el acceso a la nueva dirección.' : 'Registra sus datos. Si tendrá acceso, creamos su cuenta y le llega un correo para entrar.'" [(open)]="open">
+      <form id="onboard-form" [formGroup]="form" (ngSubmit)="save()" class="space-y-6" novalidate>
         @if (!editing()) {
-          <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 p-3.5 hover:bg-slate-50 has-checked:border-primary-600 has-checked:bg-primary-50/60">
-            <input type="checkbox" class="mt-0.5" [checked]="noAccess()" (change)="noAccess.set(!noAccess())" />
-            <span>
-              <span class="block text-sm font-medium text-navy-900">Sin acceso a Sonder</span>
-              <span class="block text-xs text-slate-500">Para proveedores que solo te pasan precios por teléfono, WhatsApp o correo. No se le envía correo; tú capturas sus cotizaciones.</span>
-            </span>
-          </label>
+          <fieldset data-testid="access-choice">
+            <legend class="sr-only">Cómo trabajará con Sonder</legend>
+            <div class="grid gap-3 sm:grid-cols-2">
+              <label class="flex cursor-pointer items-start gap-3 rounded-lg border border-slate-200 p-3.5 hover:bg-slate-50 has-checked:border-primary-600">
+                <input type="radio" name="access" class="mt-0.5" [checked]="!noAccess()" (change)="noAccess.set(false)" />
+                <span>
+                  <span class="block text-sm font-medium text-navy-900">Con acceso a Sonder</span>
+                  <span class="block text-xs text-slate-500">Creamos su cuenta y le enviamos un correo para que ponga su contraseña.</span>
+                </span>
+              </label>
+              <label class="flex cursor-pointer items-start gap-3 rounded-lg border border-slate-200 p-3.5 hover:bg-slate-50 has-checked:border-primary-600">
+                <input type="radio" name="access" class="mt-0.5" [checked]="noAccess()" (change)="noAccess.set(true)" />
+                <span>
+                  <span class="block text-sm font-medium text-navy-900">Sin acceso</span>
+                  <span class="block text-xs text-slate-500">Solo lo registras; tú capturas sus cotizaciones.</span>
+                </span>
+              </label>
+            </div>
+          </fieldset>
         }
-        <div class="grid gap-4 sm:grid-cols-2">
-          <sd-field label="Nombre del contacto" for="s-contact" [required]="!noAccess()" [error]="err('contact_name')">
-            <input sdInput sdPersonName id="s-contact" formControlName="contact_name" autocomplete="off" maxlength="120" />
-          </sd-field>
-          <sd-field label="Correo del contacto" for="s-email" [required]="!noAccess()" [error]="err('email')">
-            <input sdInput id="s-email" type="email" formControlName="email" autocomplete="off" maxlength="160" />
-          </sd-field>
-          <sd-field label="Teléfono" for="s-phone" [error]="err('phone')">
-            <input sdInput sdPhone id="s-phone" type="tel" formControlName="phone" autocomplete="off" placeholder="10 dígitos" />
-          </sd-field>
-          <sd-field label="Ciudad" for="s-city" [error]="err('city')">
-            <input sdInput id="s-city" formControlName="city" autocomplete="off" maxlength="80" />
-          </sd-field>
-        </div>
-        <fieldset>
-          <legend class="mb-1.5 text-sm font-medium text-slate-800">Categorías <span class="text-danger-600" aria-hidden="true">*</span></legend>
+
+        <section aria-labelledby="sec-company">
+          <h3 id="sec-company" class="mb-3 text-sm font-semibold text-navy-900">Empresa</h3>
+          <div class="grid gap-4 sm:grid-cols-2">
+            <sd-field label="Nombre comercial" for="s-name" [required]="true" [error]="err('name')">
+              <input sdInput id="s-name" formControlName="name" autocomplete="off" maxlength="120" />
+            </sd-field>
+            <sd-field label="Razón social" for="s-legal" [required]="true" [error]="err('legal_name')">
+              <input sdInput id="s-legal" formControlName="legal_name" autocomplete="off" maxlength="200" />
+            </sd-field>
+            <sd-field label="RFC" for="s-rfc" [required]="true" [error]="err('rfc')" hint="12 o 13 caracteres.">
+              <input sdInput sdRfc id="s-rfc" formControlName="rfc" autocomplete="off" class="uppercase" maxlength="13" />
+            </sd-field>
+            <sd-field label="Ciudad" for="s-city" [optional]="true" [error]="err('city')">
+              <input sdInput id="s-city" formControlName="city" autocomplete="off" maxlength="80" />
+            </sd-field>
+          </div>
+        </section>
+
+        <section aria-labelledby="sec-contact" class="border-t border-slate-200 pt-5">
+          <h3 id="sec-contact" class="mb-3 text-sm font-semibold text-navy-900">Contacto</h3>
+          <div class="grid gap-4 sm:grid-cols-2">
+            <sd-field label="Nombre" for="s-contact" [required]="!offline()" [optional]="offline()" [error]="err('contact_name')">
+              <input sdInput sdPersonName id="s-contact" formControlName="contact_name" autocomplete="off" maxlength="120" />
+            </sd-field>
+            <sd-field label="Correo" for="s-email" [required]="!offline()" [optional]="offline()" [error]="err('email')">
+              <input sdInput id="s-email" type="email" formControlName="email" autocomplete="off" maxlength="160" />
+            </sd-field>
+            <sd-field label="Teléfono" for="s-phone" [optional]="true" [error]="err('phone')">
+              <input sdInput sdPhone id="s-phone" type="tel" formControlName="phone" autocomplete="off" placeholder="10 dígitos" />
+            </sd-field>
+          </div>
+        </section>
+
+        <fieldset class="border-t border-slate-200 pt-5">
+          <legend class="float-left mb-3 w-full text-sm font-semibold text-navy-900">Categorías <span class="text-danger-600" aria-hidden="true">*</span></legend>
           <sd-category-picker [allowCustom]="true" [max]="6" [options]="categories()" [value]="selected()" (valueChange)="selected.set($event)" />
-          @if (err('categories')) { <p class="mt-1.5 text-sm text-danger-600" role="alert">{{ err('categories') }}</p> }
+          @if (err('categories')) { <p id="s-categories-error" class="mt-1.5 text-sm text-danger-600" role="alert">{{ err('categories') }}</p> }
         </fieldset>
       </form>
       <ng-container modalActions>
         <button sdButton variant="secondary" type="button" (click)="open.set(false)">Cancelar</button>
-        <button sdButton type="submit" form="onboard-form" [loading]="saving()">{{ editing() ? 'Guardar cambios' : noAccess() ? 'Agregar proveedor' : 'Agregar e invitar' }}</button>
+        <button sdButton type="submit" form="onboard-form" [loading]="saving()">{{ editing() ? 'Guardar cambios' : 'Crear proveedor' }}</button>
       </ng-container>
     </sd-modal>
   `,
@@ -80,6 +103,9 @@ export class OnboardSupplierModal {
 
   protected readonly editing = signal<SupplierProfile | null>(null);
   protected readonly noAccess = signal(false);
+  /** Proveedor sin portal: contacto opcional (spec 043 · CA-3). */
+  protected readonly offline = computed(() => this.noAccess() || this.editing()?.has_portal === false);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   reset() {
     this.editing.set(null);
@@ -109,14 +135,14 @@ export class OnboardSupplierModal {
     if (!v.name.trim()) local['name'] = 'Escribe el nombre comercial.';
     if (!v.legal_name.trim()) local['legal_name'] = 'Escribe la razón social.';
     if (c.rfc.invalid) local['rfc'] = 'El RFC no tiene un formato válido.';
-    const offline = this.noAccess() || this.editing()?.has_portal === false;
+    const offline = this.offline();
     if (!offline && !v.contact_name.trim()) local['contact_name'] = 'Escribe el nombre del contacto.';
     if ((!offline || v.email) && c.email.invalid) local['email'] = 'Escribe un correo válido.';
     if (v.contact_name.trim() && !PERSON_NAME_PATTERN.test(v.contact_name.trim())) local['contact_name'] = MESSAGES.personName;
     if (v.phone.trim() && !PHONE_PATTERN.test(v.phone.trim())) local['phone'] = MESSAGES.phone;
     if (this.selected().length === 0) local['categories'] = 'Elige al menos una categoría.';
     this.errors.set(local);
-    if (Object.keys(local).length) return;
+    if (Object.keys(local).length) { this.focusFirstError(); return; }
 
     this.saving.set(true);
     try {
@@ -132,9 +158,18 @@ export class OnboardSupplierModal {
     } catch (e) {
       const err = toApiError(e);
       this.errors.set(err.fields);
+      this.focusFirstError();
       if (!Object.keys(err.fields).length) this.toast.error(err.message);
     } finally {
       this.saving.set(false);
     }
+  }
+
+  /** Spec 043 · CA-6: lleva el foco al primer campo con error, en el orden del formulario. */
+  private focusFirstError() {
+    const order: [string, string][] = [['name', 's-name'], ['legal_name', 's-legal'], ['rfc', 's-rfc'], ['city', 's-city'],
+      ['contact_name', 's-contact'], ['email', 's-email'], ['phone', 's-phone']];
+    const hit = order.find(([f]) => this.err(f));
+    queueMicrotask(() => this.host.nativeElement.ownerDocument.getElementById(hit ? hit[1] : '')?.focus());
   }
 }

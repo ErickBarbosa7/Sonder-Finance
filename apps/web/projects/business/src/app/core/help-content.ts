@@ -84,7 +84,7 @@ export const BUSINESS_HELP: Record<string, HelpTopic> = {
     title: 'Proveedores',
     steps: [
       '"Mis proveedores" son con los que ya trabaja tu empresa.',
-      'Con "Agregar proveedor" das de alta a uno que ya conoces. Le llega un correo para entrar a Sonder.',
+      'Con "Nuevo proveedor" das de alta a uno que ya conoces. Si le das acceso, creamos su cuenta y le llega un correo para entrar.',
       'En "Directorio Sonder" puedes buscar proveedores nuevos e invitarlos.',
       'Solo puedes pedir cotizaciones a proveedores activos.',
     ],
