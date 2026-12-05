@@ -52,8 +52,8 @@ export class OrdersApi {
   private readonly http = inject(HttpClient);
   private readonly base = inject(API_URL);
 
-  list(status?: string) {
-    return this.http.get<{ data: PurchaseOrder[] }>(`${this.base}/purchase-orders`, { params: status ? { status } : {} });
+  list(status?: string, extra: Record<string, string> = {}) {
+    return this.http.get<{ data: PurchaseOrder[] }>(`${this.base}/purchase-orders`, { params: { ...(status ? { status } : {}), ...extra } });
   }
   get(id: number) { return this.http.get<{ data: PurchaseOrder }>(`${this.base}/purchase-orders/${id}`); }
   fromQuotation(quotation_id: number) { return this.http.post<{ data: PurchaseOrder }>(`${this.base}/purchase-orders`, { quotation_id }); }

@@ -1,21 +1,22 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { LucidePackage } from '@lucide/angular';
 import {
   MoneyPipe, SdDatePipe, SdEmptyState, SdPageHeader, SdSkeleton, SdStatusBadge, SdHelp,
-  SdListToolbar, SdRecordList, SdRecordRow, onLiveChange } from 'ui';
+  SdListToolbar, SdRecordList, SdRecordRow, onLiveChange, SdListControls, ListFilterState, DEFAULT_LIST_FILTERS, parseListFilters, listFilterParams, applyListFilters } from 'ui';
+import { Router } from '@angular/router';
 import { ORDER_FILTERS, OrderFilter, SupplierOrder, SupplierOrdersApi, isLate, orderMatchesFilter, promisedAt } from './orders.api';
 import { filterByQuery } from '../../core/search';
 
 @Component({
   selector: 'app-orders-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SdHelp, SdPageHeader, SdSkeleton, SdEmptyState, SdStatusBadge, SdListToolbar, SdRecordList, SdRecordRow,
+  imports: [SdListControls, SdHelp, SdPageHeader, SdSkeleton, SdEmptyState, SdStatusBadge, SdListToolbar, SdRecordList, SdRecordRow,
     MoneyPipe, SdDatePipe, LucidePackage],
   template: `
     <sd-page-header title="Órdenes de compra" description="Órdenes que tus clientes te enviaron. Acepta y avisa cuando entregues."><sd-help topic="orders" /></sd-page-header>
 
-    <sd-list-toolbar [(search)]="query" [count]="rows().length ? filtered().length : undefined" countLabel="órdenes"
+    <sd-list-toolbar [(search)]="query" [count]="rows().length ? filtered().length : undefined" countLabel="órdenes" countLabelOne="orden"
       searchPlaceholder="Empresa, folio o título…" searchLabel="Buscar órdenes">
       <div toolbarFilters class="flex flex-wrap gap-2" role="group" aria-label="Filtrar por estado">
         @for (f of filters; track f.id) {
@@ -26,6 +27,7 @@ import { filterByQuery } from '../../core/search';
           </button>
         }
       </div>
+      <div toolbarFilters class="flex flex-wrap items-center gap-2"><sd-list-controls [state]="filterState()" [sortOptions]="sorts" (stateChange)="setFilters($event)" /></div>
     </sd-list-toolbar>
 
     @if (list.isLoading() && !list.hasValue()) {
@@ -37,9 +39,9 @@ import { filterByQuery } from '../../core/search';
         <svg emptyIcon lucidePackage size="22"></svg>
       </sd-empty-state>
     } @else if (filtered().length === 0) {
-      <sd-empty-state title="Sin resultados" [description]="query().trim() ? 'Ninguna orden coincide con «' + query() + '».' : 'No tienes órdenes en este filtro.'">
+      <sd-empty-state [title]="hasListFilters() ? 'Sin resultados con estos filtros' : 'Sin resultados'" [description]="query().trim() ? 'Ninguna orden coincide con «' + query() + '».' : 'No tienes órdenes en este filtro.'">
         <svg emptyIcon lucidePackage size="22"></svg>
-        <button emptyAction class="mt-4 text-sm font-medium text-primary-700 hover:underline" type="button" (click)="query.set(''); filter.set('todas')">Ver todas</button>
+        <button emptyAction class="mt-4 text-sm font-medium text-primary-700 hover:underline" type="button" (click)="query.set(''); filter.set('todas'); clearFilters()">Ver todas</button>
       </sd-empty-state>
     } @else {
       <sd-record-list>
@@ -73,6 +75,18 @@ import { filterByQuery } from '../../core/search';
 export class OrdersPage {
   protected readonly packageIcon = LucidePackage;
   private readonly api = inject(SupplierOrdersApi);
+  /** Spec 044: orden y fecha persistidos en la URL. */
+  readonly orden = input<string>();
+  readonly fecha = input<string>();
+  readonly desde = input<string>();
+  readonly hasta = input<string>();
+  private readonly router = inject(Router);
+  protected readonly filterState = computed(() => parseListFilters({ orden: this.orden(), fecha: this.fecha(), desde: this.desde(), hasta: this.hasta() }));
+  protected readonly hasListFilters = computed(() => this.filterState().sort !== 'recent' || !!this.filterState().range);
+  protected setFilters(s: ListFilterState) { void this.router.navigate([], { queryParams: listFilterParams(s), queryParamsHandling: 'merge' }); }
+  protected clearFilters() { this.setFilters(DEFAULT_LIST_FILTERS); }
+  protected readonly sorts = ['recent', 'oldest', 'name_asc', 'name_desc', 'amount_desc', 'amount_asc'] as const;
+
   protected readonly list = rxResource({ stream: () => this.api.list() });
   /** Spec 039: se actualiza con avisos nuevos. */
   private readonly live = onLiveChange(['order_'], () => this.list.reload());
@@ -84,7 +98,10 @@ export class OrdersPage {
     ORDER_FILTERS.map((f) => [f.id, this.rows().filter((o) => orderMatchesFilter(o, f.id)).length]),
   ) as Record<OrderFilter, number>);
   protected readonly filtered = computed(() =>
-    filterByQuery(this.rows().filter((o) => orderMatchesFilter(o, this.filter())), this.query(), (o) => [o.company?.name, o.folio, o.purchase_request?.title]),
+    applyListFilters(
+      filterByQuery(this.rows().filter((o) => orderMatchesFilter(o, this.filter())), this.query(), (o) => [o.company?.name, o.folio, o.purchase_request?.title]),
+      this.filterState(), { date: (o) => o.created_at, name: (o) => o.company?.name, amount: (o) => o.total },
+    ),
   );
   protected due(o: SupplierOrder) { return promisedAt(o)?.toISOString() ?? null; }
   protected late(o: SupplierOrder) { return isLate(o); }
