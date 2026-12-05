@@ -247,6 +247,9 @@ html.dark .focus\:bg-white:focus, html.dark .hover\:bg-white:hover { background-
 html.dark .bg-navy-900 { background-color: #1e3a8a; }
 html.dark .hover\:bg-navy-800:hover { background-color: #1d4ed8; }
 html.dark .bg-navy-900 .text-white, html.dark .bg-navy-900.text-white { color: #fff; }
+html.dark .hover\:bg-primary-700:hover { background-color: #1d4ed8; }
+html.dark .bg-danger-600.text-white { background-color: #dc2626; }
+html.dark .hover\:bg-danger-800:hover.text-white { background-color: #b91c1c; }
 html.dark input[type='checkbox']:not(.sr-only), html.dark input[type='radio']:not(.sr-only) { background-color: var(--surface); }
 html.dark input[type='checkbox']:not(.sr-only):checked, html.dark input[type='radio']:not(.sr-only):checked { background-color: var(--color-primary-600); }
 html.dark ::placeholder { color: var(--color-slate-400); }
