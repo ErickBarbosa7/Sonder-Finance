@@ -1,7 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
-import { LucideBuilding2, LucideDynamicIcon, LucideIcon, LucideMenu, LucideSearch, LucideTruck } from '@lucide/angular';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { LucideDynamicIcon, LucideIcon, LucideMenu, LucideSearch } from '@lucide/angular';
+import { filter } from 'rxjs';
+import { AuthStore } from '../auth/auth.store';
 import { SdNotificationBell } from '../components/notification-bell';
+import { Panel, VisitedSections } from './visited-sections';
 
 export interface NavItem { label: string; path: string; icon: LucideIcon; badge?: number; }
 export interface NavGroup { title: string; items: NavItem[]; }
@@ -10,7 +14,7 @@ export interface NavGroup { title: string; items: NavItem[]; }
 @Component({
   selector: 'sd-shell',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, RouterLinkActive, LucideBuilding2, LucideDynamicIcon, LucideMenu, LucideSearch, LucideTruck, SdNotificationBell],
+  imports: [RouterLink, RouterLinkActive, LucideDynamicIcon, LucideMenu, LucideSearch, SdNotificationBell],
   template: `
     <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2">
       Saltar al contenido
@@ -22,34 +26,37 @@ export interface NavGroup { title: string; items: NavItem[]; }
 
     <aside [class.translate-x-0]="menuOpen()"
       class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col border-r border-slate-200 bg-white transition-transform lg:translate-x-0">
-      <div class="flex h-16 items-center gap-2 px-6">
-        <span class="text-xl font-bold tracking-tight text-navy-900">sonder<span class="text-primary-600">.</span></span>
+      <!-- Marca + nombre del panel: quien entra sabe si está en Empresas o en Proveedores (spec 042 · CA-1). -->
+      <div class="flex h-16 flex-col justify-center px-6" data-testid="panel-badge">
+        <span class="text-xl font-bold leading-none tracking-tight text-navy-900">sonder<span class="text-primary-600">.</span></span>
+        <span class="mt-1 text-xs text-slate-500">{{ panelName() }}</span>
       </div>
 
-      <!-- Identifica el panel: quien entra siempre sabe si está en Empresa o en Proveedores. -->
-      <div class="mx-3 mb-1 flex items-center gap-3 rounded-xl bg-primary-50 px-3 py-3 ring-1 ring-inset ring-primary-100" data-testid="panel-badge">
-        <span class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary-600 text-white" aria-hidden="true">
-          @if (isSupplier()) { <svg lucideTruck size="18"></svg> } @else { <svg lucideBuilding2 size="18"></svg> }
-        </span>
-        <span class="min-w-0">
-          <span class="block text-[11px] font-semibold uppercase tracking-wider text-primary-700">Panel de</span>
-          <span class="block truncate text-lg font-bold leading-tight text-navy-900">{{ panelName() }}</span>
-        </span>
-      </div>
+      @if (pending() > 0) {
+        <div class="mx-6 mb-2 mt-1" data-testid="tour-progress">
+          <p class="text-xs text-slate-500">Te faltan {{ pending() }} de {{ total() }} apartados</p>
+          <div class="mt-1.5 h-1 overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
+            <div class="h-full rounded-full bg-primary-600 transition-[width]" [style.width.%]="progress()"></div>
+          </div>
+        </div>
+      }
 
-      <nav class="flex-1 overflow-y-auto px-3 py-2" aria-label="Principal">
+      <nav class="flex-1 overflow-y-auto px-3 pb-2" aria-label="Principal">
         @for (group of nav(); track group.title) {
-          <p class="mb-1 mt-5 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">{{ group.title }}</p>
+          <p class="mb-1 mt-5 px-3 text-xs font-medium text-slate-400">{{ group.title }}</p>
           @for (item of group.items; track item.path) {
             <a [routerLink]="item.path" routerLinkActive="active" #rla="routerLinkActive" (click)="menuOpen.set(false)"
               [attr.aria-current]="rla.isActive ? 'page' : null"
-              class="group relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900
-                     [&.active]:bg-primary-50 [&.active]:text-primary-700">
-              <span class="absolute inset-y-1.5 left-0 w-[3px] rounded-r bg-primary-600 opacity-0 group-[.active]:opacity-100" aria-hidden="true"></span>
-              <svg [lucideIcon]="item.icon" size="18" aria-hidden="true"></svg>
+              class="group relative flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900
+                     [&.active]:bg-slate-100 [&.active]:text-navy-900">
+              <svg [lucideIcon]="item.icon" size="18" aria-hidden="true" class="text-slate-400 group-[.active]:text-primary-600"></svg>
               <span class="flex-1">{{ item.label }}</span>
+              @if (isUnvisited(item.path)) {
+                <span class="size-2 rounded-full bg-red-500" aria-hidden="true" data-testid="unvisited-dot"></span>
+                <span class="sr-only">(sin revisar)</span>
+              }
               @if (item.badge) {
-                <span class="tabular rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600 group-[.active]:bg-primary-100 group-[.active]:text-primary-700">{{ item.badge }}</span>
+                <span class="tabular text-xs font-semibold text-slate-500">{{ item.badge }}</span>
               }
             </a>
           }
@@ -60,7 +67,7 @@ export interface NavGroup { title: string; items: NavItem[]; }
     </aside>
 
     <div class="lg:pl-64">
-      <header class="sticky top-0 z-20 flex h-16 items-center gap-4 border-b border-slate-200 bg-white/85 px-4 backdrop-blur sm:px-8">
+      <header class="sticky top-0 z-20 flex h-16 items-center gap-4 border-b border-slate-200 bg-white px-4 sm:px-8">
         <button type="button" class="rounded-md p-2 text-slate-600 hover:bg-slate-100 lg:hidden" (click)="menuOpen.set(true)" aria-label="Abrir menú">
           <svg lucideMenu size="20" aria-hidden="true"></svg>
         </button>
@@ -69,8 +76,7 @@ export interface NavGroup { title: string; items: NavItem[]; }
           <span class="sr-only">Buscar</span>
           <svg lucideSearch size="16" class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true"></svg>
           <input type="search" placeholder="Buscar folio, proveedor…"
-            class="h-9 w-full rounded-lg bg-slate-100 pl-9 pr-12 text-sm placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-600" />
-          <kbd class="absolute right-2 top-1/2 -translate-y-1/2 rounded border border-slate-200 bg-white px-1.5 text-[11px] text-slate-500">⌘K</kbd>
+            class="h-9 w-full rounded-md border border-slate-200 bg-white pl-9 pr-3 text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary-600" />
         </label>
         <div class="flex flex-1 items-center justify-end gap-3"><ng-content select="[shellActions]" /></div>
         @if (notificationsEndpoint(); as ep) { <sd-notification-bell [endpoint]="ep" /> }
@@ -85,8 +91,45 @@ export class SdShell {
   /** Endpoint de notificaciones; sin él no se muestra la campana. */
   readonly notificationsEndpoint = input<string>();
   protected readonly menuOpen = signal(false);
-  protected readonly isSupplier = computed(() => this.product() === 'Suppliers');
   protected readonly panelName = computed(() => panelName(this.product()));
+
+  private readonly visits = inject(VisitedSections);
+  private readonly auth = inject(AuthStore);
+  private readonly router = inject(Router);
+  /** Spec 042: solo cuenta lo que el rol ve en su menú (CA-12). */
+  private readonly paths = computed(() => this.nav().flatMap((g) => g.items.map((i) => i.path)));
+  protected readonly total = computed(() => (this.visits.ready() ? this.paths().length : 0));
+  protected readonly pending = computed(() => {
+    if (!this.visits.ready()) return 0;
+    const seen = this.visits.visited();
+    return this.paths().filter((p) => !seen.has(p)).length;
+  });
+  protected readonly progress = computed(() => (this.total() ? ((this.total() - this.pending()) / this.total()) * 100 : 0));
+
+  constructor() {
+    effect(() => {
+      const user = this.auth.user();
+      if (user) this.visits.load(panelKey(this.product()), user.id);
+    });
+    // Marca el apartado al llegar a él; también la ruta inicial cuando la lista ya cargó (CA-10).
+    effect(() => { if (this.visits.ready()) this.markCurrent(); });
+    this.router.events.pipe(filter((e) => e instanceof NavigationEnd), takeUntilDestroyed(inject(DestroyRef)))
+      .subscribe(() => this.markCurrent());
+  }
+
+  protected isUnvisited(path: string): boolean {
+    return this.visits.ready() && !this.visits.visited().has(path);
+  }
+
+  private markCurrent(): void {
+    const url = this.router.url.split(/[?#]/)[0];
+    const match = this.paths().find((p) => url === p || url.startsWith(p + '/'));
+    if (match) this.visits.visit(match);
+  }
+}
+
+function panelKey(product: string): Panel {
+  return product === 'Suppliers' ? 'suppliers' : 'business';
 }
 
 /** Nombre visible del panel, en español, a partir del producto. */

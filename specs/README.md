@@ -71,4 +71,11 @@ Prioridad sugerida: 026 → 021 → 020 → 022 → 024 → 023 (la plantilla pr
 
 Pendientes heredados que se cierran en este entregable: 014 · T6 (estados vacíos pantalla por pantalla) y 017 · T5 (revisión visual del modo oscuro).
 
+### Mejoras futuras
+
+| # | Spec | Apps | Estado |
+|---|------|------|--------|
+| 041 | [Panel de super administrador y estadísticas de uso](041-panel-super-admin/spec.md) | API, Admin | Borrador |
+| 042 | [Estilo del panel y recorrido de apartados](042-estilo-panel-y-recorrido/spec.md) | API, Business, Suppliers, UI | Hecha |
+
 Plantilla: [`_template/spec.md`](_template/spec.md).

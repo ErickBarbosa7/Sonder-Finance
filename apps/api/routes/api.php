@@ -16,6 +16,7 @@ use App\Http\Controllers\Api\V1\SupplierOrderController;
 use App\Http\Controllers\Api\V1\SupplierPortalController;
 use App\Http\Controllers\Api\V1\SupplierRfqController;
 use App\Http\Controllers\Api\V1\SupplierTeamController;
+use App\Http\Controllers\Api\V1\VisitedSectionController;
 use App\Http\Middleware\ResolveCompany;
 use App\Http\Middleware\ResolveSupplier;
 use Illuminate\Support\Facades\Route;
@@ -32,6 +33,11 @@ Route::prefix('v1')->group(function () {
             Route::get('/me', [AuthController::class, 'me']);
             Route::post('/logout', [AuthController::class, 'logout']);
         });
+    });
+
+    Route::middleware('auth:sanctum')->prefix('me')->group(function () {
+        Route::get('/visited-sections', [VisitedSectionController::class, 'index']);
+        Route::post('/visited-sections', [VisitedSectionController::class, 'store'])->middleware('throttle:60,1');
     });
 
     Route::get('/supplier-categories', [SupplierPortalController::class, 'categories']);
