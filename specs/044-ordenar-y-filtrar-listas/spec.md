@@ -1,6 +1,6 @@
 # 044 · Ordenar y filtrar listas
 
-**Estado:** Aprobada · **Apps:** business, suppliers, ui · **Depende de:** 026
+**Estado:** Hecha · **Apps:** business, suppliers, ui · **Depende de:** 026
 
 ## Objetivo
 Cuando una lista crece (solicitudes, órdenes, proveedores, cotizaciones, clientes), encontrar un registro cuesta. Dar a cada lista un control común para ordenar y filtrar por fecha, sin cambiar de pantalla.
