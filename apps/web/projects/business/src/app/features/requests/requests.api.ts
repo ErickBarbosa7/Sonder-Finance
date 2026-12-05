@@ -53,7 +53,7 @@ export class RequestsApi {
   private readonly http = inject(HttpClient);
   private readonly base = inject(API_URL);
 
-  list(params: { status?: string; search?: string; page?: number; per_page?: number }) {
+  list(params: { status?: string; search?: string; page?: number; per_page?: number; sort?: string; from?: string; to?: string }) {
     const clean = Object.fromEntries(Object.entries(params).filter(([, v]) => v !== undefined && v !== '' && v !== null)) as Record<string, string | number>;
     return this.http.get<Paginated<PurchaseRequest>>(`${this.base}/purchase-requests`, { params: clean });
   }

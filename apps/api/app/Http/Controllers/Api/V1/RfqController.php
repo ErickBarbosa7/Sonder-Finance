@@ -14,6 +14,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 use App\Domain\Sourcing\Enums\RfqStatus;
 use App\Domain\Sourcing\Models\Quotation;
 use App\Domain\Sourcing\Models\Rfq;
+use App\Http\Controllers\Concerns\SortsAndFiltersLists;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\RfqResource;
 use App\Models\User;
@@ -25,6 +26,8 @@ use Illuminate\Validation\Rule;
 
 class RfqController extends Controller
 {
+    use SortsAndFiltersLists;
+
     private function authorizeBuyer(Request $request): void
     {
         /** @var User $user */
@@ -35,12 +38,13 @@ class RfqController extends Controller
     public function index(Request $request): AnonymousResourceCollection
     {
         $this->authorizeBuyer($request);
-        $request->validate(['status' => ['nullable', Rule::enum(RfqStatus::class)]]);
+        $request->validate(['status' => ['nullable', Rule::enum(RfqStatus::class)], ...$this->listRules()]);
 
         return RfqResource::collection(
-            Rfq::with('purchaseRequest')->withCount(['suppliers', 'quotations'])
-                ->when($request->input('status'), fn ($q, $s) => $q->where('status', $s))
-                ->latest('id')->paginate(20),
+            $this->applyListFilters(Rfq::with('purchaseRequest')->withCount(['suppliers', 'quotations'])
+                ->when($request->input('status'), fn ($q, $s) => $q->where('status', $s)),
+                $request, DB::raw('(select title from purchase_requests where purchase_requests.id = rfqs.purchase_request_id) COLLATE "es-x-icu"'))
+                ->paginate(20),
         );
     }
 

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Domain\Requests\Actions\CreatePurchaseRequest;
 use App\Domain\Requests\Enums\RequestStatus;
 use App\Domain\Requests\Models\PurchaseRequest;
+use App\Http\Controllers\Concerns\SortsAndFiltersLists;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Requests\StorePurchaseRequestRequest;
 use App\Http\Resources\PurchaseRequestResource;
@@ -19,6 +20,8 @@ use Illuminate\Validation\Rule;
 
 class PurchaseRequestController extends Controller
 {
+    use SortsAndFiltersLists;
+
     public function index(Request $request): AnonymousResourceCollection
     {
         $request->validate([
@@ -26,19 +29,20 @@ class PurchaseRequestController extends Controller
             'mine' => ['nullable', 'boolean'],
             'search' => ['nullable', 'string', 'max:100'],
             'per_page' => ['nullable', 'integer', 'between:1,100'],
+            ...$this->listRules(),
         ]);
         /** @var User $user */
         $user = $request->user();
 
-        $requests = PurchaseRequest::query()
+        $requests = $this->applyListFilters(PurchaseRequest::query()
             ->visibleTo($user)
-            ->with(['requester', 'department'])
+            ->with(['requester', 'department', 'company'])
             ->withCount('items')
             ->when($request->boolean('mine'), fn ($q) => $q->where('requester_id', $user->id))
             ->when($request->input('status'), fn ($q, $s) => $q->where('status', $s))
             ->when($request->input('search'), fn ($q, $s) => $q->where(fn ($w) => $w
-                ->where('folio', 'ilike', "%{$s}%")->orWhere('title', 'ilike', "%{$s}%")))
-            ->latest('id')
+                ->where('folio', 'ilike', "%{$s}%")->orWhere('title', 'ilike', "%{$s}%"))),
+                $request, DB::raw('title COLLATE "es-x-icu"'), 'total_estimated')
             ->paginate($request->integer('per_page', 20));
 
         return PurchaseRequestResource::collection($requests);

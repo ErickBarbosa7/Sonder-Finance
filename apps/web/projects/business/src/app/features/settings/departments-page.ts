@@ -1,15 +1,16 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { LucideNetwork, LucidePlus } from '@lucide/angular';
-import { SdButton, SdCard, SdEmptyState, SdField, SdInput, SdModal, SdPageHeader, SdSkeleton, ToastService, toApiError, SdHelp } from 'ui';
+import { SdButton, SdCard, SdEmptyState, SdField, SdInput, SdModal, SdPageHeader, SdSkeleton, ToastService, toApiError, SdHelp, SdListControls, ListFilterState, parseListFilters, listFilterParams, applyListFilters } from 'ui';
+import { Router } from '@angular/router';
 import { Department, SettingsApi } from './settings.api';
 
 @Component({
   selector: 'app-departments-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SdHelp, FormsModule, SdPageHeader, SdCard, SdButton, SdSkeleton, SdEmptyState, SdModal, SdField, SdInput, LucideNetwork, LucidePlus],
+  imports: [SdListControls, SdHelp, FormsModule, SdPageHeader, SdCard, SdButton, SdSkeleton, SdEmptyState, SdModal, SdField, SdInput, LucideNetwork, LucidePlus],
   template: `
     <sd-page-header title="Departamentos" description="Áreas de tu empresa. Cada solicitud de compra pertenece a un departamento.">
       <sd-help topic="departments" />
@@ -26,8 +27,11 @@ import { Department, SettingsApi } from './settings.api';
         </sd-empty-state>
       </sd-card>
     } @else {
+      <div class="mb-4 flex flex-wrap items-center gap-3">
+        <sd-list-controls [state]="filterState()" [withDate]="false" (stateChange)="setFilters($event)" />
+      </div>
       <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        @for (d of list.value()!.data; track d.id) {
+        @for (d of rows(); track d.id) {
           <li class="flex flex-col rounded-[var(--radius-card)] border border-slate-200 bg-white p-5">
             <div class="flex items-start gap-3">
               <span class="grid size-10 place-items-center rounded-full bg-violet-50 text-violet-600" aria-hidden="true"><svg lucideNetwork size="18"></svg></span>
@@ -70,6 +74,12 @@ export class DepartmentsPage {
   private readonly api = inject(SettingsApi);
   private readonly toast = inject(ToastService);
   protected readonly list = rxResource({ stream: () => this.api.departments() });
+  /** Spec 044: orden persistido en la URL; sin fechas en esta lista. */
+  readonly orden = input<string>();
+  private readonly router = inject(Router);
+  protected readonly filterState = computed(() => parseListFilters({ orden: this.orden() }));
+  protected setFilters(s: ListFilterState) { void this.router.navigate([], { queryParams: listFilterParams(s), queryParamsHandling: 'merge' }); }
+  protected readonly rows = computed(() => applyListFilters(this.list.value()?.data ?? [], this.filterState(), { date: () => null, seq: (d) => d.id, name: (d) => d.name }));
 
   protected readonly formOpen = signal(false);
   protected readonly editing = signal<Department | null>(null);

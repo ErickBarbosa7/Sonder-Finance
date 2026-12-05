@@ -151,6 +151,7 @@ class SupplierRfqController extends Controller
             'folio' => $r->folio,
             'status' => $r->status->value,
             'due_at' => $r->due_at->toIso8601String(),
+            'created_at' => $r->created_at?->toIso8601String(),
             'accepting_quotes' => $r->isAcceptingQuotes(),
             'company' => ['id' => $r->company->id, 'name' => $r->company->name],
             'title' => $r->purchaseRequest->title,

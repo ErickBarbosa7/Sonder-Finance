@@ -1,16 +1,17 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { LucideBuilding2, LucideCalendarClock, LucideInbox } from '@lucide/angular';
 import {
   MoneyPipe, RelativePipe, SdDatePipe, SdEmptyState, SdPageHeader, SdSkeleton, SdHelp,
-  SdListToolbar, SdRecordList, SdRecordRow, onLiveChange } from 'ui';
+  SdListToolbar, SdRecordList, SdRecordRow, onLiveChange, SdListControls, ListFilterState, DEFAULT_LIST_FILTERS, parseListFilters, listFilterParams, applyListFilters } from 'ui';
+import { Router } from '@angular/router';
 import { RFQ_FILTERS, RfqFilter, STATE_CLASS, SupplierRfqsApi, rfqMatchesFilter, supplierRfqState } from './rfqs.api';
 import { filterByQuery } from '../../core/search';
 
 @Component({
   selector: 'app-rfqs-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SdHelp, SdPageHeader, SdSkeleton, SdEmptyState, SdListToolbar, SdRecordList, SdRecordRow,
+  imports: [SdListControls, SdHelp, SdPageHeader, SdSkeleton, SdEmptyState, SdListToolbar, SdRecordList, SdRecordRow,
     MoneyPipe, RelativePipe, SdDatePipe, LucideInbox, LucideCalendarClock],
   template: `
     <sd-page-header title="Cotizaciones" description="Lo que tus clientes quieren comprar. Responde antes de la fecha límite."><sd-help topic="rfqs" /></sd-page-header>
@@ -26,6 +27,7 @@ import { filterByQuery } from '../../core/search';
           </button>
         }
       </div>
+      <div toolbarFilters class="flex flex-wrap items-center gap-2"><sd-list-controls [state]="filterState()" [sortOptions]="sorts" (stateChange)="setFilters($event)" /></div>
     </sd-list-toolbar>
 
     @if (list.isLoading() && !list.hasValue()) {
@@ -37,9 +39,9 @@ import { filterByQuery } from '../../core/search';
         <svg emptyIcon lucideInbox size="22"></svg>
       </sd-empty-state>
     } @else if (filtered().length === 0) {
-      <sd-empty-state title="Sin resultados" [description]="query().trim() ? 'Ninguna solicitud coincide con «' + query() + '».' : 'No tienes solicitudes en este filtro.'">
+      <sd-empty-state [title]="hasListFilters() ? 'Sin resultados con estos filtros' : 'Sin resultados'" [description]="query().trim() ? 'Ninguna solicitud coincide con «' + query() + '».' : 'No tienes solicitudes en este filtro.'">
         <svg emptyIcon lucideInbox size="22"></svg>
-        <button emptyAction class="mt-4 text-sm font-medium text-primary-700 hover:underline" type="button" (click)="query.set(''); filter.set('todas')">Ver todas</button>
+        <button emptyAction class="mt-4 text-sm font-medium text-primary-700 hover:underline" type="button" (click)="query.set(''); filter.set('todas'); clearFilters()">Ver todas</button>
       </sd-empty-state>
     } @else {
       <sd-record-list>
@@ -70,6 +72,18 @@ import { filterByQuery } from '../../core/search';
 export class RfqsPage {
   protected readonly buildingIcon = LucideBuilding2;
   private readonly api = inject(SupplierRfqsApi);
+  /** Spec 044: orden y fecha persistidos en la URL. */
+  readonly orden = input<string>();
+  readonly fecha = input<string>();
+  readonly desde = input<string>();
+  readonly hasta = input<string>();
+  private readonly router = inject(Router);
+  protected readonly filterState = computed(() => parseListFilters({ orden: this.orden(), fecha: this.fecha(), desde: this.desde(), hasta: this.hasta() }));
+  protected readonly hasListFilters = computed(() => this.filterState().sort !== 'recent' || !!this.filterState().range);
+  protected setFilters(s: ListFilterState) { void this.router.navigate([], { queryParams: listFilterParams(s), queryParamsHandling: 'merge' }); }
+  protected clearFilters() { this.setFilters(DEFAULT_LIST_FILTERS); }
+  protected readonly sorts = ['recent', 'oldest', 'name_asc', 'name_desc', 'amount_desc', 'amount_asc'] as const;
+
   protected readonly list = rxResource({ stream: () => this.api.list() });
   /** Spec 039: se actualiza con avisos nuevos. */
   private readonly live = onLiveChange(['rfq_', 'quotation_'], () => this.list.reload());
@@ -81,7 +95,10 @@ export class RfqsPage {
     RFQ_FILTERS.map((f) => [f.id, this.rows().filter((r) => rfqMatchesFilter(r, f.id)).length]),
   ) as Record<RfqFilter, number>);
   protected readonly filtered = computed(() =>
-    filterByQuery(this.rows().filter((r) => rfqMatchesFilter(r, this.filter())), this.query(), (r) => [r.company.name, r.folio, r.title]),
+    applyListFilters(
+      filterByQuery(this.rows().filter((r) => rfqMatchesFilter(r, this.filter())), this.query(), (r) => [r.company.name, r.folio, r.title]),
+      this.filterState(), { date: (r) => r.created_at, name: (r) => r.company.name, amount: (r) => r.quotation?.total },
+    ),
   );
   protected readonly state = supplierRfqState;
   protected cls(r: Parameters<typeof supplierRfqState>[0]) { return STATE_CLASS[supplierRfqState(r).tone]; }

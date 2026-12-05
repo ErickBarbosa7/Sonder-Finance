@@ -146,3 +146,11 @@ El `sd-shell` muestra bajo el logo un bloque "Panel de **Proveedores**" (ícono 
 ## Equipo del proveedor (spec 023)
 - Suppliers, Cuenta, "Equipo": lista de personas con estado (Activa, Invitación pendiente, Desactivada), invitar por correo, reenviar la invitación, desactivar y activar.
 - No hay roles: todas las personas ven lo mismo. La cuenta siempre conserva al menos una persona activa. Desactivar cierra la sesión de esa persona y le impide entrar; su historial se conserva.
+
+## Ordenar y filtrar listas (spec 044)
+- Cada lista web lleva `sd-list-controls`: "Ordenar" (Más recientes por defecto, Más antiguas, Nombre A–Z/Z–A y Monto mayor/menor donde hay monto) y "Fecha" (Cualquiera, Hoy, Últimos 7 días, Últimos 30 días, Este mes, Personalizado con Desde/Hasta).
+- Los filtros activos se muestran como chips que se pueden quitar, más "Limpiar filtros". Sin resultados: "Sin resultados con estos filtros" con botón para limpiar.
+- El estado vive en la URL (`orden`, `fecha`, `desde`, `hasta`).
+- Las listas paginadas (solicitudes, cotizaciones y órdenes de Business) ordenan y filtran en el API (`sort`, `from`, `to`), siempre dentro de la empresa. Las demás lo hacen en el cliente. El orden por nombre respeta acentos y ñ.
+- Usuarios y departamentos solo ordenan (no tienen fecha visible). "Mis proveedores" suma el filtro por categoría.
+- Solo web; la app móvil queda fuera.

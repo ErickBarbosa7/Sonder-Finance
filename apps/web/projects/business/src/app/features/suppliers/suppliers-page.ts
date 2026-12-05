@@ -5,7 +5,8 @@ import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { LucideBuilding2, LucidePlus, LucideSearch } from '@lucide/angular';
 import {
-  AuthStore, SdButton, SdCard, SdEmptyState, SdInput, SdPageHeader, SdSegmented, SdSkeleton, SupplierProfile, ToastService, toApiError, SdHelp, SdSelect, SelectOption, SdModal, onLiveChange } from 'ui';
+  AuthStore, SdButton, SdCard, SdEmptyState, SdInput, SdPageHeader, SdSegmented, SdSkeleton, SupplierProfile, ToastService, toApiError, SdHelp, SdSelect, SelectOption, SdModal, onLiveChange,
+  SdListControls, ListFilterState, DEFAULT_LIST_FILTERS, parseListFilters, listFilterParams, applyListFilters } from 'ui';
 import { OnboardSupplierModal } from './onboard-supplier-modal';
 import { SupplierCard } from './supplier-card';
 import { SupplierRequests } from './supplier-requests';
@@ -14,7 +15,7 @@ import { SuppliersApi } from './suppliers.api';
 @Component({
   selector: 'app-suppliers-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SdModal, SdSelect, FormsModule, SdHelp, SdPageHeader, SdSegmented, SdCard, SdEmptyState, SdSkeleton, SdInput, SdButton, SupplierCard, SupplierRequests, OnboardSupplierModal, LucideSearch, LucideBuilding2, LucidePlus],
+  imports: [SdListControls, SdModal, SdSelect, FormsModule, SdHelp, SdPageHeader, SdSegmented, SdCard, SdEmptyState, SdSkeleton, SdInput, SdButton, SupplierCard, SupplierRequests, OnboardSupplierModal, LucideSearch, LucideBuilding2, LucidePlus],
   template: `
     <sd-page-header title="Proveedores" description="Tus proveedores y el directorio de Sonder para encontrar nuevos.">
       <sd-help topic="suppliers" />
@@ -23,7 +24,17 @@ import { SuppliersApi } from './suppliers.api';
       }
     </sd-page-header>
 
-    <sd-segmented class="mb-5" [options]="tabs()" [value]="tab()" (valueChange)="go({ vista: $event === 'mine' ? null : $event === 'requests' ? 'solicitudes' : $event, q: null, categoria: null })" />
+    <sd-segmented class="mb-5" [options]="tabs()" [value]="tab()" (valueChange)="go({ vista: $event === 'mine' ? null : $event === 'requests' ? 'solicitudes' : $event, q: null, categoria: null, orden: null, fecha: null, desde: null, hasta: null })" />
+
+    @if (tab() === 'mine' && (mine.value()?.data?.length ?? 0) > 0) {
+      <div class="mb-5 flex flex-wrap items-center gap-3">
+        <label class="w-full max-w-xs">
+          <span class="sr-only">Categoría</span>
+          <sd-select inputId="mine-category-filter" [ngModel]="categoria() ?? ''" (ngModelChange)="go({ categoria: $event || null })" [options]="categoryOptions()" />
+        </label>
+        <sd-list-controls [state]="filterState()" (stateChange)="go(listParams($event))" />
+      </div>
+    }
 
     @if (tab() === 'directory') {
       <div class="mb-5 flex flex-wrap gap-3">
@@ -45,7 +56,11 @@ import { SuppliersApi } from './suppliers.api';
       <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">@for (i of [1,2,3]; track i) { <sd-skeleton class="h-52 rounded-xl" /> }</div>
     } @else if (list().length === 0) {
       <sd-card>
-        @if (tab() === 'mine') {
+        @if (tab() === 'mine' && (hasListFilters() || categoria())) {
+          <sd-empty-state title="Sin resultados con estos filtros" description="Cambia la categoría, el orden o el rango de fechas.">
+            <button sdButton variant="secondary" (click)="go({ ...listParams(clearState), categoria: null })">Limpiar filtros</button>
+          </sd-empty-state>
+        } @else if (tab() === 'mine') {
           <sd-empty-state title="Aún no tienes proveedores" description="Agrega a los proveedores con los que ya trabajas o búscalos en el directorio de Sonder.">
             <svg emptyIcon lucideBuilding2 size="22"></svg>
             @if (canInvite()) { <button sdButton (click)="openOnboard()">Nuevo proveedor</button> }
@@ -78,6 +93,14 @@ export class SuppliersPage {
   readonly vista = input<string>();
   readonly q = input<string>();
   readonly categoria = input<string>();
+  readonly orden = input<string>();
+  readonly fecha = input<string>();
+  readonly desde = input<string>();
+  readonly hasta = input<string>();
+  /** Spec 044: orden y fecha persistidos en la URL. */
+  protected readonly filterState = computed(() => parseListFilters({ orden: this.orden(), fecha: this.fecha(), desde: this.desde(), hasta: this.hasta() }));
+  protected readonly hasListFilters = computed(() => this.filterState().sort !== 'recent' || !!this.filterState().range);
+  protected readonly clearState = DEFAULT_LIST_FILTERS;
 
   private readonly api = inject(SuppliersApi);
   private readonly router = inject(Router);
@@ -103,8 +126,14 @@ export class SuppliersPage {
   ]);
   protected readonly requests = rxResource({ stream: () => this.api.requests() });
   protected readonly list = computed<SupplierProfile[]>(() =>
-    (this.tab() === 'mine' ? this.mine.value()?.data : this.directory.value()?.data) ?? [],
+    this.tab() === 'mine' ? this.mineFiltered() : this.directory.value()?.data ?? [],
   );
+  /** Spec 044: "Mis proveedores" se carga completa; orden, fecha de alta y categoría en el cliente. */
+  private readonly mineFiltered = computed(() => {
+    const cat = this.categoria();
+    const rows = (this.mine.value()?.data ?? []).filter((s) => !cat || s.categories.some((c) => c.value === cat));
+    return applyListFilters(rows, this.filterState(), { date: (s) => s.link?.responded_at ?? s.link?.invited_at, name: (s) => s.name });
+  });
   protected readonly loading = computed(() =>
     this.tab() === 'mine' ? this.mine.isLoading() && !this.mine.hasValue() : this.directory.isLoading() && !this.directory.hasValue(),
   );
@@ -124,6 +153,8 @@ export class SuppliersPage {
       t = setTimeout(() => this.go({ q: d || null }), 300);
     });
   }
+
+  protected listParams(s: ListFilterState) { return listFilterParams(s); }
 
   protected go(params: Record<string, string | null>) {
     void this.router.navigate([], { queryParams: params, queryParamsHandling: 'merge' });
