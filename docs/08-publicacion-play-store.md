@@ -38,7 +38,7 @@ Ten a la mano:
 - Un correo de soporte real (hoy el código usa `soporte@sonder.mx`; cámbialo si aplica).
 - La URL de la landing en producción: `https://sonder-live.netlify.app`.
 - La URL de la API en producción: `https://sonder-api-kt86.onrender.com`.
-- El archivo del ícono: `docs/img/logo.png` (el ícono de Play ya está en `docs/img/play-store-icon-512.png`).
+- El archivo del ícono: `docs/img/play-store/logo.png` (el ícono de Play ya está en `docs/img/play-store/icon-512.png`).
 - Acceso a este repositorio en la computadora donde compilarás.
 
 > **Cuenta personal vs. organización:** si la cuenta se creó después del 13 de noviembre de 2023 y es **personal**, Google exige una prueba cerrada con **12 testers durante 14 días** antes de dar acceso a producción. Las cuentas de organización (empresa) normalmente no lo exigen.
@@ -112,7 +112,7 @@ apps/mobile/build/app/outputs/bundle/release/app-release.aab
 jarsigner -verify -verbose -certs apps/mobile/build/app/outputs/bundle/release/app-release.aab | head
 
 # ¿Tiene el paquete y el permiso correctos? (con bundletool, opcional)
-# Debe decir package="com.sonder.app" y android.permission.INTERNET
+# Debe decir package="com.sonder.platform" y android.permission.INTERNET
 ```
 
 También puedes revisar la versión en `apps/mobile/pubspec.yaml`:
@@ -162,26 +162,47 @@ Necesitas:
 | Nombre | Máx. 30 caracteres | `Sonder` |
 | Descripción corta | Máx. 80 caracteres | Ver abajo |
 | Descripción completa | Máx. 4000 caracteres | Ver abajo |
-| Ícono | PNG 512×512 | `docs/img/play-store-icon-512.png` (generado de `docs/img/logo.png`) |
-| Gráfico destacado | PNG/JPG 1024×500 | Pendiente de diseñar |
-| Capturas de teléfono | Mín. 2, máx. 8 | Tomar del emulador |
+| Ícono | PNG 512×512 | `docs/img/play-store/icon-512.png` (generado de `docs/img/play-store/logo.png`) |
+| Gráfico destacado | PNG/JPG 1024×500 | `docs/img/play-store/feature-graphic-1024x500.png` |
+| Capturas de teléfono | 2 a 8, 9:16 | `docs/img/play-store/phone/` (7 capturas, 1080×1920) |
+| Capturas de plegables | 3 a 8: 1:1, 4:3 y 10:16 | `docs/img/play-store/foldable/` (4 capturas) |
 | Categoría | Negocios | |
 | Correo de contacto | soporte@sonder.mx (o el real) | |
 | Política de privacidad | URL pública | `https://sonder-live.netlify.app/privacidad` |
 
-**Descripción corta sugerida:**
+> **Al retomar capturas:** desactiva TalkBack en el emulador; si no, aparece un marco verde en la pantalla. Para plegables usa `adb shell wm size 1600x1600` (1:1), `2048x1536` (4:3) y `1080x1728` (10:16), y al terminar `adb shell wm size reset`.
 
-> Pide, aprueba y sigue compras desde tu celular.
+**Descripción corta sugerida (72/80):**
+
+```text
+Solicita material, sigue su aprobación y recibe avisos desde tu celular.
+```
 
 **Descripción completa sugerida:**
 
-> Sonder es la app de compras de tu empresa. Desde el celular puedes crear solicitudes de compra, ver su estado y recibir avisos cuando se aprueban, se cotizan o se reciben.
->
-> Pensada para empleados que necesitan pedir algo rápido, sin correos ni hojas de cálculo. Tu empresa administra aprobaciones y proveedores desde el panel de Sonder.
->
-> ¿Necesitas ayuda? Escríbenos a soporte@sonder.mx.
+```text
+Sonder es la app de compras de tu empresa. Pide lo que necesitas desde el celular, sin correos, llamadas ni hojas de cálculo.
 
-> **Si cambias el logo:** reemplaza `docs/img/logo.png`, vuelve a generar los íconos de `apps/mobile/android/app/src/main/res/mipmap-*` y el de Play (`docs/img/play-store-icon-512.png`). El logo actual es cuadrado, con fondo navy y la marca centrada, así que funciona bien como ícono full-bleed.
+¿Qué puedes hacer?
+• Crear solicitudes de compra en segundos: agrega artículos, cantidades y unidades.
+• Indicar la prioridad y la fecha en que necesitas el material.
+• Ver el estado de cada solicitud: pendiente, aprobada, rechazada u ordenada.
+• Consultar el seguimiento completo: quién aprobó, cuándo y qué orden de compra se emitió.
+• Recibir avisos cuando tu solicitud cambia de estado.
+• Ver un resumen rápido de tus solicitudes pendientes, aprobadas y rechazadas.
+
+Pensada para equipos de trabajo
+Sonder conecta a quien necesita el material con quien lo aprueba y lo compra. Tu empresa administra aprobaciones, proveedores y cotizaciones desde el panel web de Sonder; tú solo pides y das seguimiento.
+
+Seguridad y privacidad
+Cada empresa ve únicamente su propia información. Puedes eliminar tu cuenta en cualquier momento desde tu perfil.
+
+Para usar Sonder necesitas una cuenta proporcionada por tu empresa.
+
+¿Necesitas ayuda? Escríbenos a soporte@sonder.mx.
+```
+
+> **Si cambias el logo:** reemplaza `docs/img/play-store/logo.png`, vuelve a generar los íconos de `apps/mobile/android/app/src/main/res/mipmap-*` y el de Play (`docs/img/play-store/icon-512.png`). El logo actual es cuadrado, con fondo navy y la marca centrada, así que funciona bien como ícono full-bleed.
 
 ### 5.4 Subir el AAB
 
@@ -258,14 +279,14 @@ No borres los registros que pertenezcan a la empresa si deben conservarse por le
 | “Privacy policy URL is invalid” | Abre `https://sonder-live.netlify.app/privacidad` en el navegador; debe cargar sin error. |
 | La app no carga datos en producción | Revisa que el AAB se haya compilado con `--dart-define=API_URL=https://sonder-api-kt86.onrender.com/api/v1`. Render gratuito tarda ~1 minuto en despertar. |
 | No aparecen los testers | Confirma que aceptaron la invitación y que usan el mismo correo de Google. |
-| El ícono se ve cortado | El ícono usa una zona segura para recortes. Si se corta, ajusta `docs/img/logo.png` y vuelve a generar los mipmaps. |
+| El ícono se ve cortado | El ícono usa una zona segura para recortes. Si se corta, ajusta `docs/img/play-store/logo.png` y vuelve a generar los mipmaps. |
 
 ---
 
 ## 9. Lista de verificación final
 
 - [ ] Cuenta de Google Play creada y verificada.
-- [ ] `applicationId` es `com.sonder.app`.
+- [ ] `applicationId` es `com.sonder.platform`.
 - [ ] `android:label` es `Sonder` e ícono de marca.
 - [ ] Permiso `INTERNET` en el manifest principal.
 - [ ] `key.properties` creado y **fuera** de Git.

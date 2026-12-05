@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Fondo de marca tomado de docs/img/logo.png. -->
+    <!-- Fondo de marca tomado de docs/img/play-store/logo.png. -->
     <color name="ic_launcher_background">#010E2D</color>
 </resources>
