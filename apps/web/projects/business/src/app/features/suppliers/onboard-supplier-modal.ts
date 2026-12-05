@@ -68,11 +68,12 @@ import { SuppliersApi } from './suppliers.api';
           </div>
         </section>
 
-        <fieldset class="border-t border-slate-200 pt-5">
-          <legend class="float-left mb-3 w-full text-sm font-semibold text-navy-900">Categorías <span class="text-danger-600" aria-hidden="true">*</span></legend>
+        <section role="group" aria-labelledby="sec-categories" class="border-t border-slate-200 pt-5">
+          <h3 id="sec-categories" class="mb-1 text-sm font-semibold text-navy-900">Categorías <span class="text-danger-600" aria-hidden="true">*</span></h3>
+          <p class="mb-3 text-xs text-slate-500">Elige hasta 6. Así sabrás a quién pedirle cotización.</p>
           <sd-category-picker [allowCustom]="true" [max]="6" [options]="categories()" [value]="selected()" (valueChange)="selected.set($event)" />
           @if (err('categories')) { <p id="s-categories-error" class="mt-1.5 text-sm text-danger-600" role="alert">{{ err('categories') }}</p> }
-        </fieldset>
+        </section>
       </form>
       <ng-container modalActions>
         <button sdButton variant="secondary" type="button" (click)="open.set(false)">Cancelar</button>
