@@ -47,9 +47,9 @@ Objetivo: llevar la app de proveedores al mismo nivel de UX que Business. Base y
 
 | # | Spec | Apps | Estado |
 |---|------|------|-------|
-| 020 | [Inicio del proveedor](020-inicio-proveedor/spec.md) | Suppliers | Aprobada |
-| 021 | [Cotizar más fácil](021-cotizar-mejor/spec.md) | Suppliers | Aprobada |
-| 022 | [Órdenes y entregas del proveedor](022-ordenes-proveedor/spec.md) | Suppliers | Aprobada |
+| 020 | [Inicio del proveedor](020-inicio-proveedor/spec.md) | Suppliers | Hecha |
+| 021 | [Cotizar más fácil](021-cotizar-mejor/spec.md) | Suppliers | Hecha |
+| 022 | [Órdenes y entregas del proveedor](022-ordenes-proveedor/spec.md) | Suppliers | Hecha |
 | 023 | [Equipo del proveedor](023-equipo-proveedor/spec.md) | Suppliers | Hecha |
 | 024 | [Clientes del proveedor](024-clientes-proveedor/spec.md) | Suppliers | En progreso |
 | 026 | [Plantilla visual de Supplier](026-plantilla-proveedores/spec.md) | Suppliers, UI | En progreso |

@@ -1,6 +1,6 @@
 # 021 · Cotizar más fácil
 
-**Estado:** Aprobada · **Apps:** Suppliers, API · **Depende de:** 005, 012 · **Entregable:** 2 (Sonder Proveedores)
+**Estado:** Hecha · **Apps:** Suppliers, API · **Depende de:** 005, 012 · **Entregable:** 2 (Sonder Proveedores)
 
 ## Objetivo
 Que cotizar tome minutos y sin errores: la pantalla de cotizar es la pieza más importante del lado del proveedor.

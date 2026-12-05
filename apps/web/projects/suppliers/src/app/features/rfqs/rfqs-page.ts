@@ -15,7 +15,7 @@ import { filterByQuery } from '../../core/search';
   template: `
     <sd-page-header title="Cotizaciones" description="Lo que tus clientes quieren comprar. Responde antes de la fecha límite."><sd-help topic="rfqs" /></sd-page-header>
 
-    <sd-list-toolbar [(search)]="query" [count]="rows().length ? filtered().length : undefined" countLabel="solicitudes"
+    <sd-list-toolbar [(search)]="query" [count]="rows().length ? filtered().length : undefined" countLabel="solicitudes" countLabelOne="solicitud"
       searchPlaceholder="Empresa, folio o título…" searchLabel="Buscar cotizaciones">
       <div toolbarFilters class="flex flex-wrap gap-2" role="group" aria-label="Filtrar por estado">
         @for (f of filters; track f.id) {

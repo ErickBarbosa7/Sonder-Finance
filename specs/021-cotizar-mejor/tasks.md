@@ -9,4 +9,4 @@
 - [x] T7 Resumen previo al envío y texto del modal; prueba (CA-4).
 - [x] T8 Botón "Corregir cotización" y bloque de resultado en `rfq-page.ts` (CA-5, CA-6).
 - [x] T9 Business: notas por artículo y etiqueta "Corregida" en el comparador; prueba (CA-3, CA-5).
-- [ ] T10 Revisión manual a 390 px y 1440 px, claro y oscuro; documentar en `docs/04-ux-ui.md` si cambia algo.
+- [x] T10 Revisión manual a 390 px y 1440 px, claro y oscuro; documentar en `docs/04-ux-ui.md` si cambia algo.

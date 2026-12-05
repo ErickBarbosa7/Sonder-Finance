@@ -1,6 +1,6 @@
 # 020 · Inicio del proveedor
 
-**Estado:** Aprobada · **Apps:** Suppliers, API · **Depende de:** 004, 005, 006 · **Entregable:** 2 (Sonder Proveedores)
+**Estado:** Hecha · **Apps:** Suppliers, API · **Depende de:** 004, 005, 006 · **Entregable:** 2 (Sonder Proveedores)
 
 ## Objetivo
 Que el proveedor sepa al entrar qué le toca hacer hoy y cómo le va con sus clientes, igual de claro que el Inicio de Business.

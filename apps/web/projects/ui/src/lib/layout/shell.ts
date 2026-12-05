@@ -1,8 +1,8 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { LucideDynamicIcon, LucideIcon, LucideMenu, LucideSearch } from '@lucide/angular';
-import { filter } from 'rxjs';
+import { filter, map } from 'rxjs';
 import { AuthStore } from '../auth/auth.store';
 import { SdNotificationBell } from '../components/notification-bell';
 import { Panel, VisitedSections } from './visited-sections';
@@ -96,6 +96,10 @@ export class SdShell {
   private readonly visits = inject(VisitedSections);
   private readonly auth = inject(AuthStore);
   private readonly router = inject(Router);
+  private readonly url = toSignal(
+    this.router.events.pipe(filter((e) => e instanceof NavigationEnd), map(() => this.router.url)),
+    { initialValue: this.router.url },
+  );
   /** Spec 042: solo cuenta lo que el rol ve en su menú (CA-12). */
   private readonly paths = computed(() => this.nav().flatMap((g) => g.items.map((i) => i.path)));
   protected readonly total = computed(() => (this.visits.ready() ? this.paths().length : 0));
@@ -111,20 +115,18 @@ export class SdShell {
       const user = this.auth.user();
       if (user) this.visits.load(panelKey(this.product()), user.id);
     });
-    // Marca el apartado al llegar a él; también la ruta inicial cuando la lista ya cargó (CA-10).
-    effect(() => { if (this.visits.ready()) this.markCurrent(); });
-    this.router.events.pipe(filter((e) => e instanceof NavigationEnd), takeUntilDestroyed(inject(DestroyRef)))
-      .subscribe(() => this.markCurrent());
+    // Marca el apartado al llegar a él (CA-10). Va en un effect para correr después de recibir `nav`:
+    // suscribirse directo a NavigationEnd disparaba NG0950 en la navegación inicial.
+    effect(() => {
+      const url = this.url().split(/[?#]/)[0];
+      if (!this.visits.ready()) return;
+      const match = this.paths().find((p) => url === p || url.startsWith(p + '/'));
+      if (match) untracked(() => this.visits.visit(match));
+    });
   }
 
   protected isUnvisited(path: string): boolean {
     return this.visits.ready() && !this.visits.visited().has(path);
-  }
-
-  private markCurrent(): void {
-    const url = this.router.url.split(/[?#]/)[0];
-    const match = this.paths().find((p) => url === p || url.startsWith(p + '/'));
-    if (match) this.visits.visit(match);
   }
 }
 

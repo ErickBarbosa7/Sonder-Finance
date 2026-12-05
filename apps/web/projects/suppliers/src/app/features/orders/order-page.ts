@@ -24,7 +24,7 @@ import { NEXT_ACTION, NOTE_LIMIT, SupplierOrdersApi, missingQuantity } from './o
             <sd-status-badge [status]="o.status" />
           </div>
           <h1 class="mt-1 text-2xl font-semibold tracking-tight text-navy-900">{{ o.purchase_request?.title }}</h1>
-          <p class="mt-1 text-sm text-slate-500">Se necesita el {{ o.purchase_request?.needed_by | sdDate }} · {{ o.payment_terms }}@if (o.delivery_days !== null) { · entrega en {{ o.delivery_days }} días }</p>
+          <p class="mt-1 text-sm text-slate-500">Se necesita el {{ o.purchase_request?.needed_by | sdDate }} · {{ o.payment_terms }}@if (o.delivery_days !== null) { · entrega en {{ o.delivery_days }} {{ o.delivery_days === 1 ? 'día' : 'días' }} }</p>
         }
       </ng-container>
       <ng-container detailActions>
