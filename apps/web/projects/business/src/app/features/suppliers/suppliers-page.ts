@@ -30,7 +30,7 @@ import { SuppliersApi } from './suppliers.api';
         <label class="relative w-full max-w-sm">
           <span class="sr-only">Buscar proveedor</span>
           <svg lucideSearch size="16" class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true"></svg>
-          <input sdInput type="search" class="pl-9" placeholder="Nombre, razón social o ciudad" [value]="q() ?? ''" (input)="draft.set($any($event.target).value)" />
+          <input sdInput type="search" maxlength="100" class="pl-9" placeholder="Nombre, razón social o ciudad" [value]="q() ?? ''" (input)="draft.set($any($event.target).value)" />
         </label>
         <label class="w-full max-w-xs">
           <span class="sr-only">Categoría</span>

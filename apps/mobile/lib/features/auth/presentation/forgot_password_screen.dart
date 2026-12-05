@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sonder_mobile/core/network/api_exception.dart';
 import 'package:sonder_mobile/core/theme/sonder_colors.dart';
+import 'package:sonder_mobile/core/validation/validators.dart';
 import 'package:sonder_mobile/features/auth/data/auth_repository.dart';
 
 class ForgotPasswordScreen extends ConsumerStatefulWidget {
@@ -74,6 +75,8 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
               controller: _email,
               keyboardType: TextInputType.emailAddress,
               autofillHints: const [AutofillHints.email],
+              maxLength: Limits.email,
+              buildCounter: (_, {required currentLength, required isFocused, maxLength}) => null,
               onSubmitted: (_) => _submit(),
               decoration: InputDecoration(
                 labelText: 'Correo electrónico',

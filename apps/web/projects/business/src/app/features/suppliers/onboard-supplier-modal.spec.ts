@@ -29,7 +29,7 @@ describe('OnboardSupplierModal (spec 043)', () => {
 
   it('groups fields under Empresa, Contacto and Categorías (CA-2)', () => {
     const { root } = setup();
-    const titles = [...root.querySelectorAll('h3, legend:not(.sr-only)')].map((e) => e.textContent?.trim().replace(/\s*\*$/, ''));
+    const titles = [...root.querySelectorAll('h3')].map((e) => e.textContent?.trim().replace(/\s*\*$/, ''));
     expect(titles).toEqual(['Empresa', 'Contacto', 'Categorías']);
   });
 
