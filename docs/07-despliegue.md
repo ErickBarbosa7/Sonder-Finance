@@ -1,6 +1,6 @@
 # 07 · Despliegue a producción
 
-Spec: [`035-despliegue`](../specs/035-despliegue/spec.md). Nada de esto se ejecuta solo: cada paso lo hace Erick.
+Spec: [`035-despliegue`](../specs/035-despliegue/spec.md). Nada de esto se ejecuta solo: cada paso lo hace Erick. La publicación de la app móvil en Google Play se rige por [`040-publicacion-play-store`](../specs/040-publicacion-play-store/spec.md) y [`08-publicacion-play-store.md`](08-publicacion-play-store.md).
 
 ## Dónde vive cada pieza
 
@@ -10,7 +10,7 @@ Spec: [`035-despliegue`](../specs/035-despliegue/spec.md). Nada de esto se ejecu
 | Base de datos | PostgreSQL de Render | Se conecta con `DB_URL` |
 | Landing, Business, Suppliers | Netlify, tres sitios | Base directory `apps/web` |
 | Correo | Brevo (SMTP) | Solo variables de entorno |
-| Mobile | APK firmado | Sin tienda de aplicaciones |
+| Mobile | Google Play (AAB) | Ver [`08-publicacion-play-store.md`](08-publicacion-play-store.md) |
 
 ## Orden
 
@@ -60,12 +60,24 @@ Las URLs de producción están en `projects/<app>/src/environments/environment.p
 
 ## 4. Mobile
 
+La app se publica en **Google Play** como Android App Bundle (AAB). El paso a paso completo está en [`08-publicacion-play-store.md`](08-publicacion-play-store.md).
+
 ```
 cd apps/mobile
+flutter build appbundle --release \
+  --dart-define=API_URL=https://sonder-api-kt86.onrender.com/api/v1 \
+  --dart-define=LANDING_URL=https://sonder-live.netlify.app
+```
+
+El AAB queda en `build/app/outputs/bundle/release/app-release.aab`. Requiere `apps/mobile/android/key.properties` con el keystore de producción (no va al repositorio).
+
+Para instalar sin tienda (pruebas), también puedes generar un APK:
+
+```
 flutter build apk --release --dart-define=API_URL=https://sonder-api-kt86.onrender.com/api/v1
 ```
 
-El APK queda en `build/app/outputs/flutter-apk/app-release.apk`. Se instala a mano (hay que permitir orígenes desconocidos). La firma de producción necesita un keystore propio, que no va al repositorio.
+El APK queda en `build/app/outputs/flutter-apk/app-release.apk`. Se instala a mano (hay que permitir orígenes desconocidos).
 
 ## Copias de seguridad y reversa
 
@@ -83,3 +95,7 @@ El APK queda en `build/app/outputs/flutter-apk/app-release.apk`. Se instala a ma
 - [ ] Sin errores de CORS en la consola del navegador.
 - [ ] La base no tiene datos de demostración.
 - [ ] Ninguna URL de producción contiene `localhost`.
+- [ ] `https://<landing>/privacidad` y `https://<landing>/eliminar-cuenta` cargan.
+- [ ] La API recibe `POST /api/v1/account-deletion-requests` y `SUPPORT_EMAIL` está configurado.
+- [ ] El AAB está firmado con el keystore de producción y apunta a la API de producción.
+- [ ] Versión enviada a Google Play (prueba cerrada o producción).
