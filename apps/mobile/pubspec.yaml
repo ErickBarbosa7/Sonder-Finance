@@ -44,6 +44,7 @@ dependencies:
   google_fonts: ^9.0.0
   lucide_icons_flutter: ^4.0.5
   intl: ^0.20.3
+  url_launcher: ^6.3.3
 
   riverpod: any
 dev_dependencies:

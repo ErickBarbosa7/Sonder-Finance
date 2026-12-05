@@ -1,4 +1,4 @@
-package com.sonder.sonder_mobile
+package com.sonder.app
 
 import io.flutter.embedding.android.FlutterActivity
 

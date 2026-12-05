@@ -1,8 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:sonder_mobile/core/network/api_client.dart';
 import 'package:sonder_mobile/core/theme/sonder_colors.dart';
-import 'package:sonder_mobile/features/auth/presentation/auth_controller.dart';
 import 'package:sonder_mobile/core/widgets/confirm_dialog.dart';
+import 'package:sonder_mobile/features/auth/presentation/auth_controller.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 const _roleLabels = {
   'admin': 'Administrador',
@@ -85,6 +87,27 @@ class ProfileScreen extends ConsumerWidget {
               ],
             ),
           ),
+          const SizedBox(height: SonderSpacing.lg),
+          Card(
+            child: Column(
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.privacy_tip_outlined),
+                  title: const Text('Política de privacidad'),
+                  trailing: const Icon(Icons.open_in_new, size: 18),
+                  onTap: () => _openLink(context, '$landingUrl/privacidad'),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.delete_forever_outlined),
+                  title: const Text('Eliminar mi cuenta'),
+                  trailing: const Icon(Icons.open_in_new, size: 18),
+                  onTap: () =>
+                      _openLink(context, '$landingUrl/eliminar-cuenta'),
+                ),
+              ],
+            ),
+          ),
           const SizedBox(height: SonderSpacing.xl),
           OutlinedButton.icon(
             style: OutlinedButton.styleFrom(
@@ -107,5 +130,15 @@ class ProfileScreen extends ConsumerWidget {
       confirmLabel: 'Cerrar sesión',
     );
     if (ok) await ref.read(authControllerProvider.notifier).logout();
+  }
+
+  Future<void> _openLink(BuildContext context, String url) async {
+    final uri = Uri.parse(url);
+    final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    if (!ok && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('No se pudo abrir el enlace. Visita $url')),
+      );
+    }
   }
 }

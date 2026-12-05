@@ -1,0 +1,15 @@
+# Copia este archivo como `key.properties` (en la misma carpeta `android/`)
+# y completa los valores con los de tu keystore de producción.
+# NUNCA subas `key.properties` ni el keystore al repositorio.
+#
+# El keystore se genera una sola vez con:
+#   keytool -genkeypair -v -keystore ~/sonder-upload.jks -keyalg RSA \
+#     -keysize 2048 -validity 10000 -alias sonder
+#
+# Guarda el archivo .jks y estas contraseñas en un lugar seguro.
+# Si se pierden, no podrás publicar actualizaciones de la app.
+
+storeFile=/ruta/absoluta/a/sonder-upload.jks
+storePassword=TU_CONTRASENA_DEL_KEYSTORE
+keyAlias=sonder
+keyPassword=TU_CONTRASENA_DEL_ALIAS
