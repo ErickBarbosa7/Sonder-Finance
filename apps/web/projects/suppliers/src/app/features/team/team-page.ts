@@ -4,7 +4,7 @@ import { HttpClient } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { LucideUserPlus, LucideUsers } from '@lucide/angular';
-import { API_URL, SdButton, SdCard, SdEmptyState, SdField, SdInput, SdModal, SdPageHeader, SdSkeleton, ToastService, toApiError, SdPersonName, SdPhone, personNameValidator, phoneValidator, MESSAGES } from 'ui';
+import { API_URL, SdButton, SdCard, SdEmptyState, SdField, SdInput, SdModal, SdPageHeader, SdSkeleton, ToastService, toApiError, SdPersonName, SdPhone, personNameValidator, phoneValidator, MESSAGES, joinPersonName } from 'ui';
 import { STATE_LABEL, TeamMember, initials, memberActions, memberState } from './team';
 
 /** Spec 023 · CA-1, CA-3: equipo del proveedor. Todas las personas ven lo mismo; aquí se invita y se desactiva. */
@@ -49,9 +49,14 @@ import { STATE_LABEL, TeamMember, initials, memberActions, memberState } from '.
 
     <sd-modal title="Invitar persona" description="Le enviaremos un correo para que cree su contraseña. Entrará a la misma cuenta de tu empresa." [(open)]="inviteOpen">
       <form [formGroup]="form" (ngSubmit)="invite()" class="space-y-4" novalidate id="invite-form">
-        <sd-field label="Nombre" for="m-name" [required]="true" [error]="err('name')">
-          <input sdInput sdPersonName id="m-name" formControlName="name" autocomplete="off" maxlength="120" placeholder="Nombre y apellido" />
-        </sd-field>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <sd-field label="Nombre" for="m-first-name" [required]="true" [error]="err('first_name')">
+            <input sdInput sdPersonName id="m-first-name" formControlName="first_name" maxlength="60" placeholder="Ej. Ana" />
+          </sd-field>
+          <sd-field label="Apellido" for="m-last-name" [required]="true" [error]="err('last_name')">
+            <input sdInput sdPersonName id="m-last-name" formControlName="last_name" maxlength="60" placeholder="Ej. Torres" />
+          </sd-field>
+        </div>
         <sd-field label="Correo" for="m-email" [required]="true" [error]="err('email')">
           <input sdInput id="m-email" type="email" formControlName="email" autocomplete="off" maxlength="160" placeholder="persona@tuempresa.com" />
         </sd-field>
@@ -89,16 +94,17 @@ export class TeamPage {
   protected readonly errors = signal<Record<string, string>>({});
   protected readonly submitted = signal(false);
   protected readonly form = inject(FormBuilder).nonNullable.group({
-    name: ['', [Validators.required, personNameValidator]], email: ['', [Validators.required, Validators.email]], phone: ['', phoneValidator],
+    first_name: ['', [Validators.required, personNameValidator]], last_name: ['', [Validators.required, personNameValidator]], email: ['', [Validators.required, Validators.email]], phone: ['', phoneValidator],
   });
 
-  protected err(field: 'name' | 'email' | 'phone'): string | null {
+  protected err(field: 'first_name' | 'last_name' | 'email' | 'phone'): string | null {
     const server = this.errors()[field];
     if (server) return server;
     if (!this.submitted()) return null;
     const c = this.form.controls[field];
-    if (field === 'name' && c.errors?.['personName']) return MESSAGES.personName;
-    if (field === 'name' && c.invalid) return 'Escribe el nombre de la persona.';
+    if ((field === 'first_name' || field === 'last_name') && c.errors?.['personName']) return MESSAGES.personName;
+    if (field === 'first_name' && c.invalid) return 'Escribe el nombre.';
+    if (field === 'last_name' && c.invalid) return 'Escribe el apellido.';
     if (field === 'phone' && c.invalid) return MESSAGES.phone;
     if (field === 'email' && c.invalid) return 'Escribe un correo válido.';
     return null;
@@ -113,14 +119,16 @@ export class TeamPage {
     this.saving.set(true);
     try {
       const v = this.form.getRawValue();
-      const res = await firstValueFrom(this.http.post<{ message: string }>(`${this.base}/supplier/team`, { name: v.name.trim(), email: v.email.trim(), phone: v.phone.trim() || null }));
+      const res = await firstValueFrom(this.http.post<{ message: string }>(`${this.base}/supplier/team`, { name: joinPersonName(v.first_name, v.last_name), email: v.email.trim(), phone: v.phone.trim() || null }));
       this.toast.success(res.message);
       this.inviteOpen.set(false);
       this.team.reload();
     } catch (e) {
       const err = toApiError(e);
-      this.errors.set(err.fields);
-      if (!Object.keys(err.fields).length) this.toast.error(err.message);
+      const fields = { ...err.fields };
+      if (fields['name'] && !fields['first_name']) fields['first_name'] = fields['name'];
+      this.errors.set(fields);
+      if (!Object.keys(fields).length) this.toast.error(err.message);
     } finally {
       this.saving.set(false);
     }

@@ -71,4 +71,10 @@ Prioridad sugerida: 026 → 021 → 020 → 022 → 024 → 023 (la plantilla pr
 
 Pendientes heredados que se cierran en este entregable: 014 · T6 (estados vacíos pantalla por pantalla) y 017 · T5 (revisión visual del modo oscuro).
 
+### Distribución
+
+| # | Spec | Apps | Estado |
+|---|------|------|--------|
+| 040 | [Publicación en Google Play](040-publicacion-play-store/spec.md) | Mobile, API, Landing | Aprobada |
+
 Plantilla: [`_template/spec.md`](_template/spec.md).

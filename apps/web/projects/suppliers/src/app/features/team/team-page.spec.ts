@@ -29,10 +29,12 @@ describe('TeamPage invite form (spec 031)', () => {
     };
     expect(set('m-phone', '477-123 4567xx99').value).toBe('4771234567');
     expect(root.querySelector('#m-phone')!.getAttribute('maxlength')).toBe('10');
-    expect(root.querySelector('#m-name')!.getAttribute('maxlength')).toBe('120');
+    expect(root.querySelector('#m-first-name')!.getAttribute('maxlength')).toBe('60');
+    expect(root.querySelector('#m-last-name')!.getAttribute('maxlength')).toBe('60');
 
-    set('m-name', 'Ana 2');
-    expect(root.querySelector<HTMLInputElement>('#m-name')!.value).toBe('Ana ');
+    set('m-first-name', 'Ana 2');
+    expect(root.querySelector<HTMLInputElement>('#m-first-name')!.value).toBe('Ana ');
+    set('m-last-name', 'Torres');
     set('m-email', 'ana@prueba.test');
     set('m-phone', '12');
     f.detectChanges();
