@@ -13,6 +13,7 @@
 - Tareas lentas (PDF, correos) en Queue.
 - Calidad: Laravel Pint (PSR-12), Larastan nivel 6+, Pest para pruebas.
 - Pruebas: cada criterio de aceptación de una spec = un test Feature. Test obligatorio de aislamiento entre empresas por recurso.
+- Nada hardcodeado: configuración en `.env`, reglas en constantes/enums, colores en tokens del tema (ver `06-codigo-limpio.md` §10).
 - Seeders con datos demo realistas (constructora, hotel, 3 proveedores).
 
 ## Frontend web (Angular)

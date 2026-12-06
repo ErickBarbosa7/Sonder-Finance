@@ -54,4 +54,5 @@ Equipo: Erick + Claude (agente de IA). Sin más integrantes.
 ## Código
 - Multiempresa: toda consulta operativa se filtra por `company_id` en el backend. Nunca confiar en el frontend.
 - Idioma: interfaz en español (México). Código, tablas, variables y commits en inglés.
+- **Nada hardcodeado**: ni colores, textos de configuración, URLs, correos, tasas, límites ni listas de opciones en el código. Van en tokens del tema (`sonder.css`), `.env`/config, constantes o enumeraciones con nombre, o en la base de datos. Solo usar tokens que existan en el tema.
 - Seguir `docs/05-buenas-practicas.md`, `docs/04-ux-ui.md` y `docs/06-codigo-limpio.md`.
