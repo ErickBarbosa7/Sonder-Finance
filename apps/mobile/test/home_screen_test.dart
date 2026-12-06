@@ -1,6 +1,6 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sonder_mobile/features/home/presentation/home_screen.dart';
 import 'package:sonder_mobile/features/requests/data/requests_repository.dart';
 import 'package:sonder_mobile/features/requests/domain/purchase_request.dart';
@@ -13,7 +13,7 @@ PurchaseRequest _req(int id, String status) => PurchaseRequest(
   status: status,
   neededBy: DateTime(2026, 12, 20),
   totalEstimated: 100,
-  createdAt: DateTime(2026, 12, 1),
+  createdAt: DateTime(2026, 12),
 );
 
 Future<void> _pump(WidgetTester t, List<PurchaseRequest> items) async {

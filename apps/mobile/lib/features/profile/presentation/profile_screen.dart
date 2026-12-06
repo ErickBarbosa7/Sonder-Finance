@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sonder_mobile/core/theme/sonder_colors.dart';
-import 'package:sonder_mobile/features/auth/presentation/auth_controller.dart';
 import 'package:sonder_mobile/core/widgets/confirm_dialog.dart';
+import 'package:sonder_mobile/features/auth/presentation/auth_controller.dart';
 
 const _roleLabels = {
   'admin': 'Administrador',
