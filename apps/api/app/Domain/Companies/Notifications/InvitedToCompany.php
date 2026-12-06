@@ -5,12 +5,19 @@ namespace App\Domain\Companies\Notifications;
 use App\Domain\Companies\Models\Company;
 use App\Models\User;
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-class InvitedToCompany extends Notification
+class InvitedToCompany extends Notification implements ShouldQueue
 {
     use Queueable;
+
+    /** The mail goes through the queue so the request does not wait for SMTP; in-app stays immediate. */
+    public function viaConnections(): array
+    {
+        return ['database' => 'sync'];
+    }
 
     public function __construct(private Company $company, private string $token) {}
 

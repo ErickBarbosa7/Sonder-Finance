@@ -5,13 +5,20 @@ namespace App\Domain\Suppliers\Notifications;
 use App\Domain\Companies\Models\Company;
 use App\Models\User;
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 /** Spec 010 · CA-1: invitation email with a password-setup link (never a password, RN-3). */
-class SupplierOnboarded extends Notification
+class SupplierOnboarded extends Notification implements ShouldQueue
 {
     use Queueable;
+
+    /** The mail goes through the queue so the request does not wait for SMTP; in-app stays immediate. */
+    public function viaConnections(): array
+    {
+        return ['database' => 'sync'];
+    }
 
     /** @param  array{path: string, folio: string, title: string}|null  $rfq  012 · CA-9: invitación que lleva directo a cotizar. */
     public function __construct(public Company $company, public string $token, public ?array $rfq = null) {}

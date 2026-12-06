@@ -12,6 +12,20 @@ services:
     ports: ["8000:8000"]
     depends_on: [postgres, mailpit]
 
+  # Procesa la cola (correos) igual que en producción.
+  queue:
+    build: ./apps/api/docker
+    user: "${UID:-1000}:${GID:-1000}"
+    working_dir: /var/www/api
+    volumes: [./apps/api:/var/www/api]
+    environment:
+      DB_HOST: postgres
+      MAIL_HOST: mailpit
+      HOME: /tmp
+    command: php artisan queue:work --tries=3 --backoff=30 --sleep=1
+    restart: unless-stopped
+    depends_on: [postgres, mailpit]
+
   postgres:
     image: postgres:16-alpine
     environment:
