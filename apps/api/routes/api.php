@@ -72,6 +72,7 @@ Route::prefix('v1')->group(function () {
         Route::post('/rfqs/{rfq}/decline', [SupplierRfqController::class, 'decline'])->whereNumber('rfq');
         Route::get('/notifications', [NotificationController::class, 'index']);
         Route::post('/notifications/read-all', [NotificationController::class, 'readAll']);
+        Route::post('/notifications/read-by-path', [NotificationController::class, 'readByPath']);
         Route::post('/notifications/{id}/read', [NotificationController::class, 'read'])->whereUuid('id');
         Route::get('/purchase-orders', [SupplierOrderController::class, 'index']);
         Route::get('/purchase-orders/{order}', [SupplierOrderController::class, 'show'])->whereNumber('order');
@@ -93,6 +94,7 @@ Route::prefix('v1')->group(function () {
 
         Route::get('/notifications', [NotificationController::class, 'index']);
         Route::post('/notifications/read-all', [NotificationController::class, 'readAll']);
+        Route::post('/notifications/read-by-path', [NotificationController::class, 'readByPath']);
         Route::post('/notifications/{id}/read', [NotificationController::class, 'read'])->whereUuid('id');
 
         Route::get('/purchase-requests', [PurchaseRequestController::class, 'index']);
