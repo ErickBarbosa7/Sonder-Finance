@@ -2,17 +2,17 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { LucideScale } from '@lucide/angular';
-import { SdButton, SdCard, SdDatePipe, SdEmptyState, SdPageHeader, SdSegmented, SdSkeleton, SdStatusBadge, SdTable, SdHelp, onLiveChange, SdListControls, ListFilterState, DEFAULT_LIST_FILTERS, parseListFilters, listFilterParams, listFilterApiParams } from 'ui';
+import { SdButton, SdCard, SdDatePipe, SdEmptyState, SdPageHeader, SdSegmented, SdSkeleton, SdStatusBadge, SdTable, SdHelp, onLiveChange, SdListControls, SdPagination, ListFilterState, DEFAULT_LIST_FILTERS, parseListFilters, listFilterParams, listFilterApiParams } from 'ui';
 import { SourcingApi } from './sourcing.api';
 
 @Component({
   selector: 'app-rfqs-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SdListControls, SdHelp, RouterLink, SdPageHeader, SdSegmented, SdCard, SdTable, SdSkeleton, SdEmptyState, SdButton, SdStatusBadge, SdDatePipe, LucideScale],
+  imports: [SdListControls, SdPagination, SdHelp, RouterLink, SdPageHeader, SdSegmented, SdCard, SdTable, SdSkeleton, SdEmptyState, SdButton, SdStatusBadge, SdDatePipe, LucideScale],
   template: `
     <sd-page-header title="Cotizaciones" description="Solicitudes de cotización enviadas a proveedores. Abre una para comparar propuestas."><sd-help topic="rfqs" /></sd-page-header>
     <div class="mb-4 flex flex-wrap items-center gap-3">
-      <sd-segmented [options]="filters" [value]="estado() ?? ''" (valueChange)="router.navigate([], { queryParams: { estado: $event || null }, queryParamsHandling: 'merge' })" />
+      <sd-segmented [options]="filters" [value]="estado() ?? ''" (valueChange)="router.navigate([], { queryParams: { estado: $event || null, pagina: null }, queryParamsHandling: 'merge' })" />
       <sd-list-controls [state]="filterState()" (stateChange)="setFilters($event)" />
     </div>
 
@@ -52,26 +52,32 @@ import { SourcingApi } from './sourcing.api';
             </tbody>
           </table>
         </div>
+        @if (meta(); as m) {
+          <sd-pagination [page]="m.current_page" [total]="m.total" [perPage]="m.per_page" label="cotizaciones" (pageChange)="go($event)" />
+        }
       }
     </sd-card>
   `,
 })
 export class RfqsPage {
   readonly estado = input<string>();
+  readonly pagina = input<string>();
   readonly orden = input<string>();
   readonly fecha = input<string>();
   readonly desde = input<string>();
   readonly hasta = input<string>();
   protected readonly filterState = computed(() => parseListFilters({ orden: this.orden(), fecha: this.fecha(), desde: this.desde(), hasta: this.hasta() }));
   protected readonly hasListFilters = computed(() => this.filterState().sort !== 'recent' || !!this.filterState().range);
-  protected setFilters(s: ListFilterState) { void this.router.navigate([], { queryParams: listFilterParams(s), queryParamsHandling: 'merge' }); }
+  protected setFilters(s: ListFilterState) { void this.router.navigate([], { queryParams: { ...listFilterParams(s), pagina: null }, queryParamsHandling: 'merge' }); }
+  protected go(page: number) { void this.router.navigate([], { queryParams: { pagina: page > 1 ? page : null }, queryParamsHandling: 'merge' }); }
   protected readonly clearState = DEFAULT_LIST_FILTERS;
   protected readonly router = inject(Router);
   private readonly api = inject(SourcingApi);
   protected readonly filters = [
     { value: '', label: 'Todas' }, { value: 'open', label: 'Abiertas' }, { value: 'awarded', label: 'Adjudicadas' }, { value: 'cancelled', label: 'Canceladas' },
   ];
-  protected readonly list = rxResource({ params: () => ({ status: this.estado() ?? '', extra: listFilterApiParams(this.filterState()) }), stream: ({ params }) => this.api.list(params.status, params.extra) });
+  protected readonly list = rxResource({ params: () => ({ status: this.estado() ?? '', extra: listFilterApiParams(this.filterState()), page: Number(this.pagina() ?? 1) || 1 }), stream: ({ params }) => this.api.list(params.status, params.extra, params.page) });
+  protected readonly meta = computed(() => this.list.value()?.meta);
   /** Spec 039: se actualiza con avisos nuevos. */
   private readonly live = onLiveChange(['quotation_', 'request_approved'], () => this.list.reload());
   protected readonly rows = computed(() => this.list.value()?.data ?? []);

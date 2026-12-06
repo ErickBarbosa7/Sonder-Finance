@@ -64,8 +64,8 @@ export class SourcingApi {
   private readonly http = inject(HttpClient);
   private readonly base = inject(API_URL);
 
-  list(status?: string, extra: Record<string, string> = {}) {
-    return this.http.get<{ data: Rfq[] }>(`${this.base}/rfqs`, { params: { ...(status ? { status } : {}), ...extra } });
+  list(status?: string, extra: Record<string, string> = {}, page = 1) {
+    return this.http.get<{ data: Rfq[]; meta?: { current_page: number; last_page: number; total: number; per_page: number } }>(`${this.base}/rfqs`, { params: { ...(status ? { status } : {}), ...extra, page } });
   }
   comparison(id: number) { return this.http.get<{ data: Comparison }>(`${this.base}/rfqs/${id}/comparison`); }
   create(payload: { purchase_request_id: number; due_at: string; notes?: string; supplier_ids: number[] }) {
