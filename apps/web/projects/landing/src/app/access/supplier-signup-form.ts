@@ -5,7 +5,7 @@ import { firstValueFrom, map } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { AccessView, handoffUrl } from './access-state';
 import { AccountFields } from './signup-parts';
-import { addCustomCategory } from 'ui';
+import { addCustomCategory, joinPersonName } from 'ui';
 import { Errors, MAX_CATEGORIES, accountErrors, categoryErrors, stepOfError, supplierBusinessErrors } from './signup-rules';
 import { StepBar } from './step-bar';
 import { TextField } from './text-field';
@@ -26,8 +26,8 @@ interface Category { value: string; label: string }
     <form (submit)="next($event)" novalidate>
       @switch (step()) {
         @case (0) {
-          <app-account-fields [(name)]="name" [(email)]="email" [(password)]="password" [(confirm)]="confirm"
-            [errors]="{ name: errors()['user.name'], email: errors()['user.email'], password: errors()['user.password'] }" />
+          <app-account-fields [(firstName)]="firstName" [(lastName)]="lastName" [(email)]="email" [(password)]="password" [(confirm)]="confirm"
+            [errors]="{ first_name: errors()['user.first_name'], last_name: errors()['user.last_name'], email: errors()['user.email'], password: errors()['user.password'] }" />
           @if (errors()['user.email']?.includes('Inicia sesión')) {
             <p class="mt-2 text-xs"><button type="button" class="font-medium underline sd-link" style="color: var(--as-accent);" (click)="go.emit('entrar')">Entrar a tu cuenta</button></p>
           }
@@ -98,7 +98,8 @@ export class SupplierSignupForm {
   protected readonly steps = STEPS;
   protected readonly max = MAX_CATEGORIES;
   protected readonly step = signal(0);
-  protected readonly name = signal('');
+  protected readonly firstName = signal('');
+  protected readonly lastName = signal('');
   protected readonly email = signal('');
   protected readonly password = signal('');
   protected readonly confirm = signal('');
@@ -132,7 +133,7 @@ export class SupplierSignupForm {
   }
 
   private validate(step: number): Errors {
-    if (step === 0) return accountErrors({ name: this.name(), email: this.email(), password: this.password(), confirm: this.confirm() }, 'user');
+    if (step === 0) return accountErrors({ firstName: this.firstName(), lastName: this.lastName(), email: this.email(), password: this.password(), confirm: this.confirm() }, 'user');
     if (step === 1) return supplierBusinessErrors({ name: this.bizName(), legal_name: this.legalName(), rfc: this.rfc(), email: this.salesEmail(), phone: this.phone() });
     return categoryErrors(this.selected());
   }
@@ -151,7 +152,7 @@ export class SupplierSignupForm {
     this.loading.set(true);
     try {
       const res = await firstValueFrom(this.http.post<{ token: string }>(`${environment.apiUrl}/supplier/register`, {
-        user: { name: this.name().trim(), email: this.email().trim(), password: this.password(), password_confirmation: this.confirm() },
+        user: { name: joinPersonName(this.firstName(), this.lastName()), email: this.email().trim(), password: this.password(), password_confirmation: this.confirm() },
         supplier: {
           name: this.bizName().trim(), legal_name: this.legalName().trim(), rfc: this.rfc().trim().toUpperCase(), email: this.salesEmail().trim(),
           phone: this.phone().trim(), city: this.city().trim() || null, categories: this.selected(),
@@ -161,6 +162,7 @@ export class SupplierSignupForm {
     } catch (e) {
       if (e instanceof HttpErrorResponse && e.status === 422) {
         const server = Object.fromEntries(Object.entries((e.error?.errors ?? {}) as Record<string, string[]>).map(([k, v]) => [k, v[0] ?? '']));
+        if (server['user.name'] && !server['user.first_name']) server['user.first_name'] = server['user.name'];
         this.errors.set(server);
         this.step.set(stepOfError(Object.keys(server), { user: 0, 'supplier.categories': 2, supplier: 1 }));
       } else if (e instanceof HttpErrorResponse && e.status === 429) {

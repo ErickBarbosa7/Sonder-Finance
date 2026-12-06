@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { LucideMonitor, LucideMoon, LucideRotateCcw, LucideSun } from '@lucide/angular';
 import { AuthStore } from '../auth/auth.store';
+import { LANDING_URL } from '../auth/handoff';
 import { ROLE_LABELS } from '../auth/auth.models';
 import { SdPageHeader } from '../layout/page-header';
 import { HelpStore } from '../help/help';
@@ -72,10 +73,10 @@ import { PreferencesStore, TextSize, ThemePref } from './preferences';
         <!-- Vista previa (CA-6) -->
         <section aria-label="Vista previa" class="rounded-[var(--radius-card)] border border-slate-200 bg-white p-5">
           <p class="text-xs font-medium text-slate-500">Vista previa</p>
-          <p class="mt-2 text-lg font-semibold text-navy-900">Toallas para temporada alta</p>
-          <p class="mt-1 text-sm text-slate-600">Blancos del Centro es la más barata: <span class="tabular font-semibold text-success-700">$27,000.00</span></p>
+          <p class="mt-2 text-lg font-semibold text-navy-900">Ejemplo: así se verá el texto</p>
+          <p class="mt-1 text-sm text-slate-600">El proveedor con el mejor precio aparece resaltado: <span class="tabular font-semibold text-success-700">$1,250.00</span></p>
           <div class="mt-3 h-3 rounded-sm bg-slate-100"><div class="h-full w-3/4 rounded-sm bg-success-600"></div></div>
-          <button type="button" class="mt-4 inline-flex h-9 items-center rounded-lg bg-primary-600 px-3 text-sm font-semibold text-white">Elegir</button>
+          <button type="button" class="mt-4 inline-flex h-9 items-center rounded-lg bg-primary-600 px-3 text-sm font-semibold text-white">Botón de ejemplo</button>
         </section>
 
         <!-- Cuenta (CA-7) -->
@@ -87,6 +88,9 @@ import { PreferencesStore, TextSize, ThemePref } from './preferences';
             <div><dt class="text-slate-500">{{ auth.user()?.supplier ? 'Proveedor' : 'Empresa' }}</dt><dd class="font-medium text-slate-800">{{ auth.user()?.supplier?.name ?? auth.company()?.name }}</dd></div>
             @if (roles()) { <div><dt class="text-slate-500">Rol</dt><dd class="font-medium text-slate-800">{{ roles() }}</dd></div> }
           </dl>
+          @if (deleteUrl(); as url) {
+            <a [href]="url" target="_blank" rel="noopener" class="mt-4 inline-block text-sm font-medium text-danger-600 underline hover:text-danger-700">Eliminar mi cuenta</a>
+          }
         </section>
       </aside>
     </div>
@@ -95,6 +99,9 @@ import { PreferencesStore, TextSize, ThemePref } from './preferences';
 export class SdSettingsPage {
   protected readonly store = inject(PreferencesStore);
   protected readonly auth = inject(AuthStore);
+  private readonly landing = inject(LANDING_URL);
+  /** Spec 040 · CA-12: la baja se pide en la página pública de la landing. */
+  protected readonly deleteUrl = computed(() => (this.landing ? `${this.landing.replace(/\/$/, '')}/eliminar-cuenta` : null));
   private readonly help = inject(HelpStore);
   private readonly toast = inject(ToastService);
   protected readonly prefs = this.store.prefs;

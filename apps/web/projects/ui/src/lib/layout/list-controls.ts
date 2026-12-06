@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { LucideX } from '@lucide/angular';
 import { SdInput } from '../components/field';
+import { SdSelect, SelectOption } from '../components/select';
 
 /** Spec 044: opciones de orden comunes a todas las listas. */
 export type ListSort = 'recent' | 'oldest' | 'name_asc' | 'name_desc' | 'amount_desc' | 'amount_asc';
@@ -107,23 +109,18 @@ export function applyListFilters<T>(
 @Component({
   selector: 'sd-list-controls',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SdInput, LucideX],
+  imports: [SdInput, SdSelect, FormsModule, LucideX],
   host: { class: 'contents' },
   template: `
     <div class="flex flex-wrap items-center gap-2">
       <label class="flex items-center gap-2 text-sm text-slate-600">
         <span>Ordenar</span>
-        <select sdInput class="!w-auto !py-2 pr-8" (change)="set({ sort: $any($event.target).value })">
-          @for (o of sortOptions(); track o) { <option [value]="o" [selected]="o === state().sort">{{ labels[o] }}</option> }
-        </select>
+        <sd-select class="w-52" [options]="sortSelect()" [ngModel]="state().sort" (ngModelChange)="set({ sort: $event })" />
       </label>
       @if (withDate()) {
         <label class="flex items-center gap-2 text-sm text-slate-600">
           <span>Fecha</span>
-          <select sdInput class="!w-auto !py-2 pr-8" (change)="set({ range: $any($event.target).value })">
-            <option value="" [selected]="!state().range">Cualquiera</option>
-            @for (r of ranges; track r[0]) { <option [value]="r[0]" [selected]="r[0] === state().range">{{ r[1] }}</option> }
-          </select>
+          <sd-select class="w-48" [options]="rangeSelect" [ngModel]="state().range" (ngModelChange)="set({ range: $event ?? '' })" />
         </label>
         @if (state().range === 'custom') {
           <label class="flex items-center gap-2 text-sm text-slate-600"><span>Desde</span>
@@ -159,6 +156,11 @@ export class SdListControls {
 
   protected readonly labels = SORT_LABELS;
   protected readonly ranges = Object.entries(RANGE_LABELS) as [DateRange, string][];
+  protected readonly rangeSelect: SelectOption[] = [
+    { value: '', label: 'Cualquiera' },
+    ...this.ranges.map(([value, label]) => ({ value, label })),
+  ];
+  protected readonly sortSelect = computed<SelectOption[]>(() => this.sortOptions().map((o) => ({ value: o, label: SORT_LABELS[o] })));
 
   protected readonly chips = computed(() => {
     const s = this.state();

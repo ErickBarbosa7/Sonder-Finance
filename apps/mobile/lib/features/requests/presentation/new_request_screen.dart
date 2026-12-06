@@ -338,6 +338,13 @@ class _ItemCard extends StatelessWidget {
                 Expanded(
                   child: DropdownButtonFormField<String>(
                     initialValue: item.unit,
+                    borderRadius: BorderRadius.circular(12),
+                    dropdownColor: Colors.white,
+                    elevation: 3,
+                    icon: const Icon(
+                      Icons.keyboard_arrow_down_rounded,
+                      color: SonderColors.gray500,
+                    ),
                     decoration: const InputDecoration(labelText: 'Unidad'),
                     items: [
                       for (final u in commonUnits)

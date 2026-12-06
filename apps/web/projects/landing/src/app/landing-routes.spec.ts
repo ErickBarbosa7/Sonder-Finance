@@ -42,4 +42,20 @@ describe('landing routes open the access modal (spec 029 · CA-9)', () => {
     const el = await visit('/');
     expect(el.querySelector('dialog')?.hasAttribute('open')).toBe(false);
   });
+
+  it('/privacidad muestra el aviso de privacidad (spec 040 · CA-7)', async () => {
+    const el = await visit('/privacidad');
+    expect(el.textContent).toContain('Política de privacidad');
+    expect(el.textContent).toContain('Qué datos recabamos');
+  });
+
+  it('/eliminar-cuenta muestra el formulario de baja (spec 040 · CA-8)', async () => {
+    const el = await visit('/eliminar-cuenta');
+    expect(el.textContent).toContain('Eliminar mi cuenta');
+    expect(el.querySelector('form')).not.toBeNull();
+    expect(el.querySelector('input#email')).not.toBeNull();
+    expect(el.textContent).toContain('Cómo solicitar la eliminación');
+    expect(el.textContent).toContain('Qué datos eliminamos');
+    expect(el.textContent).toContain('Qué datos conservamos');
+  });
 });
