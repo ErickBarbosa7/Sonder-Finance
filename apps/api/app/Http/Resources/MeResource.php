@@ -19,6 +19,7 @@ class MeResource extends JsonResource
             'name' => $this->name,
             'email' => $this->email,
             'phone' => $this->phone,
+            'must_change_password' => (bool) $this->must_change_password,
             'type' => $this->type->value,
             'supplier' => ($supplier = $this->supplier()) ? ['id' => $supplier->id, 'name' => $supplier->name] : null,
             'companies' => $this->activeCompanies()->map(fn (Company $company) => [

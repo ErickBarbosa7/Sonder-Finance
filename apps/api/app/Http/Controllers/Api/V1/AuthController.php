@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Domain\Auth\Enums\UserType;
 use App\Domain\Auth\Enums\ClientApp;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Auth\ChangePasswordRequest;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Requests\Auth\ResetPasswordRequest;
 use App\Domain\Companies\Actions\RegisterCompany;
@@ -58,6 +59,17 @@ class AuthController extends Controller
         $request->user()->currentAccessToken()->delete();
 
         return response()->noContent();
+    }
+
+    /** Spec 047 · CA-3: quien entró con contraseña temporal crea la suya. */
+    public function changePassword(ChangePasswordRequest $request): JsonResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+        $user->forceFill(['password' => $request->string('password')->toString(), 'must_change_password' => false])->save();
+        $user->tokens()->where('id', '!=', $user->currentAccessToken()->id)->delete();
+
+        return response()->json(['user' => new MeResource($user->refresh())]);
     }
 
     public function forgotPassword(Request $request): JsonResponse
