@@ -83,6 +83,12 @@ export class AuthStore {
     }
   }
 
+  /** Spec 047 · CA-3: reemplaza la contraseña temporal que dio el admin. */
+  async changePassword(payload: { current_password: string; password: string; password_confirmation: string }): Promise<void> {
+    const res = await firstValueFrom(this.http.post<{ user: Me }>(`${this.base}/auth/change-password`, payload));
+    this.user.set(res.user);
+  }
+
   forgotPassword(email: string) {
     return firstValueFrom(this.http.post<{ message: string }>(`${this.base}/auth/forgot-password`, { email }));
   }

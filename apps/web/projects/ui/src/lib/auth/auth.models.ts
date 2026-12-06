@@ -13,6 +13,7 @@ export interface Me {
   name: string;
   email: string;
   phone: string | null;
+  must_change_password?: boolean;
   type: 'company' | 'supplier';
   supplier: { id: number; name: string } | null;
   companies: CompanyMembership[];

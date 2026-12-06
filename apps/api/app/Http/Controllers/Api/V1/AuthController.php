@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Domain\Auth\Enums\UserType;
 use App\Domain\Auth\Enums\ClientApp;
+use App\Domain\Auth\Enums\UserType;
+use App\Domain\Companies\Actions\RegisterCompany;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\ChangePasswordRequest;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Requests\Auth\ResetPasswordRequest;
-use App\Domain\Companies\Actions\RegisterCompany;
 use App\Http\Requests\Companies\RegisterCompanyRequest;
 use App\Http\Resources\MeResource;
 use App\Models\User;
