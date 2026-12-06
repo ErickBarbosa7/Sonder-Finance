@@ -8,8 +8,8 @@ import { LiveUpdates } from '../live/live-updates';
 import { AppNotificationItem, NotificationsApi, UnreadMeta } from './notifications.api';
 
 /** Texto del contador: "9+" a partir de 10. */
-export function unreadBadge(n: number): string | null {
-  if (n <= 0) return null;
+export function unreadBadge(n: number | null | undefined): string | null {
+  if (typeof n !== 'number' || !Number.isFinite(n) || n <= 0) return null;
   return n > 9 ? '9+' : String(n);
 }
 
@@ -165,9 +165,10 @@ export class SdNotificationBell implements OnInit {
     this.pending.update((l) => l.filter((x) => x.id !== id));
   }
 
-  private apply(meta: { unread: number; unread_action: number }) {
-    this.unread.set(meta.unread);
-    this.unreadAction.set(meta.unread_action);
+  /** Una respuesta sin contadores (API anterior o incompleta) cuenta como cero, nunca como "undefined". */
+  private apply(meta: Partial<UnreadMeta> | null | undefined) {
+    this.unread.set(meta?.unread ?? 0);
+    this.unreadAction.set(meta?.unread_action ?? 0);
   }
 
   /** Solo consulta si pudo haber algo que marcar; el servidor decide por la ruta. */
