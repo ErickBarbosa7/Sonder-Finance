@@ -82,7 +82,7 @@ Pendientes heredados que se cierran en este entregable: 014 · T6 (estados vací
 | 045 | [Despliegue móvil web](045-despliegue-movil-web/spec.md) | Mobile, repo | Aprobada |
 | 046 | [Compra directa sin proveedores registrados](046-compra-directa-sin-proveedores/spec.md) | Business, API | Hecha |
 | 047 | [Acceso de usuarios sin depender del correo](047-acceso-usuarios-sin-correo/spec.md) | Business, API, Landing | Hecha |
-| 048 | [Organizar notificaciones](048-organizar-notificaciones/spec.md) | API, ui, Business, Suppliers | Aprobada |
+| 048 | [Organizar notificaciones](048-organizar-notificaciones/spec.md) | API, ui, Business, Suppliers | Hecha |
 | 049 | [Selector de fechas reutilizable](049-selector-de-fechas/spec.md) | Business, Suppliers, UI | Aprobada |
 
 ### Distribución

@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { authGuard, landingRedirect, passwordChangeGuard } from 'ui';
 import { roleGuard } from './core/access';
+import { SdNotificationsPage } from 'ui';
 
 export const routes: Routes = [
   { path: 'entrar', title: 'Entrando · Sonder', loadComponent: () => import('./core/auth-pages').then((m) => m.HandoffPage) },
@@ -19,6 +20,7 @@ export const routes: Routes = [
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'inicio' },
       { path: 'configuracion', title: 'Configuración · Sonder', loadComponent: () => import('./features/settings/configuration-page').then((m) => m.ConfigurationPage) },
+      { path: 'notificaciones', title: 'Notificaciones · Sonder', component: SdNotificationsPage },
       { path: 'inicio', title: 'Inicio · Sonder', loadComponent: () => import('./features/home/home').then((m) => m.Home) },
       { path: 'solicitudes', title: 'Solicitudes · Sonder', loadComponent: () => import('./features/requests/requests-page').then((m) => m.RequestsPage) },
       { path: 'solicitudes/nueva', title: 'Nueva solicitud · Sonder', loadComponent: () => import('./features/requests/new-request-page').then((m) => m.NewRequestPage) },

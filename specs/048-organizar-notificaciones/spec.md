@@ -1,6 +1,6 @@
 # 048 · Organizar notificaciones
 
-**Estado:** Aprobada (2026-12-06) · **Apps:** API, ui, Business, Suppliers · **Depende de:** 007, 039
+**Estado:** Hecha (aprobada 2026-12-06) · **Apps:** API, ui, Business, Suppliers · **Depende de:** 007, 039
 
 ## Objetivo
 Con mucho uso, la campana (007) mezcla todo en una lista de 30 y las viejas se pierden. Las que piden una acción deben distinguirse de las informativas, haber una página para ver todas y limpiarse solas.

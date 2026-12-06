@@ -17,4 +17,7 @@ php artisan storage:link >/dev/null 2>&1 || true
 # Se reinicia solo si termina (por ejemplo, al llegar a --max-time).
 ( while true; do php artisan queue:work --tries=3 --backoff=30 --max-time=3600 --sleep=3 || true; sleep 2; done ) &
 
+# Tareas programadas (por ejemplo, la purga de notificaciones leídas): se revisan cada minuto.
+( while true; do php artisan schedule:run >/dev/null 2>&1 || true; sleep 60; done ) &
+
 exec "$@"

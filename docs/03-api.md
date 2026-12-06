@@ -87,4 +87,4 @@ Base: `/api/v1`. JSON. Auth: `Authorization: Bearer <token>` (Sanctum). Empresa 
 | POST | `/supplier/purchase-orders/{id}/accept` · `/status` |
 
 ### Notificaciones
-`GET /notifications` · `POST /notifications/{id}/read` · `POST /notifications/read-all` · `POST /devices` (token FCM, opcional)
+`GET /notifications` (filtros `group=action|info`, `status=unread|read`, `page`, `per_page`; `meta.unread_action` cuenta solo las que piden acción) · `POST /notifications/{id}/read` · `POST /notifications/read-all` · `POST /notifications/read-by-path` (marca leídas las de una ruta) · `POST /devices` (token FCM, opcional)
