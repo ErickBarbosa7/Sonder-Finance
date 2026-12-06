@@ -313,6 +313,8 @@ function money(value: number): string {
         <nav aria-label="Accesos" class="flex flex-wrap gap-6 text-sm" style="color: var(--as-text-secondary);">
           <button type="button" (click)="open('entrar', 'business')" class="transition-colors sd-link" style="color: var(--as-text-secondary);">Iniciar sesión</button>
           <button type="button" (click)="open('crear', 'suppliers')" class="transition-colors sd-link" style="color: var(--as-text-secondary);">Crear cuenta de proveedor</button>
+          <a routerLink="/privacidad" class="transition-colors sd-link" style="color: var(--as-text-secondary);">Privacidad</a>
+          <a routerLink="/eliminar-cuenta" class="transition-colors sd-link" style="color: var(--as-text-secondary);">Eliminar cuenta</a>
         </nav>
         <p class="w-full text-xs" style="color: var(--as-text-secondary);">© {{ year }} Sonder</p>
       </div>

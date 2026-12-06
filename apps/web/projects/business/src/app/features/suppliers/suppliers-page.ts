@@ -63,8 +63,10 @@ import { SuppliersApi } from './suppliers.api';
         } @else if (tab() === 'mine') {
           <sd-empty-state title="Aún no tienes proveedores" description="Agrega a los proveedores con los que ya trabajas o búscalos en el directorio de Sonder.">
             <svg emptyIcon lucideBuilding2 size="22"></svg>
-            @if (canInvite()) { <button sdButton (click)="openOnboard()">Nuevo proveedor</button> }
-            <button sdButton variant="secondary" (click)="go({ vista: 'directory' })">Explorar directorio</button>
+            <div class="flex flex-wrap items-center justify-center gap-3">
+              @if (canInvite()) { <button sdButton (click)="openOnboard()">Nuevo proveedor</button> }
+              <button sdButton variant="secondary" (click)="go({ vista: 'directory' })">Explorar directorio</button>
+            </div>
           </sd-empty-state>
         } @else {
           <sd-empty-state title="Sin resultados" description="Prueba con otra búsqueda o categoría."><svg emptyIcon lucideSearch size="22"></svg></sd-empty-state>

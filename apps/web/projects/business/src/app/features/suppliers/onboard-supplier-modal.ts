@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, input, model, output, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
-import { Category, RFC_PATTERN, SupplierProfile, SdButton, SdCategoryPicker, SdField, SdInput, SdModal, ToastService, toApiError, SdRfc, SdPersonName, SdPhone, PERSON_NAME_PATTERN, PHONE_PATTERN, MESSAGES } from 'ui';
+import { Category, RFC_PATTERN, SupplierProfile, SdButton, SdCategoryPicker, SdField, SdInput, SdModal, ToastService, toApiError, SdRfc, SdPersonName, SdPhone, PERSON_NAME_PATTERN, PHONE_PATTERN, MESSAGES, joinPersonName, splitPersonName } from 'ui';
 import { SuppliersApi } from './suppliers.api';
 
 /** Spec 010 · CA-1: la empresa da de alta a un proveedor y lo invita por correo. */
@@ -56,8 +56,11 @@ import { SuppliersApi } from './suppliers.api';
         <section aria-labelledby="sec-contact" class="border-t border-slate-200 pt-5">
           <h3 id="sec-contact" class="mb-3 text-sm font-semibold text-navy-900">Contacto</h3>
           <div class="grid gap-4 sm:grid-cols-2">
-            <sd-field label="Nombre" for="s-contact" [required]="!offline()" [optional]="offline()" [error]="err('contact_name')">
-              <input sdInput sdPersonName id="s-contact" formControlName="contact_name" autocomplete="off" maxlength="120" />
+            <sd-field label="Nombre" for="s-contact-first" [required]="!offline()" [optional]="offline()" [error]="err('contact_first_name')">
+              <input sdInput sdPersonName id="s-contact-first" formControlName="contact_first_name" autocomplete="off" maxlength="60" />
+            </sd-field>
+            <sd-field label="Apellido" for="s-contact-last" [required]="!offline()" [optional]="offline()" [error]="err('contact_last_name')">
+              <input sdInput sdPersonName id="s-contact-last" formControlName="contact_last_name" autocomplete="off" maxlength="60" />
             </sd-field>
             <sd-field label="Correo" for="s-email" [required]="!offline()" [optional]="offline()" [error]="err('email')">
               <input sdInput id="s-email" type="email" formControlName="email" autocomplete="off" maxlength="160" />
@@ -96,7 +99,8 @@ export class OnboardSupplierModal {
     name: ['', Validators.required],
     legal_name: ['', Validators.required],
     rfc: ['', [Validators.required, Validators.pattern(RFC_PATTERN)]],
-    contact_name: ['', Validators.required],
+    contact_first_name: ['', Validators.required],
+    contact_last_name: ['', Validators.required],
     email: ['', [Validators.required, Validators.email]],
     phone: [''],
     city: [''],
@@ -120,8 +124,9 @@ export class OnboardSupplierModal {
   load(s: SupplierProfile) {
     this.reset();
     this.editing.set(s);
+    const contact = splitPersonName(s.contact_name ?? '');
     this.form.setValue({
-      name: s.name, legal_name: s.legal_name, rfc: s.rfc ?? '', contact_name: s.contact_name ?? '',
+      name: s.name, legal_name: s.legal_name, rfc: s.rfc ?? '', contact_first_name: contact.firstName, contact_last_name: contact.lastName,
       email: s.email ?? '', phone: s.phone ?? '', city: s.city ?? '',
     });
     this.selected.set(s.categories.map((c) => c.value));
@@ -137,9 +142,11 @@ export class OnboardSupplierModal {
     if (!v.legal_name.trim()) local['legal_name'] = 'Escribe la razón social.';
     if (c.rfc.invalid) local['rfc'] = 'El RFC no tiene un formato válido.';
     const offline = this.offline();
-    if (!offline && !v.contact_name.trim()) local['contact_name'] = 'Escribe el nombre del contacto.';
+    const contactName = joinPersonName(v.contact_first_name, v.contact_last_name);
+    if (!offline && !v.contact_first_name.trim()) local['contact_first_name'] = 'Escribe el nombre del contacto.';
+    if (!offline && !v.contact_last_name.trim()) local['contact_last_name'] = 'Escribe el apellido del contacto.';
     if ((!offline || v.email) && c.email.invalid) local['email'] = 'Escribe un correo válido.';
-    if (v.contact_name.trim() && !PERSON_NAME_PATTERN.test(v.contact_name.trim())) local['contact_name'] = MESSAGES.personName;
+    if (contactName && !PERSON_NAME_PATTERN.test(contactName)) local['contact_first_name'] = MESSAGES.personName;
     if (v.phone.trim() && !PHONE_PATTERN.test(v.phone.trim())) local['phone'] = MESSAGES.phone;
     if (this.selected().length === 0) local['categories'] = 'Elige al menos una categoría.';
     this.errors.set(local);
@@ -147,9 +154,10 @@ export class OnboardSupplierModal {
 
     this.saving.set(true);
     try {
+      const { contact_first_name, contact_last_name, ...rest } = v;
       const body = {
-        ...v, rfc: v.rfc.toUpperCase(), phone: v.phone || null, city: v.city || null, categories: this.selected(),
-        email: v.email || null, contact_name: v.contact_name || null, no_access: this.noAccess(),
+        ...rest, rfc: v.rfc.toUpperCase(), phone: v.phone || null, city: v.city || null, categories: this.selected(),
+        email: v.email || null, contact_name: joinPersonName(contact_first_name, contact_last_name) || null, no_access: this.noAccess(),
       };
       const current = this.editing();
       const res = await firstValueFrom(current ? this.api.update(current.id, body) : this.api.onboard(body));
@@ -158,9 +166,11 @@ export class OnboardSupplierModal {
       this.saved.emit();
     } catch (e) {
       const err = toApiError(e);
-      this.errors.set(err.fields);
+      const fields = { ...err.fields };
+      if (fields['contact_name'] && !fields['contact_first_name']) fields['contact_first_name'] = fields['contact_name'];
+      this.errors.set(fields);
       this.focusFirstError();
-      if (!Object.keys(err.fields).length) this.toast.error(err.message);
+      if (!Object.keys(fields).length) this.toast.error(err.message);
     } finally {
       this.saving.set(false);
     }
@@ -169,7 +179,7 @@ export class OnboardSupplierModal {
   /** Spec 043 · CA-6: lleva el foco al primer campo con error, en el orden del formulario. */
   private focusFirstError() {
     const order: [string, string][] = [['name', 's-name'], ['legal_name', 's-legal'], ['rfc', 's-rfc'], ['city', 's-city'],
-      ['contact_name', 's-contact'], ['email', 's-email'], ['phone', 's-phone']];
+      ['contact_first_name', 's-contact-first'], ['contact_last_name', 's-contact-last'], ['email', 's-email'], ['phone', 's-phone']];
     const hit = order.find(([f]) => this.err(f));
     queueMicrotask(() => this.host.nativeElement.ownerDocument.getElementById(hit ? hit[1] : '')?.focus());
   }

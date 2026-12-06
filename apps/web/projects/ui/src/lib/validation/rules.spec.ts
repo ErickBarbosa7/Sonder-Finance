@@ -1,5 +1,5 @@
 import { FormControl } from '@angular/forms';
-import { cleanMoney, cleanPersonName, cleanRfc, firstError, moneyValidator, onlyDigits, personNameValidator, phoneValidator, rfcValidator, MAX_UNIT_PRICE } from './rules';
+import { cleanMoney, cleanPersonName, cleanRfc, firstError, joinPersonName, moneyValidator, onlyDigits, personNameValidator, phoneValidator, rfcValidator, splitPersonName, MAX_UNIT_PRICE } from './rules';
 
 const run = (v: (c: FormControl) => unknown, value: string) => v(new FormControl(value));
 
@@ -29,6 +29,15 @@ describe('validation rules (spec 031)', () => {
     expect(cleanRfc('bdc-160404 tt1')).toBe('BDC160404TT1');
     expect(cleanMoney('1,234.567.8')).toBe('1.23');
     expect(cleanMoney('12.345')).toBe('12.34');
+  });
+  it('joins and splits first and last names', () => {
+    expect(joinPersonName(' Ana ', 'Torres ')).toBe('Ana Torres');
+    expect(joinPersonName('Ana', '')).toBe('Ana');
+    expect(joinPersonName('', '')).toBe('');
+    expect(splitPersonName('Ana Torres')).toEqual({ firstName: 'Ana', lastName: 'Torres' });
+    expect(splitPersonName('María José de la Cruz')).toEqual({ firstName: 'María José de la', lastName: 'Cruz' });
+    expect(splitPersonName('Ana')).toEqual({ firstName: 'Ana', lastName: '' });
+    expect(splitPersonName('')).toEqual({ firstName: '', lastName: '' });
   });
   it('firstError shows only after touch', () => {
     const c = new FormControl('abc', phoneValidator);

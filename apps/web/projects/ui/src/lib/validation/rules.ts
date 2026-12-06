@@ -47,6 +47,19 @@ export function cleanPersonName(value: string): string {
   return value.replace(/[^\p{L}\p{M}\s.'’-]/gu, '');
 }
 
+/** Une nombre y apellido en el `name` único que guarda la API. */
+export function joinPersonName(firstName: string, lastName: string): string {
+  return [firstName.trim(), lastName.trim()].filter(Boolean).join(' ');
+}
+
+/** Separa un `name` guardado para editarlo en dos campos. */
+export function splitPersonName(fullName: string): { firstName: string; lastName: string } {
+  const parts = (fullName ?? '').trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return { firstName: '', lastName: '' };
+  if (parts.length === 1) return { firstName: parts[0]!, lastName: '' };
+  return { firstName: parts.slice(0, -1).join(' '), lastName: parts[parts.length - 1]! };
+}
+
 export function cleanRfc(value: string): string {
   return value.toUpperCase().replace(/[^A-ZÑ&0-9]/g, '').slice(0, LIMITS.rfc);
 }

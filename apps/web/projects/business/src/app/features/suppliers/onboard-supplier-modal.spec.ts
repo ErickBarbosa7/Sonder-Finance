@@ -40,7 +40,8 @@ describe('OnboardSupplierModal (spec 043)', () => {
     f.detectChanges();
     expect(label(root, 's-email')).not.toContain('*');
     expect(label(root, 's-email')).toContain('Opcional');
-    expect(label(root, 's-contact')).toContain('Opcional');
+    expect(label(root, 's-contact-first')).toContain('Opcional');
+    expect(label(root, 's-contact-last')).toContain('Opcional');
   });
 
   it('hides the access choice when editing (CA-4)', () => {
