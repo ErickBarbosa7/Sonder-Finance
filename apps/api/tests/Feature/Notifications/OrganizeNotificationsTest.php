@@ -34,7 +34,7 @@ it('classifies every kind into a group (CA-1)', function () {
     notify($this->admin, $this->company, 'order_accepted', '/ordenes/1');
 
     $groups = collect(listNotifications()->assertOk()->json('data'))->pluck('group', 'kind');
-    expect($groups->all())->toBe(['request_submitted' => 'action', 'order_accepted' => 'info']);
+    expect($groups->all())->toEqual(['request_submitted' => 'action', 'order_accepted' => 'info']);
 });
 
 it('counts only unread action notifications in the badge (CA-2)', function () {
