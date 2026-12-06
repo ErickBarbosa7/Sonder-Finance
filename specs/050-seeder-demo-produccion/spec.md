@@ -50,6 +50,7 @@ Poblar la base de datos de producción (la que consumen los sitios de Netlify) c
 - RN-4 Correos en dominio reservado `@demo.sonder.mx`; nunca buzones reales.
 - RN-5 La contraseña demo no está en el repositorio: se lee de `DEMO_SEED_PASSWORD` o, si no existe, se genera al azar en cada siembra. Se imprime una sola vez al final.
 - RN-7 Con `APP_ENV=production`, `--force` pide confirmación; en ejecuciones sin terminal se usa `DEMO_SEED_ENABLED=true`.
+- RN-8 Sin shell (Render free): `DEMO_SEED_ON_BOOT=true` siembra una vez al arrancar, solo si también están `DEMO_SEED_ENABLED=true` y `DEMO_SEED_PASSWORD`; usa `--hide-password` para no escribir la clave en los logs. Se apaga después de sembrar.
 - RN-6 Siembra con las acciones del dominio para respetar estados e historial.
 
 ## UX
