@@ -15,6 +15,12 @@ class CurrentCompany
         setPermissionsTeamId($company->id);
     }
 
+    public function clear(): void
+    {
+        $this->company = null;
+        setPermissionsTeamId(null);
+    }
+
     public function get(): ?Company
     {
         return $this->company;
