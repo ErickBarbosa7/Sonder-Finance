@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { LucideX } from '@lucide/angular';
-import { SdInput } from '../components/field';
 import { SdSelect, SelectOption } from '../components/select';
+import { SdDatePicker } from '../components/date-picker';
 
 /** Spec 044: opciones de orden comunes a todas las listas. */
 export type ListSort = 'recent' | 'oldest' | 'name_asc' | 'name_desc' | 'amount_desc' | 'amount_asc';
@@ -109,7 +109,7 @@ export function applyListFilters<T>(
 @Component({
   selector: 'sd-list-controls',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SdInput, SdSelect, FormsModule, LucideX],
+  imports: [SdDatePicker, SdSelect, FormsModule, LucideX],
   host: { class: 'contents' },
   template: `
     <div class="flex flex-wrap items-center gap-2">
@@ -124,10 +124,10 @@ export function applyListFilters<T>(
         </label>
         @if (state().range === 'custom') {
           <label class="flex items-center gap-2 text-sm text-slate-600"><span>Desde</span>
-            <input sdInput type="date" class="!w-auto !py-2" [value]="state().from" [max]="state().to || null" (change)="set({ from: $any($event.target).value })" />
+            <sd-date-picker class="w-44" [ngModel]="state().from" [max]="state().to || null" (ngModelChange)="set({ from: $event ?? '' })" />
           </label>
           <label class="flex items-center gap-2 text-sm text-slate-600"><span>Hasta</span>
-            <input sdInput type="date" class="!w-auto !py-2" [value]="state().to" [min]="state().from || null" (change)="set({ to: $any($event.target).value })" />
+            <sd-date-picker class="w-44" align="end" [ngModel]="state().to" [min]="state().from || null" (ngModelChange)="set({ to: $event ?? '' })" />
           </label>
         }
       }
