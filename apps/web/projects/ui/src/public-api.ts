@@ -25,6 +25,8 @@ export * from './lib/format/format';
 export * from './lib/components/priority-badge';
 export * from './lib/components/timeline';
 export * from './lib/components/notification-bell';
+export * from './lib/components/notifications.api';
+export * from './lib/components/notifications-page';
 export * from './lib/live/live-updates';
 export * from './lib/components/segmented';
 export * from './lib/suppliers/suppliers.models';
