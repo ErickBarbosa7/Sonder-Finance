@@ -17,7 +17,7 @@ class BuildComparison
     /** @return array<string, mixed> */
     public function handle(Rfq $rfq): array
     {
-        $rfq->loadMissing(['purchaseRequest.items', 'suppliers', 'quotations.items', 'quotations.supplier']);
+        $rfq->loadMissing(['purchaseRequest.items', 'suppliers', 'quotations.items', 'quotations.supplier', 'quotations.capturedBy']);
         $quotes = $rfq->quotations->sortBy(fn (Quotation $q) => (float) $q->total)->values();
 
         $bestTotal = $quotes->min(fn (Quotation $q) => (float) $q->total);
