@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { LucideCalendarClock, LucidePartyPopper, LucidePencil, LucideSend } from '@lucide/angular';
-import { MoneyPipe, RelativePipe, SdButton, SdCard, SdDatePipe, SdDetailFrame, SdEmptyState, SdField, SdInput, SdModal, SdSkeleton, ToastService, toApiError, SdHelp, SdTerm, SdSelect, SelectOption, SdCharCount, onLiveChange } from 'ui';
+import { MoneyPipe, RelativePipe, SdButton, SdCard, SdDatePipe, SdDetailFrame, SdEmptyState, SdField, SdInput, SdModal, SdSkeleton, ToastService, toApiError, SdHelp, SdTerm, SdSelect, SdDatePicker, SelectOption, SdCharCount, onLiveChange } from 'ui';
 import { STATE_CLASS, SupplierRfqsApi, supplierRfqState } from './rfqs.api';
 import { QuoteDraft, clearDraft, loadDraft, saveDraft } from './quote-draft';
 import { buildSummary } from './quote-summary';
@@ -20,7 +20,7 @@ function inDays(n: number) {
 @Component({
   selector: 'app-rfq-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SdCharCount, SdSelect, SdTerm, SdHelp, FormsModule, RouterLink, SdCard, SdButton, SdDetailFrame, SdSkeleton, SdEmptyState, SdField, SdInput, SdModal, MoneyPipe, SdDatePipe, RelativePipe,
+  imports: [SdCharCount, SdSelect, SdDatePicker, SdTerm, SdHelp, FormsModule, RouterLink, SdCard, SdButton, SdDetailFrame, SdSkeleton, SdEmptyState, SdField, SdInput, SdModal, MoneyPipe, SdDatePipe, RelativePipe,
     LucideCalendarClock, LucideSend, LucidePartyPopper, LucidePencil],
   template: `
     <sd-detail-frame backLabel="Cotizaciones" backPath="/rfqs">
@@ -149,7 +149,7 @@ function inDays(n: number) {
                 <datalist id="terms-list">@for (p of presets; track p) { <option [value]="p"></option> }</datalist>
               </sd-field>
               <sd-field label="Vigencia de la cotización" for="valid" [required]="true" [error]="fieldErr('valid_until')">
-                <input sdInput id="valid" name="valid" type="date" [ngModel]="validUntil()" (ngModelChange)="validUntil.set($event); touch()" />
+                <sd-date-picker inputId="valid" name="valid" [invalid]="!!fieldErr('valid_until')" [ngModel]="validUntil()" (ngModelChange)="validUntil.set($event ?? ''); touch()" />
               </sd-field>
               <sd-field class="sm:col-span-2" label="Notas para el cliente" for="qnotes" hint="Opcional. Ej. flete incluido, marca, garantía.">
                 <textarea sdInput id="qnotes" name="qnotes" rows="2" maxlength="1000" [ngModel]="notes()" (ngModelChange)="notes.set($event); touch()"></textarea>

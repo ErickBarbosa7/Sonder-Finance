@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { LucideArrowLeft, LucidePlus, LucideTrash2 } from '@lucide/angular';
-import { AuthStore, MoneyPipe, PRIORITY_LABELS, Priority, SdButton, SdCard, SdField, SdHelp, SdInput, SdPageHeader, ToastService, toApiError, SdSelect, SelectOption, SdCharCount } from 'ui';
+import { AuthStore, MoneyPipe, PRIORITY_LABELS, Priority, SdButton, SdCard, SdField, SdHelp, SdInput, SdPageHeader, ToastService, toApiError, SdSelect, SdDatePicker, SelectOption, SdCharCount } from 'ui';
 import { RequestsApi } from './requests.api';
 
 interface ItemDraft { description: string; quantity: number | null; unit: string; price: number | null; }
@@ -15,7 +15,7 @@ const UNITS = ['pieza', 'caja', 'paquete', 'juego', 'kg', 'litro', 'metro', 'ser
 @Component({
   selector: 'app-new-request-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SdCharCount, SdSelect, FormsModule, RouterLink, SdPageHeader, SdHelp, SdCard, SdField, SdInput, SdButton, MoneyPipe, LucideArrowLeft, LucidePlus, LucideTrash2],
+  imports: [SdCharCount, SdSelect, SdDatePicker, FormsModule, RouterLink, SdPageHeader, SdHelp, SdCard, SdField, SdInput, SdButton, MoneyPipe, LucideArrowLeft, LucidePlus, LucideTrash2],
   template: `
     <a routerLink="/solicitudes" class="mb-4 inline-flex items-center gap-1 text-sm font-medium text-slate-500 hover:text-slate-800">
       <svg lucideArrowLeft size="16" aria-hidden="true"></svg> Solicitudes
@@ -95,7 +95,7 @@ const UNITS = ['pieza', 'caja', 'paquete', 'juego', 'kg', 'litro', 'metro', 'ser
             <sd-select inputId="priority" name="priority" [(ngModel)]="priority" [options]="priorityOptions" />
           </sd-field>
           <sd-field label="¿Para cuándo se necesita?" for="needed" [required]="true" [error]="err('needed_by')">
-            <input sdInput id="needed" name="needed" type="date" [min]="today" [(ngModel)]="neededBy" />
+            <sd-date-picker inputId="needed" name="needed" [min]="today" [invalid]="!!err('needed_by')" [(ngModel)]="neededBy" />
           </sd-field>
           <sd-field class="sm:col-span-2" label="¿Para qué se necesita?" for="why" hint="Opcional. Ayuda al administrador a decidir.">
             <textarea sdInput id="why" name="why" rows="2" maxlength="2000" [(ngModel)]="justification"></textarea>
