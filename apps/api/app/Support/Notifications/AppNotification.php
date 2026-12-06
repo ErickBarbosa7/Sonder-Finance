@@ -4,6 +4,7 @@ namespace App\Support\Notifications;
 
 use App\Models\User;
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
@@ -11,9 +12,15 @@ use Illuminate\Notifications\Notification;
  * Notificación in-app (spec 007) con correo opcional (RN-1, RN-2).
  * `app` + `path` dicen a qué pantalla navegar al tocarla.
  */
-class AppNotification extends Notification
+class AppNotification extends Notification implements ShouldQueue
 {
     use Queueable;
+
+    /** The mail goes through the queue so the request does not wait for SMTP; in-app stays immediate. */
+    public function viaConnections(): array
+    {
+        return ['database' => 'sync'];
+    }
 
     public const BUSINESS = 'business';
 
