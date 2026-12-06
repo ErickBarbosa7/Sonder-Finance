@@ -1,6 +1,6 @@
 # 047 · Acceso de usuarios sin depender del correo
 
-**Estado:** Aprobada (2026-12-06) · **Apps:** Business, API, Landing · **Depende de:** 009, 010, 017
+**Estado:** Hecha (aprobada 2026-12-06) · **Apps:** Business, API, Landing · **Depende de:** 009, 010, 017
 
 ## Objetivo
 El correo de invitación no siempre llega (spam, error de dedo, caída del proveedor de correo). Hoy el admin no puede corregirlo ni reenviarlo, y la persona queda sin acceso. El admin debe poder dar acceso sin depender del correo: asigna una contraseña temporal y se la entrega por el medio que prefiera; el reenvío por correo se conserva como opción.
