@@ -69,6 +69,7 @@ Base: `/api/v1`. JSON. Auth: `Authorization: Bearer <token>` (Sanctum). Empresa 
 | Método | Ruta | Quién |
 |-------|------|------|
 | GET/POST | `/purchase-orders` | comprador |
+| POST | `/purchase-orders/draft` · PATCH/DELETE `/purchase-orders/{id}` · POST `/purchase-orders/{id}/issue` (borrador sin proveedor ni folio; solo en `draft`) | comprador/admin |
 | GET | `/purchase-orders/{id}/pdf` | comprador, proveedor |
 | POST | `/purchase-orders/{id}/receipts` | comprador/admin |
 

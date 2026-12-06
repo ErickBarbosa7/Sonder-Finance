@@ -1,10 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
-import { LucideArrowLeft, LucideDownload, LucidePackageCheck, LucideRotateCcw } from '@lucide/angular';
+import { LucideArrowLeft, LucideDownload, LucidePackageCheck, LucidePencil, LucideRotateCcw, LucideTrash2 } from '@lucide/angular';
 import { MoneyPipe, SdButton, SdCard, SdDatePipe, SdEmptyState, SdField, SdInput, SdModal, SdSkeleton, SdStatusBadge, SdTable, SdTimeline, ToastService, toApiError, SdCharCount, onLiveChange } from 'ui';
+import { DirectOrderItem, DirectOrderModal } from './direct-order-modal';
 import { OrdersApi, receivedPct } from './orders.api';
 
 const STEPS = [
@@ -16,7 +17,7 @@ const STEPS = [
   selector: 'app-order-detail-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [LucideRotateCcw, SdCharCount, FormsModule, RouterLink, SdCard, SdButton, SdSkeleton, SdEmptyState, SdStatusBadge, SdTable, SdTimeline, SdModal, SdField, SdInput,
-    MoneyPipe, SdDatePipe, LucideArrowLeft, LucideDownload, LucidePackageCheck],
+    MoneyPipe, SdDatePipe, LucideArrowLeft, LucideDownload, LucidePackageCheck, LucidePencil, LucideTrash2, DirectOrderModal],
   template: `
     <a routerLink="/ordenes" class="mb-4 inline-flex items-center gap-1 text-sm font-medium text-slate-500 hover:text-slate-800">
       <svg lucideArrowLeft size="16" aria-hidden="true"></svg> Órdenes de compra
@@ -32,19 +33,24 @@ const STEPS = [
       <header class="mb-6 flex flex-wrap items-start justify-between gap-4">
         <div>
           <div class="flex flex-wrap items-center gap-2">
-            <span class="text-sm font-semibold text-slate-500 tabular">{{ o.folio }}</span>
+            <span class="text-sm font-semibold text-slate-500 tabular">{{ o.folio ?? 'Sin folio' }}</span>
             <sd-status-badge [status]="o.status" />
             @if (!o.quotation_id) { <span class="text-xs font-medium text-slate-500">Compra directa</span> }
           </div>
-          <h1 class="mt-1 text-2xl font-semibold tracking-tight text-navy-900">{{ o.supplier?.name }}</h1>
+          <h1 class="mt-1 text-2xl font-semibold tracking-tight text-navy-900">{{ o.supplier?.name ?? 'Sin proveedor' }}</h1>
           <p class="mt-1 text-sm text-slate-500">
             <a [routerLink]="['/solicitudes', o.purchase_request?.id]" class="font-medium text-primary-600 hover:underline">{{ o.purchase_request?.folio }}</a>
-            · {{ o.purchase_request?.title }} · emitida por {{ o.creator?.name }} el {{ o.created_at | sdDate }}
+            · {{ o.purchase_request?.title }} · {{ o.status === 'draft' ? 'creada' : 'emitida' }} por {{ o.creator?.name }} el {{ o.created_at | sdDate }}
           </p>
         </div>
         <div class="flex gap-2">
-          <button sdButton variant="secondary" [loading]="downloading()" (click)="download()"><svg lucideDownload size="16" aria-hidden="true"></svg> Descargar PDF</button>
-          @if (o.status !== 'closed') {
+          @if (o.status === 'draft') {
+            <button sdButton variant="secondary" class="!text-danger-600" (click)="deleteOpen.set(true)"><svg lucideTrash2 size="16" aria-hidden="true"></svg> Eliminar borrador</button>
+            <button sdButton (click)="editOpen.set(true)"><svg lucidePencil size="16" aria-hidden="true"></svg> Editar y emitir</button>
+          } @else {
+            <button sdButton variant="secondary" [loading]="downloading()" (click)="download()"><svg lucideDownload size="16" aria-hidden="true"></svg> Descargar PDF</button>
+          }
+          @if (o.status !== 'draft' && o.status !== 'closed') {
             <button sdButton (click)="openReceive()"><svg lucidePackageCheck size="16" aria-hidden="true"></svg> Registrar recepción</button>
           } @else {
             <button sdButton variant="secondary" (click)="openReopen()"><svg lucideRotateCcw size="16" aria-hidden="true"></svg> Reabrir orden</button>
@@ -52,6 +58,11 @@ const STEPS = [
         </div>
       </header>
 
+      @if (o.status === 'draft') {
+        <p class="mb-6 rounded-lg bg-slate-100 px-4 py-3 text-sm text-slate-700" role="status">
+          Este borrador aún no existe para el proveedor. Elige un proveedor y emítelo cuando estés listo; el folio se asigna al emitir.
+        </p>
+      } @else {
       <!-- Progreso de estado -->
       <ol class="mb-6 grid grid-cols-5 gap-2" aria-label="Avance de la orden">
         @for (s of steps; track s.status; let i = $index) {
@@ -61,6 +72,7 @@ const STEPS = [
           </li>
         }
       </ol>
+      }
 
       <div class="grid gap-6 lg:grid-cols-3">
         <div class="space-y-6 lg:col-span-2">
@@ -125,6 +137,16 @@ const STEPS = [
         </div>
       </div>
 
+      @if (o.status === 'draft') {
+        <app-direct-order-modal [requestId]="o.purchase_request?.id ?? 0" [requestFolio]="o.purchase_request?.folio ?? ''" [items]="draftItems()" [draft]="o" [(open)]="editOpen" />
+        <sd-modal title="¿Eliminar este borrador?" description="Se borra la orden y la solicitud queda libre para otra compra." [(open)]="deleteOpen">
+          <ng-container modalActions>
+            <button sdButton variant="secondary" type="button" (click)="deleteOpen.set(false)">Cancelar</button>
+            <button sdButton variant="danger" type="button" [loading]="busy()" (click)="removeDraft()">Eliminar</button>
+          </ng-container>
+        </sd-modal>
+      }
+
       <sd-modal title="Registrar recepción" [description]="'Escribe lo que llegó de ' + o.supplier?.name + '. Si falta algo, la orden sigue abierta.'" [(open)]="receiveOpen">
         <div class="space-y-3">
           @for (i of pendingItems(); track i.id) {
@@ -165,6 +187,7 @@ export class OrderDetailPage {
   readonly id = input.required<string>();
   private readonly api = inject(OrdersApi);
   private readonly toast = inject(ToastService);
+  private readonly router = inject(Router);
 
   protected readonly steps = STEPS;
   protected readonly res = rxResource({ params: () => Number(this.id()), stream: ({ params }) => this.api.get(params) });
@@ -175,6 +198,11 @@ export class OrderDetailPage {
   protected readonly pct = computed(() => receivedPct(this.o()?.items ?? []));
   protected readonly pendingItems = computed(() => (this.o()?.items ?? []).filter((i) => +i.pending_quantity > 0));
 
+  protected readonly editOpen = signal(false);
+  protected readonly deleteOpen = signal(false);
+  /** Spec 046: los artículos del borrador, con el formato de la compra directa. */
+  protected readonly draftItems = computed<DirectOrderItem[]>(() => (this.o()?.items ?? []).filter((i) => i.purchase_request_item_id !== null)
+    .map((i) => ({ id: i.purchase_request_item_id!, description: i.description, quantity: i.quantity, unit: i.unit, estimated_unit_price: null })));
   protected readonly receiveOpen = signal(false);
   protected readonly qty = signal<Record<number, number>>({});
   protected readonly busy = signal(false);
@@ -241,6 +269,22 @@ export class OrderDetailPage {
       const err = toApiError(e);
       this.errors.set(err.fields);
       this.formError.set(Object.keys(err.fields).length ? 'Revisa las cantidades marcadas.' : err.message);
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
+  protected async removeDraft() {
+    const o = this.o();
+    if (!o) return;
+    this.busy.set(true);
+    try {
+      await firstValueFrom(this.api.deleteDraft(o.id));
+      this.deleteOpen.set(false);
+      this.toast.success('Borrador eliminado.');
+      await this.router.navigate(['/ordenes']);
+    } catch (e) {
+      this.toast.error(toApiError(e).message);
     } finally {
       this.busy.set(false);
     }
