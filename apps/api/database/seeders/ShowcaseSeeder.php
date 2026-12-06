@@ -44,7 +44,7 @@ class ShowcaseSeeder extends Seeder
     /** @var array<string, Supplier> */
     private array $suppliers = [];
 
-    public function __construct(private readonly bool $fresh = false) {}
+    public function __construct(private readonly string $password, private readonly bool $fresh = false) {}
 
     public static function demoExists(): bool
     {
@@ -102,7 +102,7 @@ class ShowcaseSeeder extends Seeder
 
             $user = User::updateOrCreate(['email' => $member['email']], [
                 'name' => $member['name'],
-                'password' => ShowcaseData::PASSWORD,
+                'password' => $this->password,
                 'type' => UserType::Company,
             ]);
             $user->forceFill(['email_verified_at' => now()])->save();
@@ -149,7 +149,7 @@ class ShowcaseSeeder extends Seeder
 
             $user = User::updateOrCreate(['email' => $data['user']['email']], [
                 'name' => $data['user']['name'],
-                'password' => ShowcaseData::PASSWORD,
+                'password' => $this->password,
                 'type' => UserType::Supplier,
             ]);
             $user->forceFill(['email_verified_at' => now()])->save();

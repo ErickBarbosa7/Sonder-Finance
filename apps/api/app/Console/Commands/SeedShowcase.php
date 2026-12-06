@@ -6,6 +6,7 @@ use App\Support\Tenancy\CurrentCompany;
 use Database\Seeders\ShowcaseData;
 use Database\Seeders\ShowcaseSeeder;
 use Illuminate\Console\Command;
+use Illuminate\Support\Str;
 use Throwable;
 
 /** Spec 050: carga datos de demostración deterministas para una instalación desplegada. */
@@ -15,14 +16,23 @@ class SeedShowcase extends Command
         {--fresh : Borra y recrea los datos de demostración}
         {--force : Permite ejecutar en producción sin DEMO_SEED_ENABLED}';
 
+    private const PASSWORD_LENGTH = 16;
+
     protected $description = 'Seed deterministic demo data for the deployed showcase.';
 
     public function handle(): int
     {
-        if (app()->environment('production') && ! config('sonder.demo_seed_enabled') && ! $this->option('force')) {
-            $this->error('En producción define DEMO_SEED_ENABLED=true o ejecuta con --force.');
+        if (app()->environment('production') && ! config('sonder.demo_seed_enabled')) {
+            if (! $this->option('force')) {
+                $this->error('En producción define DEMO_SEED_ENABLED=true o ejecuta con --force.');
 
-            return self::FAILURE;
+                return self::FAILURE;
+            }
+            if (! $this->confirm('Estás en producción. Esto crea cuentas demo con una contraseña conocida. ¿Continuar?')) {
+                $this->warn('Cancelado. No se creó nada.');
+
+                return self::FAILURE;
+            }
         }
 
         $fresh = (bool) $this->option('fresh');
@@ -35,7 +45,8 @@ class SeedShowcase extends Command
 
         config(['mail.default' => 'array', 'queue.default' => 'sync']);
 
-        $seeder = new ShowcaseSeeder($fresh);
+        $password = (string) (config('sonder.demo_seed_password') ?: $this->generatePassword());
+        $seeder = new ShowcaseSeeder($password, $fresh);
         $seeder->setContainer($this->laravel);
         $seeder->setCommand($this);
 
@@ -59,8 +70,18 @@ class SeedShowcase extends Command
                 ShowcaseData::ACCOUNTS,
             ),
         );
-        $this->line('Contraseña para todas las cuentas: '.ShowcaseData::PASSWORD);
+        $this->line('Contraseña para todas las cuentas (se muestra solo ahora): '.$password);
 
         return self::SUCCESS;
+    }
+
+    /** Letras y números, sin símbolos que estorben al copiarla. */
+    private function generatePassword(): string
+    {
+        do {
+            $password = Str::password(self::PASSWORD_LENGTH, symbols: false);
+        } while (! preg_match('/\d/', $password) || ! preg_match('/[A-Za-z]/', $password));
+
+        return $password;
     }
 }

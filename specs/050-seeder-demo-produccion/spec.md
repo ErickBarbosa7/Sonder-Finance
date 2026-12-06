@@ -11,7 +11,7 @@ Poblar la base de datos de producción (la que consumen los sitios de Netlify) c
 - Como proveedor demo, quiero entrar a Suppliers y ver RFQs, cotizaciones y órdenes, para mostrar el portal del proveedor.
 - Como solicitante demo, quiero entrar a la app y enviar solicitudes, para mostrar el flujo del empleado.
 
-## Perfiles y cuentas (contraseña única: `SonderDemo2026!`)
+## Perfiles y cuentas (una sola contraseña por siembra)
 
 | Perfil | Correo | Contexto | Rol |
 |--------|--------|----------|-----|
@@ -32,7 +32,7 @@ Poblar la base de datos de producción (la que consumen los sitios de Netlify) c
 **CA-2** Dado `APP_ENV=production`, cuando ejecuto el comando sin `DEMO_SEED_ENABLED=true` ni `--force`, entonces se aborta con un mensaje claro y no escribe nada.
 **CA-3** Dado que ya existen datos demo, cuando ejecuto el comando sin `--fresh`, entonces se aborta avisando que ya existen; con `--fresh`, entonces borra solo los registros demo y los vuelve a crear sin duplicar.
 **CA-4** Dado el comando, cuando se ejecuta, entonces no se envía ningún correo real (mailer falsificado) pero las notificaciones in-app quedan creadas.
-**CA-5** Dado el seed, entonces existen las cuentas de la tabla de perfiles, con contraseña `SonderDemo2026!`, verificadas y con el rol correcto por empresa.
+**CA-5** Dado el seed, entonces existen las cuentas de la tabla de perfiles, con la contraseña de esa siembra, verificadas y con el rol correcto por empresa.
 **CA-6** Dado el seed, entonces existen 2 empresas y 8 proveedores con nombres, RFC, ciudad y categorías realistas; los vínculos empresa–proveedor incluyen `active`, `invited` y un proveedor sin portal.
 **CA-7** Dado el seed, entonces existen 12 solicitudes que cubren `pending`, `approved`, `in_sourcing`, `ordered`, `completed`, `rejected` y `cancelled`.
 **CA-8** Dado el seed, entonces existen 3 RFQs (2 abiertas con 2–3 cotizaciones cada una y 1 cerrada), y el comparador muestra que la más barata no es la más rápida.
@@ -48,7 +48,8 @@ Poblar la base de datos de producción (la que consumen los sitios de Netlify) c
 - RN-2 Identifica lo demo por RFC y correos fijos; `--fresh` solo borra eso.
 - RN-3 No modifica el modelo de datos ni agrega columnas.
 - RN-4 Correos en dominio reservado `@demo.sonder.mx`; nunca buzones reales.
-- RN-5 La contraseña demo se define en un solo lugar y se imprime al final.
+- RN-5 La contraseña demo no está en el repositorio: se lee de `DEMO_SEED_PASSWORD` o, si no existe, se genera al azar en cada siembra. Se imprime una sola vez al final.
+- RN-7 Con `APP_ENV=production`, `--force` pide confirmación; en ejecuciones sin terminal se usa `DEMO_SEED_ENABLED=true`.
 - RN-6 Siembra con las acciones del dominio para respetar estados e historial.
 
 ## UX

@@ -69,10 +69,10 @@ Producción arranca **sin** datos demo. Para probar el flujo completo en los sit
 php artisan sonder:demo-seed
 ```
 
-- Protección: con `APP_ENV=production` el comando exige `DEMO_SEED_ENABLED=true` en Render o el flag `--force`. No dejes la variable activa de forma permanente.
+- Protección: con `APP_ENV=production` el comando exige `DEMO_SEED_ENABLED=true` en Render o el flag `--force`, que además pide confirmación. No dejes la variable activa de forma permanente.
 - Recrear: `php artisan sonder:demo-seed --fresh` borra solo los registros demo (RFC y correos `@demo.sonder.mx` fijos) y los vuelve a crear.
 - No envía correos reales: fuerza el mailer `array` y la cola `sync`; las notificaciones in-app sí se crean.
-- La contraseña única y la tabla de accesos se imprimen al terminar; el detalle está en `specs/050-seeder-demo-produccion/spec.md`.
+- La contraseña no está en el repositorio: usa `DEMO_SEED_PASSWORD` si la defines o genera una al azar en cada siembra. Se imprime una sola vez, junto con la tabla de accesos, al terminar; el detalle está en `specs/050-seeder-demo-produccion/spec.md`.
 - Para limpiar sin volver a sembrar, borra las empresas y proveedores cuyos RFC están en `apps/api/database/seeders/ShowcaseData.php` y los usuarios `@demo.sonder.mx`; el resto se elimina en cascada.
 
 ## 4. Mobile

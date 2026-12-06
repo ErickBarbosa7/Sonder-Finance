@@ -8,8 +8,6 @@ namespace Database\Seeders;
  */
 final class ShowcaseData
 {
-    public const PASSWORD = 'SonderDemo2026!';
-
     public const COMPANIES = [
         'construction' => [
             'name' => 'Constructora del Bajío',

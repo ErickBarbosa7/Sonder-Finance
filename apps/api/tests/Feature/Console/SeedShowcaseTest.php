@@ -26,7 +26,7 @@ test('CA-1 siembra los datos e imprime accesos y contraseña', function () {
     $this->artisan('sonder:demo-seed')
         ->expectsOutputToContain('Datos de demostración listos.')
         ->expectsOutputToContain('admin@demo.sonder.mx')
-        ->expectsOutputToContain(ShowcaseData::PASSWORD)
+        ->expectsOutputToContain('se muestra solo ahora')
         ->assertSuccessful();
 
     expect(Company::whereIn('rfc', ShowcaseData::companyRfcs())->count())->toBe(2)
@@ -51,9 +51,30 @@ test('CA-2 --force salta la protección de producción', function () {
     $this->app['env'] = 'production';
     config(['sonder.demo_seed_enabled' => false]);
 
-    $this->artisan('sonder:demo-seed', ['--force' => true])->assertSuccessful();
+    $this->artisan('sonder:demo-seed', ['--force' => true])->expectsConfirmation('Estás en producción. Esto crea cuentas demo con una contraseña conocida. ¿Continuar?', 'yes')->assertSuccessful();
 
     expect(Company::whereIn('rfc', ShowcaseData::companyRfcs())->count())->toBe(2);
+});
+
+test('RN-7 --force en producción no siembra si no se confirma', function () {
+    $this->app['env'] = 'production';
+    config(['sonder.demo_seed_enabled' => false]);
+
+    $this->artisan('sonder:demo-seed', ['--force' => true])
+        ->expectsConfirmation('Estás en producción. Esto crea cuentas demo con una contraseña conocida. ¿Continuar?', 'no')
+        ->assertExitCode(1);
+
+    expect(Company::whereIn('rfc', ShowcaseData::companyRfcs())->exists())->toBeFalse();
+});
+
+test('RN-5 la contraseña viene del entorno o se genera, y cada siembra imprime la suya', function () {
+    config(['sonder.demo_seed_password' => 'ClaveDemo123']);
+    $this->artisan('sonder:demo-seed')->expectsOutputToContain('ClaveDemo123')->assertSuccessful();
+    expect(Hash::check('ClaveDemo123', User::where('email', 'admin@demo.sonder.mx')->firstOrFail()->password))->toBeTrue();
+
+    config(['sonder.demo_seed_password' => null]);
+    $this->artisan('sonder:demo-seed', ['--fresh' => true])->assertSuccessful();
+    expect(Hash::check('ClaveDemo123', User::where('email', 'admin@demo.sonder.mx')->firstOrFail()->password))->toBeFalse();
 });
 
 test('CA-3 aborta si ya existen y --fresh no duplica', function () {
@@ -82,12 +103,13 @@ test('CA-4 no envía correo real y crea notificaciones in-app', function () {
 });
 
 test('CA-5 cuentas verificadas, con contraseña única y rol por empresa', function () {
+    config(['sonder.demo_seed_password' => 'ClaveDemo123']);
     seedShowcase();
 
     foreach (ShowcaseData::MEMBERS as $member) {
         $user = User::where('email', $member['email'])->firstOrFail();
         expect($user->email_verified_at)->not->toBeNull()
-            ->and(Hash::check(ShowcaseData::PASSWORD, $user->password))->toBeTrue();
+            ->and(Hash::check('ClaveDemo123', $user->password))->toBeTrue();
 
         $company = Company::where('rfc', ShowcaseData::COMPANIES[$member['company']]['rfc'])->firstOrFail();
         setPermissionsTeamId($company->id);
