@@ -10,4 +10,10 @@ describe('unreadBadge', () => {
     expect(unreadBadge(9)).toBe('9');
     expect(unreadBadge(42)).toBe('9+');
   });
+
+  it('never renders "undefined" when the API sends no counter', () => {
+    expect(unreadBadge(undefined)).toBeNull();
+    expect(unreadBadge(null)).toBeNull();
+    expect(unreadBadge(Number.NaN)).toBeNull();
+  });
 });
