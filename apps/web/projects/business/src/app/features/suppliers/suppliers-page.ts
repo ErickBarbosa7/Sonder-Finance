@@ -6,7 +6,7 @@ import { firstValueFrom } from 'rxjs';
 import { LucideBuilding2, LucidePlus, LucideSearch } from '@lucide/angular';
 import {
   AuthStore, SdButton, SdCard, SdEmptyState, SdInput, SdPageHeader, SdSegmented, SdSkeleton, SupplierProfile, ToastService, toApiError, SdHelp, SdSelect, SelectOption, SdModal, onLiveChange,
-  SdListControls, ListFilterState, DEFAULT_LIST_FILTERS, parseListFilters, listFilterParams, applyListFilters } from 'ui';
+  SdListControls, SdPagination, pageSlice, ListFilterState, DEFAULT_LIST_FILTERS, parseListFilters, listFilterParams, applyListFilters } from 'ui';
 import { OnboardSupplierModal } from './onboard-supplier-modal';
 import { SupplierCard } from './supplier-card';
 import { SupplierRequests } from './supplier-requests';
@@ -15,7 +15,7 @@ import { SuppliersApi } from './suppliers.api';
 @Component({
   selector: 'app-suppliers-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SdListControls, SdModal, SdSelect, FormsModule, SdHelp, SdPageHeader, SdSegmented, SdCard, SdEmptyState, SdSkeleton, SdInput, SdButton, SupplierCard, SupplierRequests, OnboardSupplierModal, LucideSearch, LucideBuilding2, LucidePlus],
+  imports: [SdListControls, SdPagination, SdModal, SdSelect, FormsModule, SdHelp, SdPageHeader, SdSegmented, SdCard, SdEmptyState, SdSkeleton, SdInput, SdButton, SupplierCard, SupplierRequests, OnboardSupplierModal, LucideSearch, LucideBuilding2, LucidePlus],
   template: `
     <sd-page-header title="Proveedores" description="Tus proveedores y el directorio de Sonder para encontrar nuevos.">
       <sd-help topic="suppliers" />
@@ -74,10 +74,13 @@ import { SuppliersApi } from './suppliers.api';
       </sd-card>
     } @else {
       <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        @for (s of list(); track s.id) {
+        @for (s of pageRows(); track s.id) {
           <app-supplier-card [supplier]="s" [canInvite]="canInvite()" [busy]="inviting() === s.id" (invite)="invite($event)" (resend)="resend($event)" (edit)="openEdit($event)" (remove)="removing.set($event)" />
         }
       </div>
+      @if (pager(); as p) {
+        <sd-pagination class="mt-4 rounded-xl border border-slate-200 bg-white" [page]="p.page" [total]="p.total" [perPage]="p.perPage" label="proveedores" (pageChange)="go({ pagina: $event > 1 ? '' + $event : null })" />
+      }
     }
 
     <sd-modal title="¿Quitar de tus proveedores?" [open]="!!removing()" (openChange)="!$event && removing.set(null)"
@@ -94,6 +97,7 @@ import { SuppliersApi } from './suppliers.api';
 export class SuppliersPage {
   readonly vista = input<string>();
   readonly q = input<string>();
+  readonly pagina = input<string>();
   readonly categoria = input<string>();
   readonly orden = input<string>();
   readonly fecha = input<string>();
@@ -118,8 +122,8 @@ export class SuppliersPage {
   ]);
   protected readonly mine = rxResource({ stream: () => this.api.mine() });
   protected readonly directory = rxResource({
-    params: () => (this.tab() === 'directory' ? { q: this.q() ?? '', c: this.categoria() ?? '' } : undefined),
-    stream: ({ params }) => this.api.directory(params.q, params.c),
+    params: () => (this.tab() === 'directory' ? { q: this.q() ?? '', c: this.categoria() ?? '', page: this.page() } : undefined),
+    stream: ({ params }) => this.api.directory(params.q, params.c, params.page),
   });
   protected readonly tabs = computed(() => [
     { value: 'mine', label: 'Mis proveedores', count: this.mine.value()?.data.length },
@@ -127,6 +131,15 @@ export class SuppliersPage {
     { value: 'directory', label: 'Directorio Sonder' },
   ]);
   protected readonly requests = rxResource({ stream: () => this.api.requests() });
+  private readonly page = computed(() => Number(this.pagina() ?? 1) || 1);
+  private static readonly PER_PAGE = 24;
+  /** Directorio: la página viene del API. Mis proveedores: se carga completo y se parte aquí. */
+  protected readonly pageRows = computed(() => (this.tab() === 'mine' ? pageSlice(this.list(), this.page(), SuppliersPage.PER_PAGE) : this.list()));
+  protected readonly pager = computed(() => {
+    if (this.tab() === 'mine') return { page: this.page(), total: this.list().length, perPage: SuppliersPage.PER_PAGE };
+    const m = this.directory.value()?.meta;
+    return m ? { page: m.current_page, total: m.total, perPage: m.per_page } : null;
+  });
   protected readonly list = computed<SupplierProfile[]>(() =>
     this.tab() === 'mine' ? this.mineFiltered() : this.directory.value()?.data ?? [],
   );
@@ -159,7 +172,7 @@ export class SuppliersPage {
   protected listParams(s: ListFilterState) { return listFilterParams(s); }
 
   protected go(params: Record<string, string | null>) {
-    void this.router.navigate([], { queryParams: params, queryParamsHandling: 'merge' });
+    void this.router.navigate([], { queryParams: { pagina: null, ...params }, queryParamsHandling: 'merge' });
   }
 
   protected readonly removing = signal<SupplierProfile | null>(null);

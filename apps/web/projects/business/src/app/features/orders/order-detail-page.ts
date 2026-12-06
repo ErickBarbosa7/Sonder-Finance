@@ -3,7 +3,7 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
-import { LucideArrowLeft, LucideDownload, LucidePackageCheck } from '@lucide/angular';
+import { LucideArrowLeft, LucideDownload, LucidePackageCheck, LucideRotateCcw } from '@lucide/angular';
 import { MoneyPipe, SdButton, SdCard, SdDatePipe, SdEmptyState, SdField, SdInput, SdModal, SdSkeleton, SdStatusBadge, SdTable, SdTimeline, ToastService, toApiError, SdCharCount, onLiveChange } from 'ui';
 import { OrdersApi, receivedPct } from './orders.api';
 
@@ -15,7 +15,7 @@ const STEPS = [
 @Component({
   selector: 'app-order-detail-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SdCharCount, FormsModule, RouterLink, SdCard, SdButton, SdSkeleton, SdEmptyState, SdStatusBadge, SdTable, SdTimeline, SdModal, SdField, SdInput,
+  imports: [LucideRotateCcw, SdCharCount, FormsModule, RouterLink, SdCard, SdButton, SdSkeleton, SdEmptyState, SdStatusBadge, SdTable, SdTimeline, SdModal, SdField, SdInput,
     MoneyPipe, SdDatePipe, LucideArrowLeft, LucideDownload, LucidePackageCheck],
   template: `
     <a routerLink="/ordenes" class="mb-4 inline-flex items-center gap-1 text-sm font-medium text-slate-500 hover:text-slate-800">
@@ -46,6 +46,8 @@ const STEPS = [
           <button sdButton variant="secondary" [loading]="downloading()" (click)="download()"><svg lucideDownload size="16" aria-hidden="true"></svg> Descargar PDF</button>
           @if (o.status !== 'closed') {
             <button sdButton (click)="openReceive()"><svg lucidePackageCheck size="16" aria-hidden="true"></svg> Registrar recepción</button>
+          } @else {
+            <button sdButton variant="secondary" (click)="openReopen()"><svg lucideRotateCcw size="16" aria-hidden="true"></svg> Reabrir orden</button>
           }
         </div>
       </header>
@@ -145,6 +147,17 @@ const STEPS = [
           <button sdButton type="button" [loading]="busy()" (click)="receive()">Registrar</button>
         </ng-container>
       </sd-modal>
+
+      <sd-modal title="Reabrir orden" [description]="'La orden ' + o.folio + ' volverá al estado anterior y avisaremos al proveedor. Lo recibido no se borra.'" [(open)]="reopenOpen">
+        <sd-field label="Motivo" for="reopen-reason" [required]="true" [error]="reopenError()" hint="Queda en el historial de la orden.">
+          <textarea sdInput id="reopen-reason" rows="3" maxlength="300" [(ngModel)]="reason"></textarea>
+          <sd-char-count [value]="reason" [max]="300" />
+        </sd-field>
+        <ng-container modalActions>
+          <button sdButton variant="secondary" type="button" (click)="reopenOpen.set(false)">Cancelar</button>
+          <button sdButton type="button" [loading]="busy()" (click)="reopen()">Reabrir</button>
+        </ng-container>
+      </sd-modal>
     }
   `,
 })
@@ -169,6 +182,35 @@ export class OrderDetailPage {
   protected readonly errors = signal<Record<string, string>>({});
   protected readonly formError = signal<string | null>(null);
   protected notes = '';
+  protected readonly reopenOpen = signal(false);
+  protected readonly reopenError = signal<string | null>(null);
+  protected reason = '';
+
+  protected openReopen() {
+    this.reason = '';
+    this.reopenError.set(null);
+    this.reopenOpen.set(true);
+  }
+
+  protected async reopen() {
+    const o = this.o();
+    if (!o) return;
+    if (this.reason.trim().length < 3) {
+      this.reopenError.set('Escribe el motivo para reabrir la orden.');
+      return;
+    }
+    this.busy.set(true);
+    try {
+      await firstValueFrom(this.api.reopen(o.id, this.reason.trim()));
+      this.reopenOpen.set(false);
+      this.toast.success(`${o.folio} reabierta.`);
+      this.res.reload();
+    } catch (e) {
+      this.reopenError.set(toApiError(e).fields['reason'] ?? toApiError(e).message);
+    } finally {
+      this.busy.set(false);
+    }
+  }
 
   protected itemName(id: number) { return this.o()?.items?.find((i) => i.id === id)?.description ?? ''; }
   protected setQty(id: number, v: number | null) { this.qty.update((q) => ({ ...q, [id]: Number(v) || 0 })); }

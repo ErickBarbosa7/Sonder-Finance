@@ -3,7 +3,7 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { LucidePackage } from '@lucide/angular';
 import {
   MoneyPipe, SdDatePipe, SdEmptyState, SdPageHeader, SdSkeleton, SdStatusBadge, SdHelp,
-  SdListToolbar, SdRecordList, SdRecordRow, onLiveChange, SdListControls, ListFilterState, DEFAULT_LIST_FILTERS, parseListFilters, listFilterParams, applyListFilters } from 'ui';
+  SdListToolbar, SdRecordList, SdRecordRow, SdPagination, pageSlice, onLiveChange, SdListControls, ListFilterState, DEFAULT_LIST_FILTERS, parseListFilters, listFilterParams, applyListFilters } from 'ui';
 import { Router } from '@angular/router';
 import { ORDER_FILTERS, OrderFilter, SupplierOrder, SupplierOrdersApi, isLate, orderMatchesFilter, promisedAt } from './orders.api';
 import { filterByQuery } from '../../core/search';
@@ -11,7 +11,7 @@ import { filterByQuery } from '../../core/search';
 @Component({
   selector: 'app-orders-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SdListControls, SdHelp, SdPageHeader, SdSkeleton, SdEmptyState, SdStatusBadge, SdListToolbar, SdRecordList, SdRecordRow,
+  imports: [SdListControls, SdPagination, SdHelp, SdPageHeader, SdSkeleton, SdEmptyState, SdStatusBadge, SdListToolbar, SdRecordList, SdRecordRow,
     MoneyPipe, SdDatePipe, LucidePackage],
   template: `
     <sd-page-header title="Órdenes de compra" description="Órdenes que tus clientes te enviaron. Acepta y avisa cuando entregues."><sd-help topic="orders" /></sd-page-header>
@@ -45,7 +45,7 @@ import { filterByQuery } from '../../core/search';
       </sd-empty-state>
     } @else {
       <sd-record-list>
-        @for (o of filtered(); track o.id) {
+        @for (o of pageRows(); track o.id) {
           <sd-record-row
             [link]="['/ordenes', o.id]"
             [icon]="packageIcon"
@@ -69,6 +69,7 @@ import { filterByQuery } from '../../core/search';
           </sd-record-row>
         }
       </sd-record-list>
+      <sd-pagination class="mt-4 rounded-xl border border-slate-200 bg-white" [page]="page()" [total]="filtered().length" [perPage]="perPage" label="órdenes" (pageChange)="go($event)" />
     }
   `,
 })
@@ -76,6 +77,7 @@ export class OrdersPage {
   protected readonly packageIcon = LucidePackage;
   private readonly api = inject(SupplierOrdersApi);
   /** Spec 044: orden y fecha persistidos en la URL. */
+  readonly pagina = input<string>();
   readonly orden = input<string>();
   readonly fecha = input<string>();
   readonly desde = input<string>();
@@ -83,7 +85,12 @@ export class OrdersPage {
   private readonly router = inject(Router);
   protected readonly filterState = computed(() => parseListFilters({ orden: this.orden(), fecha: this.fecha(), desde: this.desde(), hasta: this.hasta() }));
   protected readonly hasListFilters = computed(() => this.filterState().sort !== 'recent' || !!this.filterState().range);
-  protected setFilters(s: ListFilterState) { void this.router.navigate([], { queryParams: listFilterParams(s), queryParamsHandling: 'merge' }); }
+  protected setFilters(s: ListFilterState) { void this.router.navigate([], { queryParams: { ...listFilterParams(s), pagina: null }, queryParamsHandling: 'merge' }); }
+  protected go(page: number) { void this.router.navigate([], { queryParams: { pagina: page > 1 ? page : null }, queryParamsHandling: 'merge' }); }
+  protected readonly perPage = 20;
+  /** Se ajusta a la última página cuando la búsqueda o el filtro dejan menos resultados. */
+  protected readonly page = computed(() => Math.min(Number(this.pagina() ?? 1) || 1, Math.max(Math.ceil(this.filtered().length / this.perPage), 1)));
+  protected readonly pageRows = computed(() => pageSlice(this.filtered(), this.page(), this.perPage));
   protected clearFilters() { this.setFilters(DEFAULT_LIST_FILTERS); }
   protected readonly sorts = ['recent', 'oldest', 'name_asc', 'name_desc', 'amount_desc', 'amount_asc'] as const;
 

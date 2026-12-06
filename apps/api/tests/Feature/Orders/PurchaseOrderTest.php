@@ -295,3 +295,29 @@ it('never shows another supplier the receipts of an order (022 · RN aislamiento
     $this->getJson("/api/v1/supplier/purchase-orders/{$id}")->assertNotFound();
     expect($this->getJson('/api/v1/supplier/purchase-orders')->json('data'))->toBe([]);
 });
+
+it('reopens a closed order to its previous state and logs the reason (CA-8)', function () {
+    $id = directOrder()->json('data.id');
+    Sanctum::actingAs($this->cementos->users->first());
+    $this->postJson("/api/v1/supplier/purchase-orders/{$id}/status", ['status' => 'accepted'])->assertOk();
+    receive($id, [100, 10])->assertOk()->assertJsonPath('data.status', 'closed');
+
+    actingInCompany($this->buyer, $this->company)->postJson("/api/v1/purchase-orders/{$id}/reopen", ['reason' => 'Llegó dañado'])
+        ->assertOk()->assertJsonPath('data.status', 'accepted');
+    actingInCompany($this->buyer, $this->company)->getJson("/api/v1/purchase-requests/{$this->pr['id']}")
+        ->assertJsonPath('data.status', 'ordered');
+
+    $timeline = actingInCompany($this->buyer, $this->company)->getJson("/api/v1/purchase-orders/{$id}")->json('data.timeline');
+    $last = end($timeline);
+    expect($last['status'])->toBe('accepted')->and($last['comment'])->toContain('Llegó dañado')->and($last['by'])->toBe($this->buyer->name);
+    Notification::assertSentTo($this->cementos->users->first(), AppNotification::class, fn ($n) => $n->kind === 'order_reopened');
+});
+
+it('refuses to reopen open orders, without reason or without a buying role (CA-9)', function () {
+    $id = directOrder()->json('data.id');
+    actingInCompany($this->buyer, $this->company)->postJson("/api/v1/purchase-orders/{$id}/reopen", ['reason' => 'Prueba'])->assertStatus(409);
+
+    receive($id, [100, 10])->assertOk();
+    actingInCompany($this->buyer, $this->company)->postJson("/api/v1/purchase-orders/{$id}/reopen", [])->assertUnprocessable()->assertJsonValidationErrors('reason');
+    actingInCompany($this->employee, $this->company)->postJson("/api/v1/purchase-orders/{$id}/reopen", ['reason' => 'Prueba'])->assertForbidden();
+});

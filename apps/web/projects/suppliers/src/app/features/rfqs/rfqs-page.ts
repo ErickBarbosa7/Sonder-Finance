@@ -3,7 +3,7 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { LucideBuilding2, LucideCalendarClock, LucideInbox } from '@lucide/angular';
 import {
   MoneyPipe, RelativePipe, SdDatePipe, SdEmptyState, SdPageHeader, SdSkeleton, SdHelp,
-  SdListToolbar, SdRecordList, SdRecordRow, onLiveChange, SdListControls, ListFilterState, DEFAULT_LIST_FILTERS, parseListFilters, listFilterParams, applyListFilters } from 'ui';
+  SdListToolbar, SdRecordList, SdRecordRow, SdPagination, pageSlice, onLiveChange, SdListControls, ListFilterState, DEFAULT_LIST_FILTERS, parseListFilters, listFilterParams, applyListFilters } from 'ui';
 import { Router } from '@angular/router';
 import { RFQ_FILTERS, RfqFilter, STATE_CLASS, SupplierRfqsApi, rfqMatchesFilter, supplierRfqState } from './rfqs.api';
 import { filterByQuery } from '../../core/search';
@@ -11,7 +11,7 @@ import { filterByQuery } from '../../core/search';
 @Component({
   selector: 'app-rfqs-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SdListControls, SdHelp, SdPageHeader, SdSkeleton, SdEmptyState, SdListToolbar, SdRecordList, SdRecordRow,
+  imports: [SdListControls, SdPagination, SdHelp, SdPageHeader, SdSkeleton, SdEmptyState, SdListToolbar, SdRecordList, SdRecordRow,
     MoneyPipe, RelativePipe, SdDatePipe, LucideInbox, LucideCalendarClock],
   template: `
     <sd-page-header title="Cotizaciones" description="Lo que tus clientes quieren comprar. Responde antes de la fecha límite."><sd-help topic="rfqs" /></sd-page-header>
@@ -45,7 +45,7 @@ import { filterByQuery } from '../../core/search';
       </sd-empty-state>
     } @else {
       <sd-record-list>
-        @for (r of filtered(); track r.id) {
+        @for (r of pageRows(); track r.id) {
           <sd-record-row
             [link]="['/rfqs', r.id]"
             [icon]="buildingIcon"
@@ -66,6 +66,7 @@ import { filterByQuery } from '../../core/search';
           </sd-record-row>
         }
       </sd-record-list>
+      <sd-pagination class="mt-4 rounded-xl border border-slate-200 bg-white" [page]="page()" [total]="filtered().length" [perPage]="perPage" label="solicitudes" (pageChange)="go($event)" />
     }
   `,
 })
@@ -73,6 +74,7 @@ export class RfqsPage {
   protected readonly buildingIcon = LucideBuilding2;
   private readonly api = inject(SupplierRfqsApi);
   /** Spec 044: orden y fecha persistidos en la URL. */
+  readonly pagina = input<string>();
   readonly orden = input<string>();
   readonly fecha = input<string>();
   readonly desde = input<string>();
@@ -80,7 +82,12 @@ export class RfqsPage {
   private readonly router = inject(Router);
   protected readonly filterState = computed(() => parseListFilters({ orden: this.orden(), fecha: this.fecha(), desde: this.desde(), hasta: this.hasta() }));
   protected readonly hasListFilters = computed(() => this.filterState().sort !== 'recent' || !!this.filterState().range);
-  protected setFilters(s: ListFilterState) { void this.router.navigate([], { queryParams: listFilterParams(s), queryParamsHandling: 'merge' }); }
+  protected setFilters(s: ListFilterState) { void this.router.navigate([], { queryParams: { ...listFilterParams(s), pagina: null }, queryParamsHandling: 'merge' }); }
+  protected go(page: number) { void this.router.navigate([], { queryParams: { pagina: page > 1 ? page : null }, queryParamsHandling: 'merge' }); }
+  protected readonly perPage = 20;
+  /** Se ajusta a la última página cuando la búsqueda o el filtro dejan menos resultados. */
+  protected readonly page = computed(() => Math.min(Number(this.pagina() ?? 1) || 1, Math.max(Math.ceil(this.filtered().length / this.perPage), 1)));
+  protected readonly pageRows = computed(() => pageSlice(this.filtered(), this.page(), this.perPage));
   protected clearFilters() { this.setFilters(DEFAULT_LIST_FILTERS); }
   protected readonly sorts = ['recent', 'oldest', 'name_asc', 'name_desc', 'amount_desc', 'amount_asc'] as const;
 
