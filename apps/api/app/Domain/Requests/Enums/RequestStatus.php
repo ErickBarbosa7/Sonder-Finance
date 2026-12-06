@@ -21,6 +21,7 @@ enum RequestStatus: string implements StatusEnum
             self::Approved => [self::InSourcing, self::Ordered, self::Cancelled],
             self::InSourcing => [self::Ordered, self::Approved],
             self::Ordered => [self::Completed],
+            self::Completed => [self::Ordered], // Reabrir la orden (spec 006 · CA-8).
             default => [],
         }, true);
     }

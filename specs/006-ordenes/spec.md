@@ -15,6 +15,8 @@
 **CA-4** Dado registro recepción con cantidades menores a lo ordenado, Entonces recepción `partial` y OC sigue abierta.
 **CA-5** Dado lo recibido acumulado = lo ordenado, Entonces OC pasa a `closed` y solicitud a `completed`; empleado notificado.
 **CA-6** Dado cualquier cambio de estado, Entonces aparece en la línea de tiempo con usuario y fecha.
+**CA-8** Dado una OC `closed`, Cuando un admin o comprador la reabre con un motivo, Entonces vuelve al estado que tenía antes de cerrarse, la solicitud pasa de `completed` a `ordered`, el motivo, usuario y fecha quedan en la línea de tiempo y el proveedor es notificado.
+**CA-9** Dado una OC que no está `closed`, o un reabrir sin motivo, o un usuario sin rol admin/buyer, Entonces no se reabre (409, 422 y 403).
 **CA-7** Dado el PDF, Entonces contiene datos de empresa, proveedor, folio, ítems, totales y condiciones.
 
 ## Reglas de negocio
@@ -23,8 +25,9 @@
 - RN-3 El proveedor solo avanza `issued` → `accepted` → `in_progress` → `delivered`.
 - RN-4 Una recepción no puede exceder la cantidad pendiente de cada ítem.
 - RN-5 Una solicitud tiene como máximo una OC.
+- RN-7 Reabrir se permite siempre que la OC esté `closed`, sin límite de veces; el motivo es obligatorio (3 a 300 caracteres). No borra ni modifica recepciones ya registradas.
 - RN-6 Compra directa solo con proveedores con vínculo activo; IVA 0, 8 o 16.
 
 ## UX
-- Business: botón "Generar orden de compra" en una RFQ adjudicada; "Compra directa" en una solicitud aprobada; página Órdenes con lista y detalle (ítems, recibido vs. ordenado, línea de tiempo, descargar PDF, registrar recepción).
+- Business: botón "Generar orden de compra" en una RFQ adjudicada; "Compra directa" en una solicitud aprobada; página Órdenes con lista y detalle (ítems, recibido vs. ordenado, línea de tiempo, descargar PDF, registrar recepción, reabrir orden cerrada con motivo).
 - Suppliers: bandeja de órdenes; detalle con botones para aceptar, iniciar y marcar entregada; descargar PDF.

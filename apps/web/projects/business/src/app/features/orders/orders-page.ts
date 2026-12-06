@@ -2,20 +2,20 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { LucidePackage } from '@lucide/angular';
-import { MoneyPipe, SdButton, SdCard, SdDatePipe, SdEmptyState, SdPageHeader, SdSegmented, SdSkeleton, SdStatusBadge, SdTable, SdHelp, onLiveChange, SdListControls, ListFilterState, DEFAULT_LIST_FILTERS, parseListFilters, listFilterParams, listFilterApiParams } from 'ui';
+import { MoneyPipe, SdButton, SdCard, SdDatePipe, SdEmptyState, SdPageHeader, SdSegmented, SdSkeleton, SdStatusBadge, SdTable, SdHelp, onLiveChange, SdListControls, SdPagination, ListFilterState, DEFAULT_LIST_FILTERS, parseListFilters, listFilterParams, listFilterApiParams } from 'ui';
 import { OrdersApi } from './orders.api';
 
 @Component({
   selector: 'app-orders-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SdListControls, SdHelp, RouterLink, SdPageHeader, SdSegmented, SdCard, SdTable, SdSkeleton, SdEmptyState, SdButton, SdStatusBadge, SdDatePipe, MoneyPipe, LucidePackage],
+  imports: [SdListControls, SdPagination, SdHelp, RouterLink, SdPageHeader, SdSegmented, SdCard, SdTable, SdSkeleton, SdEmptyState, SdButton, SdStatusBadge, SdDatePipe, MoneyPipe, LucidePackage],
   template: `
     @if (receiving()) {
       <sd-page-header title="Recepciones" description="Órdenes abiertas con mercancía por recibir. Abre una para registrar lo que llegó."><sd-help topic="receipts" /></sd-page-header>
     } @else {
       <sd-page-header title="Órdenes de compra" description="Órdenes enviadas a proveedores y lo que ya se recibió."><sd-help topic="orders" /></sd-page-header>
       <div class="mb-4 flex flex-wrap items-center gap-3">
-        <sd-segmented [options]="filters" [value]="estado() ?? ''" (valueChange)="router.navigate([], { queryParams: { estado: $event || null }, queryParamsHandling: 'merge' })" />
+        <sd-segmented [options]="filters" [value]="estado() ?? ''" (valueChange)="router.navigate([], { queryParams: { estado: $event || null, pagina: null }, queryParamsHandling: 'merge' })" />
         <sd-list-controls [state]="filterState()" [sortOptions]="sorts" (stateChange)="setFilters($event)" />
       </div>
     }
@@ -50,19 +50,24 @@ import { OrdersApi } from './orders.api';
             </tbody>
           </table>
         </div>
+        @if (meta(); as m) {
+          <sd-pagination [page]="m.current_page" [total]="m.total" [perPage]="m.per_page" label="órdenes" (pageChange)="go($event)" />
+        }
       }
     </sd-card>
   `,
 })
 export class OrdersPage {
   readonly estado = input<string>();
+  readonly pagina = input<string>();
   readonly orden = input<string>();
   readonly fecha = input<string>();
   readonly desde = input<string>();
   readonly hasta = input<string>();
   protected readonly filterState = computed(() => parseListFilters({ orden: this.orden(), fecha: this.fecha(), desde: this.desde(), hasta: this.hasta() }));
   protected readonly hasListFilters = computed(() => this.filterState().sort !== 'recent' || !!this.filterState().range);
-  protected setFilters(s: ListFilterState) { void this.router.navigate([], { queryParams: listFilterParams(s), queryParamsHandling: 'merge' }); }
+  protected setFilters(s: ListFilterState) { void this.router.navigate([], { queryParams: { ...listFilterParams(s), pagina: null }, queryParamsHandling: 'merge' }); }
+  protected go(page: number) { void this.router.navigate([], { queryParams: { pagina: page > 1 ? page : null }, queryParamsHandling: 'merge' }); }
   protected readonly clearState = DEFAULT_LIST_FILTERS;
   protected readonly sorts = ['recent', 'oldest', 'name_asc', 'name_desc', 'amount_desc', 'amount_asc'] as const;
   /** Modo Recepciones: solo órdenes abiertas, entregadas primero. */
@@ -73,7 +78,8 @@ export class OrdersPage {
     { value: '', label: 'Todas' }, { value: 'issued', label: 'Emitidas' }, { value: 'accepted', label: 'Aceptadas' },
     { value: 'in_progress', label: 'En proceso' }, { value: 'delivered', label: 'Entregadas' }, { value: 'closed', label: 'Cerradas' },
   ];
-  protected readonly list = rxResource({ params: () => (this.receiving() ? { status: '', extra: {} } : { status: this.estado() ?? '', extra: listFilterApiParams(this.filterState()) }), stream: ({ params }) => this.api.list(params.status, params.extra) });
+  protected readonly list = rxResource({ params: () => (this.receiving() ? { status: '', extra: {}, page: 1 } : { status: this.estado() ?? '', extra: listFilterApiParams(this.filterState()), page: Number(this.pagina() ?? 1) || 1 }), stream: ({ params }) => this.api.list(params.status, params.extra, params.page) });
+  protected readonly meta = computed(() => (this.receiving() ? undefined : this.list.value()?.meta));
   /** Spec 039: se actualiza con avisos nuevos. */
   private readonly live = onLiveChange(['order_'], () => this.list.reload());
   protected readonly rows = computed(() => {

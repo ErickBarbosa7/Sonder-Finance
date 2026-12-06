@@ -3,7 +3,7 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { LucideClipboardList, LucidePlus, LucideSearch } from '@lucide/angular';
 import {
-  MoneyPipe, RelativePipe, SdButton, SdCard, SdEmptyState, SdInput, SdPageHeader, SdPriorityBadge, SdSegmented, SdSkeleton,
+  MoneyPipe, SdPagination, RelativePipe, SdButton, SdCard, SdEmptyState, SdInput, SdPageHeader, SdPriorityBadge, SdSegmented, SdSkeleton,
   SdStatusBadge, SdTable, SegmentOption, SdHelp, AuthStore, onLiveChange, SdListControls, ListFilterState, DEFAULT_LIST_FILTERS, parseListFilters, listFilterParams, listFilterApiParams } from 'ui';
 import { RequestsApi } from './requests.api';
 
@@ -18,7 +18,7 @@ const FILTERS: SegmentOption[] = [
 @Component({
   selector: 'app-requests-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SdListControls, RouterLink, LucidePlus, SdHelp, SdPageHeader, SdCard, SdTable, SdSkeleton, SdEmptyState, SdButton, SdInput, SdSegmented, SdStatusBadge, SdPriorityBadge,
+  imports: [SdListControls, SdPagination, RouterLink, LucidePlus, SdHelp, SdPageHeader, SdCard, SdTable, SdSkeleton, SdEmptyState, SdButton, SdInput, SdSegmented, SdStatusBadge, SdPriorityBadge,
     MoneyPipe, RelativePipe, LucideSearch, LucideClipboardList],
   template: `
     <sd-page-header title="Solicitudes de compra" description="Todo lo que tu equipo ha pedido, desde la app móvil o capturado por compras."><sd-help topic="requests" />
@@ -82,15 +82,7 @@ const FILTERS: SegmentOption[] = [
           </table>
         </div>
         @if (meta(); as m) {
-          @if (m.last_page > 1) {
-            <nav class="flex items-center justify-between border-t border-slate-100 px-4 py-3 text-sm text-slate-500" aria-label="Paginación">
-              <span class="tabular">Página {{ m.current_page }} de {{ m.last_page }} · {{ m.total }} solicitudes</span>
-              <div class="flex gap-2">
-                <button sdButton variant="secondary" size="sm" [disabled]="m.current_page <= 1" (click)="setQuery({ pagina: m.current_page - 1 })">Anterior</button>
-                <button sdButton variant="secondary" size="sm" [disabled]="m.current_page >= m.last_page" (click)="setQuery({ pagina: m.current_page + 1 })">Siguiente</button>
-              </div>
-            </nav>
-          }
+          <sd-pagination [page]="m.current_page" [total]="m.total" [perPage]="m.per_page" label="solicitudes" (pageChange)="setQuery({ pagina: $event })" />
         }
       }
     </sd-card>

@@ -52,14 +52,18 @@ export class OrdersApi {
   private readonly http = inject(HttpClient);
   private readonly base = inject(API_URL);
 
-  list(status?: string, extra: Record<string, string> = {}) {
-    return this.http.get<{ data: PurchaseOrder[] }>(`${this.base}/purchase-orders`, { params: { ...(status ? { status } : {}), ...extra } });
+  list(status?: string, extra: Record<string, string> = {}, page = 1) {
+    return this.http.get<{ data: PurchaseOrder[]; meta?: { current_page: number; last_page: number; total: number; per_page: number } }>(`${this.base}/purchase-orders`, { params: { ...(status ? { status } : {}), ...extra, page } });
   }
   get(id: number) { return this.http.get<{ data: PurchaseOrder }>(`${this.base}/purchase-orders/${id}`); }
   fromQuotation(quotation_id: number) { return this.http.post<{ data: PurchaseOrder }>(`${this.base}/purchase-orders`, { quotation_id }); }
   direct(payload: DirectOrderPayload) { return this.http.post<{ data: PurchaseOrder }>(`${this.base}/purchase-orders`, payload); }
   receive(id: number, items: { purchase_order_item_id: number; quantity: number }[], notes?: string) {
     return this.http.post<{ data: PurchaseOrder }>(`${this.base}/purchase-orders/${id}/receipts`, { items, notes });
+  }
+
+  reopen(id: number, reason: string) {
+    return this.http.post<{ data: PurchaseOrder }>(`${this.base}/purchase-orders/${id}/reopen`, { reason });
   }
 
   /** Descarga el PDF con el token de sesión (no basta un enlace directo). */

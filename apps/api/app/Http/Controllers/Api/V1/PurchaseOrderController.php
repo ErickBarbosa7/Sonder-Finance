@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Domain\Orders\Actions\IssueOrder;
 use App\Domain\Orders\Actions\RegisterReceipt;
 use App\Domain\Orders\Actions\RenderOrderPdf;
+use App\Domain\Orders\Actions\ReopenOrder;
 use App\Domain\Orders\Enums\OrderStatus;
 use App\Domain\Orders\Models\PurchaseOrder;
 use App\Domain\Sourcing\Models\Quotation;
@@ -15,9 +16,9 @@ use App\Http\Resources\PurchaseOrderResource;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class PurchaseOrderController extends Controller
@@ -109,6 +110,18 @@ class PurchaseOrderController extends Controller
         $register->handle($purchaseOrder, $request->user(), $items, $data['notes'] ?? null);
 
         return new PurchaseOrderResource($this->loadDetail($purchaseOrder->refresh()));
+    }
+
+    /** Spec 006 · CA-8, CA-9: reabre una orden cerrada con motivo obligatorio. */
+    public function reopen(Request $request, PurchaseOrder $purchaseOrder, ReopenOrder $reopen): PurchaseOrderResource
+    {
+        $this->authorizeBuyer($request);
+        $data = $request->validate(
+            ['reason' => ['required', 'string', 'min:3', 'max:300']],
+            ['reason.required' => 'Escribe el motivo para reabrir la orden.', 'reason.min' => 'Escribe al menos 3 caracteres.'],
+        );
+
+        return new PurchaseOrderResource($this->loadDetail($reopen->handle($purchaseOrder, $request->user(), $data['reason'])));
     }
 
     private function loadDetail(PurchaseOrder $order): PurchaseOrder

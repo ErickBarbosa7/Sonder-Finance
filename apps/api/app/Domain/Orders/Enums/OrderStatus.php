@@ -19,7 +19,7 @@ enum OrderStatus: string implements StatusEnum
             self::Accepted => [self::InProgress, self::Closed],
             self::InProgress => [self::Delivered, self::Closed],
             self::Delivered => [self::Closed],
-            self::Closed => [],
+            self::Closed => [self::Issued, self::Accepted, self::InProgress, self::Delivered], // Reabrir (spec 006 · CA-8).
         }, true);
     }
 

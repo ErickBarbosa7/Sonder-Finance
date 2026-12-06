@@ -17,11 +17,11 @@ export class SuppliersApi {
 
   categories() { return this.http.get<{ data: Category[] }>(`${this.base}/supplier-categories`); }
   mine() { return this.http.get<{ data: SupplierProfile[] }>(`${this.base}/suppliers`); }
-  directory(search: string, category: string) {
-    const params: Record<string, string> = {};
+  directory(search: string, category: string, page = 1) {
+    const params: Record<string, string | number> = { page };
     if (search) params['search'] = search;
     if (category) params['category'] = category;
-    return this.http.get<{ data: SupplierProfile[]; meta: { total: number } }>(`${this.base}/supplier-directory`, { params });
+    return this.http.get<{ data: SupplierProfile[]; meta: { current_page: number; last_page: number; total: number; per_page: number } }>(`${this.base}/supplier-directory`, { params });
   }
   onboard(body: { no_access?: boolean; name: string; legal_name: string; rfc: string; contact_name: string | null; email: string | null; phone: string | null; city: string | null; categories: string[] }) {
     return this.http.post<{ data: SupplierProfile; message: string }>(`${this.base}/suppliers`, body);
