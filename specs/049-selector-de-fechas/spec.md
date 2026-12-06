@@ -1,6 +1,6 @@
 # 049 · Selector de fechas reutilizable
 
-**Estado:** Borrador · **Apps:** Business, Suppliers, UI · **Depende de:** 004, 005, 044
+**Estado:** Aprobada · **Apps:** Business, Suppliers, UI · **Depende de:** 004, 005, 044
 
 ## Objetivo
 Reemplazar el calendario nativo del navegador (`<input type="date">`), que no se puede estilizar, por un selector propio en la librería `ui`. Debe verse igual en todas las apps, ser accesible y reutilizable en cualquier campo de fecha.
