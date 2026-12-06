@@ -21,6 +21,7 @@ Dejar Sonder Mobile lista para distribuirse en Google Play (primero prueba cerra
 **CA-8** Dado un visitante de la landing, cuando envía el formulario de `/eliminar-cuenta`, entonces la API registra la solicitud y responde con confirmación.
 **CA-9** Existe `docs/08-publicacion-play-store.md` con requisitos, firma, assets, pasos de Play Console, pruebas y checklist.
 **CA-10** Existe `docs/como-levantar-el-proyecto.md` con pasos de arranque en lenguaje no técnico.
+**CA-12** Dado un usuario en Business o Suppliers, cuando entra a Configuración, entonces ve «Eliminar mi cuenta» en el bloque «Tu cuenta», que abre `/eliminar-cuenta` de la landing en otra pestaña; si no hay `LANDING_URL`, el enlace no aparece.
 **CA-11** Dado el repo, cuando se ejecutan `flutter analyze`, `flutter test`, `pest`, `pint` y `ng build landing`, entonces pasan sin errores.
 
 ## Reglas de negocio
@@ -32,6 +33,7 @@ Dejar Sonder Mobile lista para distribuirse en Google Play (primero prueba cerra
 - RN-6 Los textos de la ficha y la política de privacidad van en español (México).
 
 ## UX
+- Configuración (Business y Suppliers): enlace «Eliminar mi cuenta» en «Tu cuenta».
 - Perfil: dos filas nuevas al final («Política de privacidad», «Eliminar mi cuenta»).
 - Landing: páginas `/privacidad` y `/eliminar-cuenta` con el estilo editorial existente.
 - Formulario de eliminación: correo, nombre, empresa y motivo opcional; mensaje de confirmación claro.

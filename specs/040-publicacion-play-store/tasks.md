@@ -11,4 +11,5 @@
 - [x] T9 Docs: `docs/08-publicacion-play-store.md` (CA-9).
 - [x] T10 Docs: actualizar `README.md`, `docs/07-despliegue.md` y `specs/README.md`.
 - [x] T11 Verificación: `flutter analyze`, `flutter test`, `pest`, `pint --test`, `phpstan`, `ng build landing` (CA-11). `phpstan` reporta 14 errores preexistentes ajenos a la spec 040.
-- [ ] T12 Manual (Erick): crear cuenta de Play, generar/respaldar keystore, subir AAB a prueba cerrada.
+- [x] T12 Web: enlace «Eliminar mi cuenta» en Configuración de Business y Suppliers (`SdSettingsPage`) y prueba (CA-12).
+- [ ] T13 Manual (Erick): crear cuenta de Play, generar/respaldar keystore, subir AAB a prueba cerrada.
