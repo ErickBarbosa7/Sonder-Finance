@@ -35,6 +35,7 @@ const MESSAGES: Record<string, string> = {
   imports: [SdRfc, SdPhone, SdCharCount, ReactiveFormsModule, SdField, SdInput, SdCategoryPicker],
   template: `
     <div [formGroup]="form()" class="grid gap-5 sm:grid-cols-2">
+      @if (section() !== 'directory') {
       <sd-field label="Nombre comercial" for="name" [required]="true" [error]="err('name')">
         <input sdInput id="name" formControlName="name" maxlength="120" placeholder="Aceros del Centro" />
       </sd-field>
@@ -56,6 +57,8 @@ const MESSAGES: Record<string, string> = {
       <sd-field label="Dirección" for="address">
         <input sdInput id="address" formControlName="address" autocomplete="street-address" maxlength="255" />
       </sd-field>
+      }
+      @if (section() !== 'data') {
       <fieldset class="sm:col-span-2">
         <legend class="mb-1.5 text-sm font-medium text-slate-800">¿Qué vendes? <span class="text-danger-600" aria-hidden="true">*</span></legend>
         <p class="mb-3 text-sm text-slate-500">Las empresas te encuentran en el directorio por estas categorías.</p>
@@ -67,10 +70,13 @@ const MESSAGES: Record<string, string> = {
         <textarea sdInput id="description" rows="3" maxlength="1000" formControlName="description"></textarea>
         <sd-char-count [value]="form().controls.description.value" [max]="1000" />
       </sd-field>
+      }
     </div>
   `,
 })
 export class CompanyFields {
+  /** `all` en el registro; `data` y `directory` en el perfil, que edita cada tarjeta por separado. */
+  readonly section = input<'all' | 'data' | 'directory'>('all');
   readonly form = input.required<CompanyForm | FormGroup>();
   readonly submitted = input(false);
   readonly serverErrors = input<Record<string, string>>({});
