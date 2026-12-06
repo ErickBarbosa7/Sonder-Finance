@@ -30,6 +30,7 @@ Una empresa nueva no tiene proveedores. Hoy la compra directa (006 · CA-2) exig
 - RN-4 Emitir exige proveedor con vínculo `active` (006 · RN-6) y solicitud `approved` o `in_sourcing`.
 - RN-5 Toda consulta filtra por `company_id` en el backend. Un borrador solo lo ve su empresa.
 - RN-6 Quitar un proveedor (016) cuenta un borrador asignado como trabajo en curso.
+- RN-8 Con un borrador no se abre RFQ para esa solicitud (409): primero se emite o se elimina el borrador.
 - RN-7 Nada hardcodeado: IVA, etiquetas y textos salen de las mismas fuentes que 006.
 
 ## UX

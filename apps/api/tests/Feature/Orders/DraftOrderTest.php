@@ -127,3 +127,12 @@ it('keeps drafts from other companies out of reach', function () {
 
     actingInCompany($stranger, $other)->deleteJson("/api/v1/purchase-orders/{$id}")->assertNotFound();
 });
+
+it('does not open a quotation request for a request that has a draft (RN-8)', function () {
+    linkSupplier();
+    actingInCompany($this->buyer, $this->company)->postJson('/api/v1/purchase-orders/draft', draftPayload())->assertCreated();
+
+    actingInCompany($this->buyer, $this->company)->postJson('/api/v1/rfqs', [
+        'purchase_request_id' => $this->pr['id'], 'due_at' => now()->addDays(3)->toIso8601String(), 'supplier_ids' => [$this->supplier->id],
+    ])->assertStatus(409);
+});
