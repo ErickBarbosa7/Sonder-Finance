@@ -61,7 +61,7 @@ return [
     // Spec 040: enlaces públicos para privacidad y bajas, y correo de soporte.
     'landing_url' => env('LANDING_URL', 'http://localhost:4201'),
 
-    'support_email' => env('SUPPORT_EMAIL', 'soporte@sonder.mx'),
+    'support_email' => env('SUPPORT_EMAIL'),
 
     /*
     |--------------------------------------------------------------------------
