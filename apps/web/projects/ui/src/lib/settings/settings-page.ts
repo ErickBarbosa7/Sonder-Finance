@@ -73,10 +73,10 @@ import { PreferencesStore, TextSize, ThemePref } from './preferences';
         <!-- Vista previa (CA-6) -->
         <section aria-label="Vista previa" class="rounded-[var(--radius-card)] border border-slate-200 bg-white p-5">
           <p class="text-xs font-medium text-slate-500">Vista previa</p>
-          <p class="mt-2 text-lg font-semibold text-navy-900">Toallas para temporada alta</p>
-          <p class="mt-1 text-sm text-slate-600">Blancos del Centro es la más barata: <span class="tabular font-semibold text-success-700">$27,000.00</span></p>
+          <p class="mt-2 text-lg font-semibold text-navy-900">Ejemplo: así se verá el texto</p>
+          <p class="mt-1 text-sm text-slate-600">El proveedor con el mejor precio aparece resaltado: <span class="tabular font-semibold text-success-700">$1,250.00</span></p>
           <div class="mt-3 h-3 rounded-sm bg-slate-100"><div class="h-full w-3/4 rounded-sm bg-success-600"></div></div>
-          <button type="button" class="mt-4 inline-flex h-9 items-center rounded-lg bg-primary-600 px-3 text-sm font-semibold text-white">Elegir</button>
+          <button type="button" class="mt-4 inline-flex h-9 items-center rounded-lg bg-primary-600 px-3 text-sm font-semibold text-white">Botón de ejemplo</button>
         </section>
 
         <!-- Cuenta (CA-7) -->
