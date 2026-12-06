@@ -83,6 +83,7 @@ Pendientes heredados que se cierran en este entregable: 014 · T6 (estados vací
 | 046 | [Compra directa sin proveedores registrados](046-compra-directa-sin-proveedores/spec.md) | Business, API | Aprobada |
 | 047 | [Acceso de usuarios sin depender del correo](047-acceso-usuarios-sin-correo/spec.md) | Business, API, Landing | Aprobada |
 | 048 | [Organizar notificaciones](048-organizar-notificaciones/spec.md) | API, ui, Business, Suppliers | Aprobada |
+| 050 | [Seeder de demostración para probar en producción](050-seeder-demo-produccion/spec.md) | API, docs | Aprobada |
 
 ### Distribución
 

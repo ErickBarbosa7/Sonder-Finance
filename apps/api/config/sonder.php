@@ -1,6 +1,9 @@
 <?php
 
 return [
+    /** Spec 050: permite `sonder:demo-seed` en producción sin `--force`. No activar en operación normal. */
+    'demo_seed_enabled' => (bool) env('DEMO_SEED_ENABLED', false),
+
     'notifications' => [
         /** Días que se conserva una notificación ya leída (spec 048 · CA-6). Las sin leer no se purgan. */
         'retention_days' => (int) env('NOTIFICATION_RETENTION_DAYS', 90),
