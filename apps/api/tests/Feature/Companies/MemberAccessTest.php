@@ -112,3 +112,20 @@ it('limits these actions to admins and to the own company (CA-9)', function () {
     $otherAdmin = User::factory()->memberOf($otherCompany, ['admin'])->create();
     actingInCompany($otherAdmin, $otherCompany)->postJson("/api/v1/users/{$this->pending->id}/password")->assertNotFound();
 });
+
+it('blocks company data while the password is temporary (RN-3)', function () {
+    $plain = actingInCompany($this->admin, $this->company)->postJson("/api/v1/users/{$this->pending->id}/password")->json('password');
+    app('auth')->forgetGuards();
+    $token = $this->postJson('/api/v1/auth/login', ['email' => $this->pending->email, 'password' => $plain, 'client' => 'web'])->json('token');
+
+    $this->withToken($token)->getJson('/api/v1/dashboard')->assertForbidden()->assertJsonPath('message', 'Crea tu contraseña para continuar.');
+    $this->withToken($token)->getJson('/api/v1/auth/me')->assertOk();
+});
+
+it('does not open a mobile session with a temporary password (RN-3)', function () {
+    $plain = actingInCompany($this->admin, $this->company)->postJson("/api/v1/users/{$this->pending->id}/password")->json('password');
+    app('auth')->forgetGuards();
+
+    $this->postJson('/api/v1/auth/login', ['email' => $this->pending->email, 'password' => $plain, 'client' => 'mobile'])
+        ->assertForbidden()->assertJsonPath('message', 'Primero crea tu contraseña entrando a Sonder desde la web.');
+});

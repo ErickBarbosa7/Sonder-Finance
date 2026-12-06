@@ -33,6 +33,8 @@ class AuthController extends Controller
         abort_unless($client->allows($user->type), 403, $client->rejectionMessage());
         abort_unless($user->isActiveInSupplier(), 403, 'Tu acceso a esta cuenta fue desactivado. Pide a tu equipo que lo active.'); // 023 · CA-3
 
+        abort_if($user->must_change_password && $client === ClientApp::Mobile, 403, 'Primero crea tu contraseña entrando a Sonder desde la web.'); // spec 047
+
         $device = $client === ClientApp::Web ? ($user->type === UserType::Supplier ? 'suppliers' : 'business') : $client->value;
         $token = $user->createToken($request->input('device_name') ?? $device)->plainTextToken;
 
