@@ -14,7 +14,8 @@ class SeedShowcase extends Command
 {
     protected $signature = 'sonder:demo-seed
         {--fresh : Borra y recrea los datos de demostración}
-        {--force : Permite ejecutar en producción sin DEMO_SEED_ENABLED}';
+        {--force : Permite ejecutar en producción sin DEMO_SEED_ENABLED}
+        {--hide-password : No imprime la contraseña (solo con DEMO_SEED_PASSWORD definida; para el arranque del servidor)}';
 
     private const PASSWORD_LENGTH = 16;
 
@@ -33,6 +34,12 @@ class SeedShowcase extends Command
 
                 return self::FAILURE;
             }
+        }
+
+        if ($this->option('hide-password') && ! config('sonder.demo_seed_password')) {
+            $this->error('--hide-password exige DEMO_SEED_PASSWORD: sin ella la contraseña generada se perdería.');
+
+            return self::FAILURE;
         }
 
         $fresh = (bool) $this->option('fresh');
@@ -70,7 +77,11 @@ class SeedShowcase extends Command
                 ShowcaseData::ACCOUNTS,
             ),
         );
-        $this->line('Contraseña para todas las cuentas (se muestra solo ahora): '.$password);
+        if ($this->option('hide-password')) {
+            $this->line('Contraseña de las cuentas demo: la definida en DEMO_SEED_PASSWORD.');
+        } else {
+            $this->line('Contraseña para todas las cuentas (se muestra solo ahora): '.$password);
+        }
 
         return self::SUCCESS;
     }

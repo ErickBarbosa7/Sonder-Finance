@@ -36,6 +36,13 @@ services:
         sync: false
       - key: SUPPORT_EMAIL
         sync: false
+      # Spec 050: datos demo. Apagados por defecto; ver docs/07-despliegue.md.
+      - key: DEMO_SEED_ENABLED
+        value: "false"
+      - key: DEMO_SEED_ON_BOOT
+        value: "false"
+      - key: DEMO_SEED_PASSWORD
+        sync: false
       - key: CORS_ALLOWED_ORIGINS
         sync: false
       - key: LOG_CHANNEL

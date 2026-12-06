@@ -77,6 +77,18 @@ test('RN-5 la contraseña viene del entorno o se genera, y cada siembra imprime 
     expect(Hash::check('ClaveDemo123', User::where('email', 'admin@demo.sonder.mx')->firstOrFail()->password))->toBeFalse();
 });
 
+test('--hide-password no imprime la clave y exige DEMO_SEED_PASSWORD', function () {
+    config(['sonder.demo_seed_password' => null]);
+    $this->artisan('sonder:demo-seed', ['--hide-password' => true])->assertExitCode(1);
+    expect(Company::whereIn('rfc', ShowcaseData::companyRfcs())->exists())->toBeFalse();
+
+    config(['sonder.demo_seed_password' => 'ClaveDemo123']);
+    $this->artisan('sonder:demo-seed', ['--hide-password' => true])
+        ->doesntExpectOutputToContain('ClaveDemo123')
+        ->assertSuccessful();
+    expect(Hash::check('ClaveDemo123', User::where('email', 'admin@demo.sonder.mx')->firstOrFail()->password))->toBeTrue();
+});
+
 test('CA-3 aborta si ya existen y --fresh no duplica', function () {
     seedShowcase();
 
