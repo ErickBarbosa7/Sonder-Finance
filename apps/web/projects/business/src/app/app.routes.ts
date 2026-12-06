@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authGuard, landingRedirect } from 'ui';
+import { authGuard, landingRedirect, passwordChangeGuard } from 'ui';
 import { roleGuard } from './core/access';
 
 export const routes: Routes = [
@@ -8,9 +8,11 @@ export const routes: Routes = [
   { path: 'login', canActivate: [landingRedirect('business', 'entrar')], children: [] },
   { path: 'recuperar', canActivate: [landingRedirect('business', 'recuperar')], children: [] },
   { path: 'restablecer', canActivate: [landingRedirect('business', 'restablecer')], children: [] },
+  // Spec 047 · CA-3: pantalla fuera del layout para quien entró con contraseña temporal.
+  { path: 'cambiar-contrasena', title: 'Crea tu contraseña · Sonder', canActivate: [authGuard, passwordChangeGuard], loadComponent: () => import('./core/change-password-page').then((m) => m.ChangePasswordPage) },
   {
     path: '',
-    canActivate: [authGuard],
+    canActivate: [authGuard, passwordChangeGuard],
     loadComponent: () => import('./core/app-layout').then((m) => m.AppLayout),
     // Spec 037 · CA-5: cada ruta hija revisa el rol (las libres pasan siempre).
     canActivateChild: [roleGuard],

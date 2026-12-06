@@ -24,6 +24,9 @@ class ResolveCompany
 
         abort_if($user->type !== UserType::Company, 403, 'Esta sección es solo para empresas.');
 
+        // Spec 047 · RN-3: con contraseña temporal solo se puede cambiarla (/auth/*).
+        abort_if($user->must_change_password, 403, 'Crea tu contraseña para continuar.');
+
         $companies = $user->activeCompanies();
         $requested = $request->header('X-Company-Id');
 

@@ -28,6 +28,7 @@ class CompanyUserResource extends JsonResource
             ] : null,
             'roles' => $this->rolesIn(app(CurrentCompany::class)->require()),
             'is_active' => $membership->is_active,
+            'pending' => $this->email_verified_at === null,
         ];
     }
 }

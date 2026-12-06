@@ -2,12 +2,13 @@
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Domain\Auth\Enums\UserType;
 use App\Domain\Auth\Enums\ClientApp;
+use App\Domain\Auth\Enums\UserType;
+use App\Domain\Companies\Actions\RegisterCompany;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Auth\ChangePasswordRequest;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Requests\Auth\ResetPasswordRequest;
-use App\Domain\Companies\Actions\RegisterCompany;
 use App\Http\Requests\Companies\RegisterCompanyRequest;
 use App\Http\Resources\MeResource;
 use App\Models\User;
@@ -31,6 +32,8 @@ class AuthController extends Controller
 
         abort_unless($client->allows($user->type), 403, $client->rejectionMessage());
         abort_unless($user->isActiveInSupplier(), 403, 'Tu acceso a esta cuenta fue desactivado. Pide a tu equipo que lo active.'); // 023 · CA-3
+
+        abort_if($user->must_change_password && $client === ClientApp::Mobile, 403, 'Primero crea tu contraseña entrando a Sonder desde la web.'); // spec 047
 
         $device = $client === ClientApp::Web ? ($user->type === UserType::Supplier ? 'suppliers' : 'business') : $client->value;
         $token = $user->createToken($request->input('device_name') ?? $device)->plainTextToken;
@@ -58,6 +61,17 @@ class AuthController extends Controller
         $request->user()->currentAccessToken()->delete();
 
         return response()->noContent();
+    }
+
+    /** Spec 047 · CA-3: quien entró con contraseña temporal crea la suya. */
+    public function changePassword(ChangePasswordRequest $request): JsonResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+        $user->forceFill(['password' => $request->string('password')->toString(), 'must_change_password' => false])->save();
+        $user->tokens()->where('id', '!=', $user->currentAccessToken()->id)->delete();
+
+        return response()->json(['user' => new MeResource($user->refresh())]);
     }
 
     public function forgotPassword(Request $request): JsonResponse

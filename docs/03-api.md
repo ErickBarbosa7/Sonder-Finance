@@ -38,6 +38,9 @@ Base: `/api/v1`. JSON. Auth: `Authorization: Bearer <token>` (Sanctum). Empresa 
 | GET/PUT | `/company` |
 | CRUD | `/departments` |
 | CRUD | `/users` (invitar, asignar roles y departamento) |
+| POST | `/users/{id}/password` (admin asigna contraseña temporal a un pendiente; devuelve la generada una sola vez) |
+| POST | `/users/{id}/resend` (reenvía invitación, 1 por minuto) · PATCH `/users/{id}/email` (corrige correo de un pendiente) |
+| POST | `/auth/change-password` (quien tiene `must_change_password` crea su contraseña) |
 | GET | `/dashboard` |
 
 ### Solicitudes

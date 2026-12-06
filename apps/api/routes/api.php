@@ -33,6 +33,7 @@ Route::prefix('v1')->group(function () {
         Route::middleware('auth:sanctum')->group(function () {
             Route::get('/me', [AuthController::class, 'me']);
             Route::post('/logout', [AuthController::class, 'logout']);
+            Route::post('/change-password', [AuthController::class, 'changePassword'])->middleware('throttle:login');
         });
     });
 
@@ -88,6 +89,9 @@ Route::prefix('v1')->group(function () {
         Route::get('/users/options', [CompanyUserController::class, 'options']);
         Route::post('/users', [CompanyUserController::class, 'store']);
         Route::patch('/users/{user}', [CompanyUserController::class, 'update'])->whereNumber('user');
+        Route::post('/users/{user}/password', [CompanyUserController::class, 'assignPassword'])->whereNumber('user')->middleware('throttle:20,1');
+        Route::post('/users/{user}/resend', [CompanyUserController::class, 'resend'])->whereNumber('user')->middleware('throttle:10,1');
+        Route::patch('/users/{user}/email', [CompanyUserController::class, 'changeEmail'])->whereNumber('user')->middleware('throttle:20,1');
 
         Route::get('/dashboard', DashboardController::class);
 

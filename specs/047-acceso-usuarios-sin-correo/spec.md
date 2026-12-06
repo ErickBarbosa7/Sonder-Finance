@@ -1,6 +1,6 @@
 # 047 · Acceso de usuarios sin depender del correo
 
-**Estado:** Aprobada (2026-12-06) · **Apps:** Business, API, Landing · **Depende de:** 009, 010, 017
+**Estado:** Hecha (aprobada 2026-12-06) · **Apps:** Business, API, Landing · **Depende de:** 009, 010, 017
 
 ## Objetivo
 El correo de invitación no siempre llega (spam, error de dedo, caída del proveedor de correo). Hoy el admin no puede corregirlo ni reenviarlo, y la persona queda sin acceso. El admin debe poder dar acceso sin depender del correo: asigna una contraseña temporal y se la entrega por el medio que prefiera; el reenvío por correo se conserva como opción.
@@ -21,6 +21,8 @@ El correo de invitación no siempre llega (spam, error de dedo, caída del prove
 **CA-8** Dado una persona pendiente, Cuando el admin corrige su correo, Entonces se guarda; si el correo ya pertenece a otra cuenta, 422 "Este correo ya tiene una cuenta en Sonder."
 **CA-9** Dado un usuario que no es admin, Entonces no ve estas acciones y la API responde 403; dado una persona de otra empresa, 404.
 **CA-10** Dado que el admin asigna contraseña, Entonces queda registro de quién y cuándo (sin la contraseña).
+**CA-11** Dado una cuenta con contraseña temporal, Cuando intenta usar cualquier ruta de empresa, Entonces la API responde 403 "Crea tu contraseña para continuar." (solo `/auth/me`, `/auth/logout` y `/auth/change-password` responden).
+**CA-12** Dado un solicitante (solo `requester`) con contraseña temporal, Cuando inicia sesión en la landing, Entonces entra primero a Business para crear su contraseña y después va a la app móvil; en la app móvil, el inicio de sesión con contraseña temporal responde 403 "Primero crea tu contraseña entrando a Sonder desde la web."
 
 ## Reglas de negocio
 - RN-1 "Pendiente" = `email_verified_at` nulo (igual que 023).

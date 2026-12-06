@@ -3,10 +3,13 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Companies\Actions\InviteUserToCompany;
+use App\Domain\Companies\Actions\ManageCompanyMember;
 use App\Domain\Companies\Enums\CompanyRole;
 use App\Domain\Companies\Models\Company;
 use App\Domain\Companies\Models\Membership;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Companies\AssignPasswordRequest;
+use App\Http\Requests\Companies\ChangeMemberEmailRequest;
 use App\Http\Requests\Companies\CompanyUserRequest;
 use App\Http\Resources\CompanyUserResource;
 use App\Models\User;
@@ -77,6 +80,37 @@ class CompanyUserController extends Controller
                 $member->syncRoles($data['roles']);
             }
         });
+
+        return new CompanyUserResource($this->find($user));
+    }
+
+    /** Spec 047 · CA-2: el admin da acceso con una contraseña temporal. */
+    public function assignPassword(AssignPasswordRequest $request, int $user, ManageCompanyMember $members): JsonResponse
+    {
+        /** @var User $admin */
+        $admin = $request->user();
+        $generated = $members->assignPassword($admin, $this->find($user), $request->validated('password'));
+
+        return response()->json([
+            'data' => new CompanyUserResource($this->find($user)),
+            'password' => $generated, // solo si se generó; se muestra una vez
+        ]);
+    }
+
+    /** Spec 047 · CA-7. */
+    public function resend(Request $request, int $user, ManageCompanyMember $members): JsonResponse
+    {
+        abort_unless($request->user()?->hasAnyRole(CompanyRole::managers()), 403);
+        $member = $this->find($user);
+        $members->resend($this->current->require(), $member);
+
+        return response()->json(['message' => "Reenviamos la invitación a {$member->email}."]);
+    }
+
+    /** Spec 047 · CA-8. */
+    public function changeEmail(ChangeMemberEmailRequest $request, int $user, ManageCompanyMember $members): CompanyUserResource
+    {
+        $members->changeEmail($this->find($user), $request->string('email')->lower()->toString());
 
         return new CompanyUserResource($this->find($user));
     }
