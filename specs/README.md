@@ -79,5 +79,6 @@ Pendientes heredados que se cierran en este entregable: 014 · T6 (estados vací
 | 042 | [Estilo del panel y recorrido de apartados](042-estilo-panel-y-recorrido/spec.md) | API, Business, Suppliers, UI | Hecha |
 | 043 | [Formulario de proveedor: diseño y distribución](043-formulario-proveedor/spec.md) | Business | Hecha |
 | 044 | [Ordenar y filtrar listas](044-ordenar-y-filtrar-listas/spec.md) | Business, Suppliers, API | Hecha |
+| 045 | [Despliegue móvil web](045-despliegue-movil-web/spec.md) | Mobile, repo | Aprobada |
 
 Plantilla: [`_template/spec.md`](_template/spec.md).
