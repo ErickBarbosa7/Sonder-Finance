@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\V1\AccountDeletionRequestController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CompanyController;
 use App\Http\Controllers\Api\V1\CompanySupplierController;
@@ -43,6 +44,10 @@ Route::prefix('v1')->group(function () {
     Route::get('/supplier-categories', [SupplierPortalController::class, 'categories']);
     Route::post('/company/register', [AuthController::class, 'registerCompany'])->middleware('throttle:login');
     Route::post('/supplier/register', [SupplierPortalController::class, 'register'])->middleware('throttle:login');
+
+    // Spec 040 · CA-8: eliminación de cuenta desde la landing (público, con límite).
+    Route::post('/account-deletion-requests', [AccountDeletionRequestController::class, 'store'])
+        ->middleware('throttle:5,1');
 
     // Portal de proveedores.
     Route::middleware(['auth:sanctum', ResolveSupplier::class])->prefix('supplier')->group(function () {

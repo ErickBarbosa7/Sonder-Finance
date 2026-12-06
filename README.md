@@ -31,7 +31,9 @@ Sonder/
 │   ├── 04-ux-ui.md          Sistema de diseño, UX web y móvil
 │   ├── 05-buenas-practicas.md  Backend, Angular, Flutter, Git, pruebas
 │   ├── 06-glosario.md       Términos del dominio
-│   └── 07-despliegue.md     Despliegue a producción
+│   ├── 07-despliegue.md     Despliegue a producción
+│   ├── 08-publicacion-play-store.md  Publicar la app en Google Play
+│   └── como-levantar-el-proyecto.md  Guía paso a paso para no técnicos
 ├── specs/               Specs SDD (una carpeta por funcionalidad)
 ├── design/              design.md + referencias visuales y prototipos
 └── apps/
@@ -53,6 +55,8 @@ Sonder/
 8. Orden cerrada. Empleado ve el resultado en **Mobile**.
 
 ## Arranque en local
+
+> Guía detallada y sin tecnicismos: [`docs/como-levantar-el-proyecto.md`](docs/como-levantar-el-proyecto.md).
 
 Requisitos: Docker, Node 26, Flutter 3.50. PHP local no es necesario: la API corre en Docker.
 

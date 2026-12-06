@@ -81,4 +81,10 @@ Pendientes heredados que se cierran en este entregable: 014 · T6 (estados vací
 | 044 | [Ordenar y filtrar listas](044-ordenar-y-filtrar-listas/spec.md) | Business, Suppliers, API | Hecha |
 | 045 | [Despliegue móvil web](045-despliegue-movil-web/spec.md) | Mobile, repo | Aprobada |
 
+### Distribución
+
+| # | Spec | Apps | Estado |
+|---|------|------|--------|
+| 040 | [Publicación en Google Play](040-publicacion-play-store/spec.md) | Mobile, API, Landing | Aprobada |
+
 Plantilla: [`_template/spec.md`](_template/spec.md).

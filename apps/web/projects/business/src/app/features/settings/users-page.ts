@@ -3,7 +3,7 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { LucideUserPlus, LucideUsers, LucideSearch } from '@lucide/angular';
-import { AuthStore, CompanyRole, ROLE_LABELS, SdButton, SdCard, SdEmptyState, SdField, SdInput, SdModal, SdPageHeader, SdSkeleton, SdTable, ToastService, toApiError, SdHelp, SdSelect, SelectOption, SdPersonName, SdListControls, ListFilterState, parseListFilters, listFilterParams, applyListFilters } from 'ui';
+import { AuthStore, CompanyRole, ROLE_LABELS, SdButton, SdCard, SdEmptyState, SdField, SdInput, SdModal, SdPageHeader, SdSkeleton, SdTable, ToastService, toApiError, SdHelp, SdSelect, SelectOption, SdPersonName, joinPersonName, SdListControls, ListFilterState, parseListFilters, listFilterParams, applyListFilters } from 'ui';
 import { Router } from '@angular/router';
 import { CompanyUser, SettingsApi } from './settings.api';
 
@@ -92,9 +92,14 @@ const ROLE_HINT: Record<string, string> = {
 
     <sd-modal title="Invitar usuario" description="Recibirá un correo para crear su contraseña." [(open)]="inviteOpen">
       <form id="invite-form" [formGroup]="form" (ngSubmit)="invite()" class="space-y-4" novalidate>
-        <sd-field label="Nombre completo" for="name" [required]="true" [error]="err('name')">
-          <input sdInput sdPersonName id="name" formControlName="name" autocomplete="off" maxlength="120" />
-        </sd-field>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <sd-field label="Nombre" for="first-name" [required]="true" [error]="err('first_name')">
+            <input sdInput sdPersonName id="first-name" formControlName="first_name" maxlength="60" />
+          </sd-field>
+          <sd-field label="Apellido" for="last-name" [required]="true" [error]="err('last_name')">
+            <input sdInput sdPersonName id="last-name" formControlName="last_name" maxlength="60" />
+          </sd-field>
+        </div>
         <sd-field label="Correo" for="email" [required]="true" [error]="err('email')">
           <input sdInput id="email" type="email" formControlName="email" autocomplete="off" maxlength="160" />
         </sd-field>
@@ -156,7 +161,8 @@ export class UsersPage {
   protected readonly selectedRoles = signal<CompanyRole[]>(['requester']);
   protected readonly errors = signal<Record<string, string>>({});
   protected readonly form = inject(FormBuilder).group({
-    name: ['', Validators.required],
+    first_name: ['', Validators.required],
+    last_name: ['', Validators.required],
     email: ['', [Validators.required, Validators.email]],
     department_id: [null as number | null],
   });
@@ -166,7 +172,7 @@ export class UsersPage {
   protected err(field: string) { return this.errors()[field] ?? this.errors()[field + '.0'] ?? null; }
 
   protected openInvite() {
-    this.form.reset({ name: '', email: '', department_id: null });
+    this.form.reset({ first_name: '', last_name: '', email: '', department_id: null });
     this.selectedRoles.set(['requester']);
     this.errors.set({});
     this.inviteOpen.set(true);
@@ -179,7 +185,8 @@ export class UsersPage {
   protected async invite() {
     const v = this.form.getRawValue();
     const local: Record<string, string> = {};
-    if (!v.name?.trim()) local['name'] = 'Escribe el nombre.';
+    if (!v.first_name?.trim()) local['first_name'] = 'Escribe el nombre.';
+    if (!v.last_name?.trim()) local['last_name'] = 'Escribe el apellido.';
     if (this.form.controls.email.invalid) local['email'] = 'Escribe un correo válido.';
     if (this.selectedRoles().length === 0) local['roles'] = 'Elige al menos un rol.';
     this.errors.set(local);
@@ -187,14 +194,16 @@ export class UsersPage {
 
     this.saving.set(true);
     try {
-      await firstValueFrom(this.api.inviteUser({ name: v.name!, email: v.email!, department_id: v.department_id ?? null, roles: this.selectedRoles() }));
+      await firstValueFrom(this.api.inviteUser({ name: joinPersonName(v.first_name ?? '', v.last_name ?? ''), email: v.email!, department_id: v.department_id ?? null, roles: this.selectedRoles() }));
       this.inviteOpen.set(false);
       this.toast.success(`Invitación enviada a ${v.email}.`);
       this.users.reload();
     } catch (e) {
       const err = toApiError(e);
-      this.errors.set(err.fields);
-      if (!Object.keys(err.fields).length) this.toast.error(err.message);
+      const fields = { ...err.fields };
+      if (fields['name'] && !fields['first_name']) fields['first_name'] = fields['name'];
+      this.errors.set(fields);
+      if (!Object.keys(fields).length) this.toast.error(err.message);
     } finally {
       this.saving.set(false);
     }

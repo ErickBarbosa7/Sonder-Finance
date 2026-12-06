@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, output, signal } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
+import { joinPersonName } from 'ui';
 import { environment } from '../../environments/environment';
 import { AccessView, handoffUrl } from './access-state';
 import { AccountFields } from './signup-parts';
@@ -27,8 +28,8 @@ const STEPS = ['Tu empresa', 'Tu cuenta'];
           <app-text-field inputId="signup-rfc" label="RFC" [optional]="true" [upper]="true" kind="rfc" [maxlength]="13" placeholder="12 o 13 caracteres" hint="Lo puedes agregar después." [(value)]="rfc" [error]="errors()['company.rfc'] ?? null" />
         </div>
       } @else {
-        <app-account-fields [(name)]="name" [(email)]="email" [(password)]="password" [(confirm)]="confirm"
-          [errors]="{ name: errors()['user.name'], email: errors()['user.email'], password: errors()['user.password'] }" />
+        <app-account-fields [(firstName)]="firstName" [(lastName)]="lastName" [(email)]="email" [(password)]="password" [(confirm)]="confirm"
+          [errors]="{ first_name: errors()['user.first_name'], last_name: errors()['user.last_name'], email: errors()['user.email'], password: errors()['user.password'] }" />
         @if (emailTaken()) {
           <p class="mt-2 text-xs"><button type="button" class="font-medium underline sd-link" style="color: var(--as-accent);" (click)="go.emit('entrar')">Entrar a tu cuenta</button></p>
         }
@@ -53,7 +54,8 @@ export class CompanySignupForm {
   protected readonly step = signal(0);
   protected readonly company = signal('');
   protected readonly rfc = signal('');
-  protected readonly name = signal('');
+  protected readonly firstName = signal('');
+  protected readonly lastName = signal('');
   protected readonly email = signal('');
   protected readonly password = signal('');
   protected readonly confirm = signal('');
@@ -71,7 +73,7 @@ export class CompanySignupForm {
       if (!Object.keys(first).length) this.step.set(1);
       return;
     }
-    const all = { ...first, ...accountErrors({ name: this.name(), email: this.email(), password: this.password(), confirm: this.confirm() }, 'user') };
+    const all = { ...first, ...accountErrors({ firstName: this.firstName(), lastName: this.lastName(), email: this.email(), password: this.password(), confirm: this.confirm() }, 'user') };
     this.errors.set(all);
     if (Object.keys(all).length) { if (Object.keys(first).length) this.step.set(0); return; }
     void this.submit();
@@ -82,12 +84,13 @@ export class CompanySignupForm {
     try {
       const res = await firstValueFrom(this.http.post<{ token: string }>(`${environment.apiUrl}/company/register`, {
         company: { name: this.company().trim(), rfc: this.rfc().trim().toUpperCase() || null },
-        user: { name: this.name().trim(), email: this.email().trim(), password: this.password(), password_confirmation: this.confirm() },
+        user: { name: joinPersonName(this.firstName(), this.lastName()), email: this.email().trim(), password: this.password(), password_confirmation: this.confirm() },
       }));
       window.location.replace(handoffUrl(environment.businessUrl, res.token, '/inicio'));
     } catch (e) {
       if (e instanceof HttpErrorResponse && e.status === 422) {
         const server = Object.fromEntries(Object.entries((e.error?.errors ?? {}) as Record<string, string[]>).map(([k, v]) => [k, v[0] ?? '']));
+        if (server['user.name'] && !server['user.first_name']) server['user.first_name'] = server['user.name'];
         this.errors.set(server);
         this.step.set(stepOfError(Object.keys(server), { company: 0, user: 1 }));
       } else if (e instanceof HttpErrorResponse && e.status === 429) {

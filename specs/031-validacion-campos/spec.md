@@ -33,6 +33,7 @@ Que todos los formularios limiten el largo de lo que se escribe y acepten solo e
 - Contador `n/máx` en textarea y campos de más de 120.
 - Mensajes: "Escribe 10 dígitos.", "Solo letras y espacios.", "RFC no válido.", "Máximo N caracteres."
 - Aplica en: Landing (registro/login), Business, Suppliers, Mobile.
+- Los nombres de persona se capturan en dos campos, **Nombre** y **Apellido**; al enviar se unen en `name` (`"Nombre Apellido"`) para la API.
 
 ## Fuera de alcance
 - Lada, formato internacional, validación de existencia del número o del RFC ante el SAT.

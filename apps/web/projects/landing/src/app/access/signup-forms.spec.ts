@@ -46,13 +46,15 @@ describe('Create account inside the modal (spec 029 · CA-3, CA-4)', () => {
     await type('signup-company', 'Hotel Bajío');
     await submit();
     expect(text()).toContain('Paso 2 · Tu cuenta');
-    await type('signup-name', 'Ana Torres');
+    await type('signup-first-name', 'Ana');
+    await type('signup-last-name', 'Torres');
     await type('signup-email', 'ana@hotel.mx');
     await type('signup-password', 'secreto123');
     await type('signup-confirm', 'secreto123');
     await submit();
     const req = TestBed.inject(HttpTestingController).expectOne((r) => r.url.endsWith('/company/register'));
     expect(req.request.body.company.name).toBe('Hotel Bajío');
+    expect(req.request.body.user.name).toBe('Ana Torres');
     req.flush({ token: 'tok' });
     await f.whenStable();
     expect(replace).toHaveBeenCalledWith('http://localhost:4200/entrar#token=tok&volver=%2Finicio');
@@ -62,7 +64,8 @@ describe('Create account inside the modal (spec 029 · CA-3, CA-4)', () => {
     const { type, submit, text, f } = await open({ view: 'crear', type: 'business' });
     await type('signup-company', 'Hotel');
     await submit();
-    await type('signup-name', 'Ana');
+    await type('signup-first-name', 'Ana');
+    await type('signup-last-name', 'Torres');
     await type('signup-email', 'ana@hotel.mx');
     await type('signup-password', 'secreto123');
     await type('signup-confirm', 'secreto123');
@@ -79,7 +82,8 @@ describe('Create account inside the modal (spec 029 · CA-3, CA-4)', () => {
     const { type, submit, text, f, el } = await open({ view: 'crear', type: 'suppliers' });
     const http = TestBed.inject(HttpTestingController);
     expect(text()).toContain('Paso 1 · Tu cuenta');
-    await type('signup-name', 'Marta Gil');
+    await type('signup-first-name', 'Marta');
+    await type('signup-last-name', 'Gil');
     await type('signup-email', 'marta@blancos.mx');
     await type('signup-password', 'secreto123');
     await type('signup-confirm', 'secreto123');

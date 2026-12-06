@@ -1,4 +1,4 @@
-import { PERSON_NAME_PATTERN, PHONE_PATTERN } from 'ui';
+import { LIMITS, PERSON_NAME_PATTERN, PHONE_PATTERN, joinPersonName } from 'ui';
 
 /** Reglas de los formularios de crear cuenta (specs 004, 019 y 029). Sin Angular: se prueban solas. */
 export const RFC = /^[A-ZÑ&]{3,4}\d{6}[A-Z\d]{3}$/i;
@@ -18,10 +18,15 @@ export function passwordStrength(p: string): { score: number; label: string } {
   return { score, label: labels[p ? score : 0]! };
 }
 
-export function accountErrors(v: { name: string; email: string; password: string; confirm: string }, prefix: string): Errors {
+export function accountErrors(v: { firstName: string; lastName: string; email: string; password: string; confirm: string }, prefix: string): Errors {
   const e: Errors = {};
-  if (!v.name.trim()) e[`${prefix}.name`] = 'Escribe tu nombre.';
-  else if (!PERSON_NAME_PATTERN.test(v.name.trim())) e[`${prefix}.name`] = 'Solo letras y espacios.';
+  const firstName = v.firstName.trim();
+  const lastName = v.lastName.trim();
+  if (!firstName) e[`${prefix}.first_name`] = 'Escribe tu nombre.';
+  else if (!PERSON_NAME_PATTERN.test(firstName)) e[`${prefix}.first_name`] = 'Solo letras y espacios.';
+  if (!lastName) e[`${prefix}.last_name`] = 'Escribe tu apellido.';
+  else if (!PERSON_NAME_PATTERN.test(lastName)) e[`${prefix}.last_name`] = 'Solo letras y espacios.';
+  if (firstName && lastName && joinPersonName(firstName, lastName).length > LIMITS.personName) e[`${prefix}.last_name`] = 'El nombre es demasiado largo.';
   if (!/^\S+@\S+\.\S+$/.test(v.email.trim())) e[`${prefix}.email`] = 'Escribe un correo válido.';
   if (v.password.length < 8) e[`${prefix}.password`] = 'La contraseña debe tener al menos 8 caracteres.';
   else if (v.password !== v.confirm) e[`${prefix}.password`] = 'Las contraseñas no coinciden.';

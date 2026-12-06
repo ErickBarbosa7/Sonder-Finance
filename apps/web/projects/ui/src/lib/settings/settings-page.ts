@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { LucideMonitor, LucideMoon, LucideRotateCcw, LucideSun } from '@lucide/angular';
 import { AuthStore } from '../auth/auth.store';
+import { LANDING_URL } from '../auth/handoff';
 import { ROLE_LABELS } from '../auth/auth.models';
 import { SdPageHeader } from '../layout/page-header';
 import { HelpStore } from '../help/help';
@@ -87,6 +88,9 @@ import { PreferencesStore, TextSize, ThemePref } from './preferences';
             <div><dt class="text-slate-500">{{ auth.user()?.supplier ? 'Proveedor' : 'Empresa' }}</dt><dd class="font-medium text-slate-800">{{ auth.user()?.supplier?.name ?? auth.company()?.name }}</dd></div>
             @if (roles()) { <div><dt class="text-slate-500">Rol</dt><dd class="font-medium text-slate-800">{{ roles() }}</dd></div> }
           </dl>
+          @if (deleteUrl(); as url) {
+            <a [href]="url" target="_blank" rel="noopener" class="mt-4 inline-block text-sm font-medium text-danger-600 underline hover:text-danger-700">Eliminar mi cuenta</a>
+          }
         </section>
       </aside>
     </div>
@@ -95,6 +99,9 @@ import { PreferencesStore, TextSize, ThemePref } from './preferences';
 export class SdSettingsPage {
   protected readonly store = inject(PreferencesStore);
   protected readonly auth = inject(AuthStore);
+  private readonly landing = inject(LANDING_URL);
+  /** Spec 040 · CA-12: la baja se pide en la página pública de la landing. */
+  protected readonly deleteUrl = computed(() => (this.landing ? `${this.landing.replace(/\/$/, '')}/eliminar-cuenta` : null));
   private readonly help = inject(HelpStore);
   private readonly toast = inject(ToastService);
   protected readonly prefs = this.store.prefs;
