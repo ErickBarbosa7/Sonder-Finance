@@ -71,16 +71,25 @@ const ROLE_HINT: Record<string, string> = {
                     </div>
                   </td>
                   <td>
-                    @if (u.is_active) {
+                    @if (u.pending) {
+                      <span class="rounded-full bg-warning-50 px-2.5 py-0.5 text-xs font-medium text-warning-800 ring-1 ring-inset ring-warning-500/40">Invitación pendiente</span>
+                    } @else if (u.is_active) {
                       <span class="inline-flex items-center gap-1.5 text-xs font-medium text-success-800"><span class="size-1.5 rounded-full bg-success-600"></span>Activo</span>
                     } @else {
                       <span class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500"><span class="size-1.5 rounded-full bg-slate-400"></span>Inactivo</span>
                     }
                   </td>
                   <td class="text-right">
-                    @if (u.id !== auth.user()?.id) {
-                      <button sdButton variant="ghost" size="sm" (click)="toggleActive(u)">{{ u.is_active ? 'Desactivar' : 'Activar' }}</button>
-                    }
+                    <div class="flex flex-wrap justify-end gap-1">
+                      @if (u.pending) {
+                        <button sdButton variant="secondary" size="sm" (click)="openPassword(u)">Asignar contraseña</button>
+                        <button sdButton variant="ghost" size="sm" [loading]="resending() === u.id" (click)="resend(u)">Reenviar invitación</button>
+                        <button sdButton variant="ghost" size="sm" (click)="openEmail(u)">Corregir correo</button>
+                      }
+                      @if (u.id !== auth.user()?.id) {
+                        <button sdButton variant="ghost" size="sm" (click)="toggleActive(u)">{{ u.is_active ? 'Desactivar' : 'Activar' }}</button>
+                      }
+                    </div>
                   </td>
                 </tr>
               }
@@ -89,6 +98,40 @@ const ROLE_HINT: Record<string, string> = {
         </div>
       }
     </sd-card>
+
+    <sd-modal title="Asignar contraseña" [description]="passwordTarget() ? 'Para ' + passwordTarget()!.name + '. Tendrá que cambiarla al entrar.' : ''" [open]="!!passwordTarget()" (openChange)="!$event && closePassword()">
+      @if (issued(); as pwd) {
+        <div class="space-y-3" role="status">
+          <p class="text-sm text-slate-700">Entrégale esta contraseña por un medio seguro. <strong>Solo se muestra ahora.</strong></p>
+          <div class="flex items-center gap-2 rounded-lg bg-slate-50 px-4 py-3">
+            <code class="min-w-0 flex-1 select-all break-all font-mono text-base text-navy-900">{{ pwd }}</code>
+            <button sdButton variant="secondary" size="sm" type="button" (click)="copy(pwd)">Copiar</button>
+          </div>
+        </div>
+      } @else {
+        <sd-field label="Contraseña (opcional)" for="assign-pwd" [error]="err('password')" hint="Déjala vacía para generar una segura. Mínimo 8 caracteres, con letras y números.">
+          <input sdInput id="assign-pwd" type="text" autocomplete="off" maxlength="72" [value]="typedPassword()" (input)="typedPassword.set($any($event.target).value)" />
+        </sd-field>
+      }
+      <ng-container modalActions>
+        @if (issued()) {
+          <button sdButton type="button" (click)="closePassword()">Listo</button>
+        } @else {
+          <button sdButton variant="secondary" type="button" (click)="closePassword()">Cancelar</button>
+          <button sdButton type="button" [loading]="saving()" (click)="assign()">Asignar contraseña</button>
+        }
+      </ng-container>
+    </sd-modal>
+
+    <sd-modal title="Corregir correo" [description]="emailTarget() ? 'Para ' + emailTarget()!.name + '. Aún no activa su cuenta.' : ''" [open]="!!emailTarget()" (openChange)="!$event && emailTarget.set(null)">
+      <sd-field label="Correo" for="fix-email" [required]="true" [error]="err('email')">
+        <input sdInput id="fix-email" type="email" autocomplete="off" maxlength="160" [value]="newEmail()" (input)="newEmail.set($any($event.target).value)" />
+      </sd-field>
+      <ng-container modalActions>
+        <button sdButton variant="secondary" type="button" (click)="emailTarget.set(null)">Cancelar</button>
+        <button sdButton type="button" [loading]="saving()" (click)="saveEmail()">Guardar correo</button>
+      </ng-container>
+    </sd-modal>
 
     <sd-modal title="Invitar usuario" description="Recibirá un correo para crear su contraseña." [(open)]="inviteOpen">
       <form id="invite-form" [formGroup]="form" (ngSubmit)="invite()" class="space-y-4" novalidate>
@@ -204,6 +247,91 @@ export class UsersPage {
       if (fields['name'] && !fields['first_name']) fields['first_name'] = fields['name'];
       this.errors.set(fields);
       if (!Object.keys(fields).length) this.toast.error(err.message);
+    } finally {
+      this.saving.set(false);
+    }
+  }
+
+  /** Spec 047 · CA-2, CA-4: el admin da acceso sin depender del correo. */
+  protected readonly passwordTarget = signal<CompanyUser | null>(null);
+  protected readonly typedPassword = signal('');
+  protected readonly issued = signal<string | null>(null);
+  protected readonly emailTarget = signal<CompanyUser | null>(null);
+  protected readonly newEmail = signal('');
+  protected readonly resending = signal<number | null>(null);
+
+  protected openPassword(u: CompanyUser) {
+    this.errors.set({});
+    this.typedPassword.set('');
+    this.issued.set(null);
+    this.passwordTarget.set(u);
+  }
+
+  protected closePassword() {
+    this.passwordTarget.set(null);
+    this.issued.set(null);
+    this.typedPassword.set('');
+    this.users.reload();
+  }
+
+  protected async assign() {
+    const u = this.passwordTarget();
+    if (!u) return;
+    this.saving.set(true);
+    try {
+      const typed = this.typedPassword().trim();
+      const res = await firstValueFrom(this.api.assignPassword(u.id, typed || null));
+      if (res.password) this.issued.set(res.password);
+      else { this.toast.success(`${u.name} ya puede entrar con la contraseña que escribiste.`); this.closePassword(); }
+    } catch (e) {
+      const err = toApiError(e);
+      this.errors.set(err.fields);
+      if (!Object.keys(err.fields).length) this.toast.error(err.message);
+    } finally {
+      this.saving.set(false);
+    }
+  }
+
+  protected async copy(text: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      this.toast.success('Contraseña copiada.');
+    } catch {
+      this.toast.error('No pudimos copiarla. Selecciónala y cópiala a mano.');
+    }
+  }
+
+  protected async resend(u: CompanyUser) {
+    this.resending.set(u.id);
+    try {
+      const res = await firstValueFrom(this.api.resendInvite(u.id));
+      this.toast.success(res.message);
+    } catch (e) {
+      this.toast.error(toApiError(e).message);
+    } finally {
+      this.resending.set(null);
+    }
+  }
+
+  protected openEmail(u: CompanyUser) {
+    this.errors.set({});
+    this.newEmail.set(u.email);
+    this.emailTarget.set(u);
+  }
+
+  protected async saveEmail() {
+    const u = this.emailTarget();
+    if (!u) return;
+    this.saving.set(true);
+    try {
+      await firstValueFrom(this.api.changeEmail(u.id, this.newEmail().trim()));
+      this.emailTarget.set(null);
+      this.toast.success(`Actualizamos el correo de ${u.name}.`);
+      this.users.reload();
+    } catch (e) {
+      const err = toApiError(e);
+      this.errors.set(err.fields);
+      if (!Object.keys(err.fields).length) this.toast.error(err.message);
     } finally {
       this.saving.set(false);
     }

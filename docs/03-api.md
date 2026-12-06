@@ -38,6 +38,9 @@ Base: `/api/v1`. JSON. Auth: `Authorization: Bearer <token>` (Sanctum). Empresa 
 | GET/PUT | `/company` |
 | CRUD | `/departments` |
 | CRUD | `/users` (invitar, asignar roles y departamento) |
+| POST | `/users/{id}/password` (admin asigna contraseña temporal a un pendiente; devuelve la generada una sola vez) |
+| POST | `/users/{id}/resend` (reenvía invitación, 1 por minuto) · PATCH `/users/{id}/email` (corrige correo de un pendiente) |
+| POST | `/auth/change-password` (quien tiene `must_change_password` crea su contraseña) |
 | GET | `/dashboard` |
 
 ### Solicitudes
@@ -69,6 +72,7 @@ Base: `/api/v1`. JSON. Auth: `Authorization: Bearer <token>` (Sanctum). Empresa 
 | Método | Ruta | Quién |
 |-------|------|------|
 | GET/POST | `/purchase-orders` | comprador |
+| POST | `/purchase-orders/draft` · PATCH/DELETE `/purchase-orders/{id}` · POST `/purchase-orders/{id}/issue` (borrador sin proveedor ni folio; solo en `draft`) | comprador/admin |
 | GET | `/purchase-orders/{id}/pdf` | comprador, proveedor |
 | POST | `/purchase-orders/{id}/receipts` | comprador/admin |
 
@@ -83,4 +87,4 @@ Base: `/api/v1`. JSON. Auth: `Authorization: Bearer <token>` (Sanctum). Empresa 
 | POST | `/supplier/purchase-orders/{id}/accept` · `/status` |
 
 ### Notificaciones
-`GET /notifications` · `POST /notifications/{id}/read` · `POST /notifications/read-all` · `POST /devices` (token FCM, opcional)
+`GET /notifications` (filtros `group=action|info`, `status=unread|read`, `page`, `per_page`; `meta.unread_action` cuenta solo las que piden acción) · `POST /notifications/{id}/read` · `POST /notifications/read-all` · `POST /notifications/read-by-path` (marca leídas las de una ruta) · `POST /devices` (token FCM, opcional)

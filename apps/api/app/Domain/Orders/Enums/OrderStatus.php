@@ -6,6 +6,8 @@ use App\Support\Status\StatusEnum;
 
 enum OrderStatus: string implements StatusEnum
 {
+    /** Spec 046: guardada sin proveedor ni folio; aún no existe para el proveedor. */
+    case Draft = 'draft';
     case Issued = 'issued';
     case Accepted = 'accepted';
     case InProgress = 'in_progress';
@@ -15,6 +17,7 @@ enum OrderStatus: string implements StatusEnum
     public function canTransitionTo(StatusEnum $to): bool
     {
         return in_array($to, match ($this) {
+            self::Draft => [self::Issued],
             self::Issued => [self::Accepted, self::Closed],
             self::Accepted => [self::InProgress, self::Closed],
             self::InProgress => [self::Delivered, self::Closed],
@@ -36,12 +39,13 @@ enum OrderStatus: string implements StatusEnum
 
     public function isOpen(): bool
     {
-        return $this !== self::Closed;
+        return ! in_array($this, [self::Draft, self::Closed], true);
     }
 
     public function label(): string
     {
         return match ($this) {
+            self::Draft => 'Borrador',
             self::Issued => 'Emitida',
             self::Accepted => 'Aceptada',
             self::InProgress => 'En proceso',

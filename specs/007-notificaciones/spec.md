@@ -29,4 +29,4 @@ Web: campana en la barra superior con contador; panel con no leídas primero; po
 - RN-1 Los correos ya existentes (invitaciones, recuperación, RFQ, cotizaciones, OC, compra completada) se mantienen; todos los eventos de la tabla crean además notificación in-app.
 - RN-2 Eventos nuevos (solicitud enviada, aprobada/rechazada, OC aceptada/entregada) solo in-app.
 - RN-3 "Solicitud enviada" llega a todos los admin activos; nunca al solicitante (spec 009).
-- RN-4 Se muestran las 30 más recientes.
+- RN-4 ~~Se muestran las 30 más recientes.~~ Reemplazada por la paginación de la spec 048 (la campana muestra las 8 más recientes y la página `/notificaciones` lista todas).

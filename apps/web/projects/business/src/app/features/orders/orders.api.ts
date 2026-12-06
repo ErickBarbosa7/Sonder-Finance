@@ -3,10 +3,11 @@ import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { API_URL, TimelineEntry } from 'ui';
 
-export type OrderStatus = 'issued' | 'accepted' | 'in_progress' | 'delivered' | 'closed';
+export type OrderStatus = 'draft' | 'issued' | 'accepted' | 'in_progress' | 'delivered' | 'closed';
 
 export interface OrderItem {
   id: number;
+  purchase_request_item_id: number | null;
   description: string;
   quantity: string;
   unit: string;
@@ -18,7 +19,7 @@ export interface OrderItem {
 
 export interface PurchaseOrder {
   id: number;
-  folio: string;
+  folio: string | null;
   status: OrderStatus;
   subtotal: string;
   tax_rate: string;
@@ -29,7 +30,7 @@ export interface PurchaseOrder {
   notes: string | null;
   quotation_id: number | null;
   created_at: string;
-  supplier?: { id: number; name: string };
+  supplier?: { id: number; name: string } | null;
   purchase_request?: { id: number; folio: string; title: string; needed_by: string };
   creator?: { id: number; name: string };
   items?: OrderItem[];
@@ -39,7 +40,7 @@ export interface PurchaseOrder {
 
 export interface DirectOrderPayload {
   purchase_request_id: number;
-  supplier_id: number;
+  supplier_id: number | null;
   tax_rate: number;
   delivery_days?: number | null;
   payment_terms: string;
@@ -58,6 +59,11 @@ export class OrdersApi {
   get(id: number) { return this.http.get<{ data: PurchaseOrder }>(`${this.base}/purchase-orders/${id}`); }
   fromQuotation(quotation_id: number) { return this.http.post<{ data: PurchaseOrder }>(`${this.base}/purchase-orders`, { quotation_id }); }
   direct(payload: DirectOrderPayload) { return this.http.post<{ data: PurchaseOrder }>(`${this.base}/purchase-orders`, payload); }
+  /** Spec 046: borrador sin proveedor ni folio. */
+  saveDraft(payload: DirectOrderPayload) { return this.http.post<{ data: PurchaseOrder }>(`${this.base}/purchase-orders/draft`, payload); }
+  updateDraft(id: number, payload: Omit<DirectOrderPayload, 'purchase_request_id'>) { return this.http.patch<{ data: PurchaseOrder }>(`${this.base}/purchase-orders/${id}`, payload); }
+  issueDraft(id: number, supplier_id: number | null) { return this.http.post<{ data: PurchaseOrder }>(`${this.base}/purchase-orders/${id}/issue`, supplier_id ? { supplier_id } : {}); }
+  deleteDraft(id: number) { return this.http.delete<void>(`${this.base}/purchase-orders/${id}`); }
   receive(id: number, items: { purchase_order_item_id: number; quantity: number }[], notes?: string) {
     return this.http.post<{ data: PurchaseOrder }>(`${this.base}/purchase-orders/${id}/receipts`, { items, notes });
   }
@@ -67,10 +73,10 @@ export class OrdersApi {
   }
 
   /** Descarga el PDF con el token de sesión (no basta un enlace directo). */
-  async downloadPdf(id: number, folio: string) {
+  async downloadPdf(id: number, folio: string | null) {
     const blob = await firstValueFrom(this.http.get(`${this.base}/purchase-orders/${id}/pdf`, { responseType: 'blob' }));
     const url = URL.createObjectURL(blob);
-    const a = Object.assign(document.createElement('a'), { href: url, download: `${folio}.pdf` });
+    const a = Object.assign(document.createElement('a'), { href: url, download: `${folio ?? 'orden'}.pdf` });
     a.click();
     URL.revokeObjectURL(url);
   }

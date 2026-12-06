@@ -72,7 +72,7 @@ class BuildSupplierClients
                 'quotations' => fn ($q) => $q->where('supplier_id', $supplier->id)])
             ->latest('id')->get();
 
-        $orders = PurchaseOrder::withoutGlobalScopes()->where('company_id', $companyId)->where('supplier_id', $supplier->id)
+        $orders = PurchaseOrder::withoutGlobalScopes()->issued()->where('company_id', $companyId)->where('supplier_id', $supplier->id)
             ->with(['purchaseRequest' => fn ($q) => $q->withoutGlobalScopes()])->latest('id')->get();
 
         return [

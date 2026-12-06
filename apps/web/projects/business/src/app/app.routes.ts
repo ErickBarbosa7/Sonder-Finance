@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
-import { authGuard, landingRedirect } from 'ui';
+import { authGuard, landingRedirect, passwordChangeGuard } from 'ui';
 import { roleGuard } from './core/access';
+import { SdNotificationsPage } from 'ui';
 
 export const routes: Routes = [
   { path: 'entrar', title: 'Entrando · Sonder', loadComponent: () => import('./core/auth-pages').then((m) => m.HandoffPage) },
@@ -8,15 +9,18 @@ export const routes: Routes = [
   { path: 'login', canActivate: [landingRedirect('business', 'entrar')], children: [] },
   { path: 'recuperar', canActivate: [landingRedirect('business', 'recuperar')], children: [] },
   { path: 'restablecer', canActivate: [landingRedirect('business', 'restablecer')], children: [] },
+  // Spec 047 · CA-3: pantalla fuera del layout para quien entró con contraseña temporal.
+  { path: 'cambiar-contrasena', title: 'Crea tu contraseña · Sonder', canActivate: [authGuard, passwordChangeGuard], loadComponent: () => import('./core/change-password-page').then((m) => m.ChangePasswordPage) },
   {
     path: '',
-    canActivate: [authGuard],
+    canActivate: [authGuard, passwordChangeGuard],
     loadComponent: () => import('./core/app-layout').then((m) => m.AppLayout),
     // Spec 037 · CA-5: cada ruta hija revisa el rol (las libres pasan siempre).
     canActivateChild: [roleGuard],
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'inicio' },
       { path: 'configuracion', title: 'Configuración · Sonder', loadComponent: () => import('./features/settings/configuration-page').then((m) => m.ConfigurationPage) },
+      { path: 'notificaciones', title: 'Notificaciones · Sonder', component: SdNotificationsPage },
       { path: 'inicio', title: 'Inicio · Sonder', loadComponent: () => import('./features/home/home').then((m) => m.Home) },
       { path: 'solicitudes', title: 'Solicitudes · Sonder', loadComponent: () => import('./features/requests/requests-page').then((m) => m.RequestsPage) },
       { path: 'solicitudes/nueva', title: 'Nueva solicitud · Sonder', loadComponent: () => import('./features/requests/new-request-page').then((m) => m.NewRequestPage) },

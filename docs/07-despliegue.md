@@ -61,6 +61,20 @@ Las URLs de producción están en `projects/<app>/src/environments/environment.p
 
 `MAIL_HOST=smtp-relay.brevo.com`, `MAIL_PORT=587`, `MAIL_SCHEME=smtp`. El remitente (`MAIL_FROM_ADDRESS`) debe estar verificado en Brevo. Gratis hasta 300 correos al día.
 
+## Datos de demostración (opcional)
+
+Producción arranca **sin** datos demo. Para probar el flujo completo en los sitios de Netlify se cargan con un comando explícito; nunca se ejecuta durante el despliegue.
+
+```
+php artisan sonder:demo-seed
+```
+
+- Protección: con `APP_ENV=production` el comando exige `DEMO_SEED_ENABLED=true` en Render o el flag `--force`, que además pide confirmación. No dejes la variable activa de forma permanente.
+- Recrear: `php artisan sonder:demo-seed --fresh` borra solo los registros demo (RFC y correos `@demo.sonder.mx` fijos) y los vuelve a crear.
+- No envía correos reales: fuerza el mailer `array` y la cola `sync`; las notificaciones in-app sí se crean.
+- La contraseña no está en el repositorio: usa `DEMO_SEED_PASSWORD` si la defines o genera una al azar en cada siembra. Se imprime una sola vez, junto con la tabla de accesos, al terminar; el detalle está en `specs/050-seeder-demo-produccion/spec.md`.
+- Para limpiar sin volver a sembrar, borra las empresas y proveedores cuyos RFC están en `apps/api/database/seeders/ShowcaseData.php` y los usuarios `@demo.sonder.mx`; el resto se elimina en cascada.
+
 ## 4. Mobile
 
 La app se publica en **Google Play** como Android App Bundle (AAB). El paso a paso completo está en [`08-publicacion-play-store.md`](08-publicacion-play-store.md).
@@ -96,7 +110,7 @@ El APK queda en `build/app/outputs/flutter-apk/app-release.apk`. Se instala a ma
 - [ ] Recargar una ruta interna (por ejemplo `/empresa`) no da 404.
 - [ ] Invitar a una persona: el correo llega y el enlace abre el sitio correcto.
 - [ ] Sin errores de CORS en la consola del navegador.
-- [ ] La base no tiene datos de demostración.
+- [ ] La base no tiene datos de demostración, salvo que se hayan sembrado a propósito con `sonder:demo-seed`.
 - [ ] Ninguna URL de producción contiene `localhost`.
 - [ ] `https://<landing>/privacidad` y `https://<landing>/eliminar-cuenta` cargan.
 - [ ] La API recibe `POST /api/v1/account-deletion-requests` y `SUPPORT_EMAIL` está configurado.

@@ -9,6 +9,7 @@ use App\Domain\Suppliers\Models\Supplier;
 use App\Models\User;
 use App\Support\Status\HasStatus;
 use App\Support\Tenancy\BelongsToCompany;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -20,9 +21,9 @@ use Illuminate\Support\Carbon;
  * @property int $id
  * @property int $company_id
  * @property int $purchase_request_id
- * @property int $supplier_id
+ * @property int|null $supplier_id
  * @property int|null $quotation_id
- * @property string $folio
+ * @property string|null $folio
  * @property OrderStatus $status
  * @property string $subtotal
  * @property string $tax_rate
@@ -48,6 +49,17 @@ class PurchaseOrder extends Model
             'tax' => 'decimal:2',
             'total' => 'decimal:2',
         ];
+    }
+
+    /**
+     * Lo que ve el proveedor: nunca borradores (spec 046 · CA-10).
+     *
+     * @param  Builder<PurchaseOrder>  $query
+     * @return Builder<PurchaseOrder>
+     */
+    public function scopeIssued(Builder $query): Builder
+    {
+        return $query->where('status', '!=', OrderStatus::Draft->value);
     }
 
     /** @return BelongsTo<PurchaseRequest, $this> */

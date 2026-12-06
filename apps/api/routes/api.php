@@ -33,6 +33,7 @@ Route::prefix('v1')->group(function () {
         Route::middleware('auth:sanctum')->group(function () {
             Route::get('/me', [AuthController::class, 'me']);
             Route::post('/logout', [AuthController::class, 'logout']);
+            Route::post('/change-password', [AuthController::class, 'changePassword'])->middleware('throttle:login');
         });
     });
 
@@ -72,6 +73,7 @@ Route::prefix('v1')->group(function () {
         Route::post('/rfqs/{rfq}/decline', [SupplierRfqController::class, 'decline'])->whereNumber('rfq');
         Route::get('/notifications', [NotificationController::class, 'index']);
         Route::post('/notifications/read-all', [NotificationController::class, 'readAll']);
+        Route::post('/notifications/read-by-path', [NotificationController::class, 'readByPath']);
         Route::post('/notifications/{id}/read', [NotificationController::class, 'read'])->whereUuid('id');
         Route::get('/purchase-orders', [SupplierOrderController::class, 'index']);
         Route::get('/purchase-orders/{order}', [SupplierOrderController::class, 'show'])->whereNumber('order');
@@ -88,11 +90,15 @@ Route::prefix('v1')->group(function () {
         Route::get('/users/options', [CompanyUserController::class, 'options']);
         Route::post('/users', [CompanyUserController::class, 'store']);
         Route::patch('/users/{user}', [CompanyUserController::class, 'update'])->whereNumber('user');
+        Route::post('/users/{user}/password', [CompanyUserController::class, 'assignPassword'])->whereNumber('user')->middleware('throttle:20,1');
+        Route::post('/users/{user}/resend', [CompanyUserController::class, 'resend'])->whereNumber('user')->middleware('throttle:10,1');
+        Route::patch('/users/{user}/email', [CompanyUserController::class, 'changeEmail'])->whereNumber('user')->middleware('throttle:20,1');
 
         Route::get('/dashboard', DashboardController::class);
 
         Route::get('/notifications', [NotificationController::class, 'index']);
         Route::post('/notifications/read-all', [NotificationController::class, 'readAll']);
+        Route::post('/notifications/read-by-path', [NotificationController::class, 'readByPath']);
         Route::post('/notifications/{id}/read', [NotificationController::class, 'read'])->whereUuid('id');
 
         Route::get('/purchase-requests', [PurchaseRequestController::class, 'index']);
@@ -123,6 +129,10 @@ Route::prefix('v1')->group(function () {
 
         Route::get('/purchase-orders', [PurchaseOrderController::class, 'index']);
         Route::post('/purchase-orders', [PurchaseOrderController::class, 'store']);
+        Route::post('/purchase-orders/draft', [PurchaseOrderController::class, 'storeDraft']);
+        Route::patch('/purchase-orders/{purchaseOrder}', [PurchaseOrderController::class, 'updateDraft'])->whereNumber('purchaseOrder');
+        Route::post('/purchase-orders/{purchaseOrder}/issue', [PurchaseOrderController::class, 'issueDraft'])->whereNumber('purchaseOrder');
+        Route::delete('/purchase-orders/{purchaseOrder}', [PurchaseOrderController::class, 'destroyDraft'])->whereNumber('purchaseOrder');
         Route::get('/purchase-orders/{purchaseOrder}', [PurchaseOrderController::class, 'show']);
         Route::get('/purchase-orders/{purchaseOrder}/pdf', [PurchaseOrderController::class, 'pdf']);
         Route::post('/purchase-orders/{purchaseOrder}/receipts', [PurchaseOrderController::class, 'receive']);

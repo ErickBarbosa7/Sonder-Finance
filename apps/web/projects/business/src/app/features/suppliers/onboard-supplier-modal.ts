@@ -88,7 +88,7 @@ import { SuppliersApi } from './suppliers.api';
 export class OnboardSupplierModal {
   readonly open = model(false);
   readonly categories = input<Category[]>([]);
-  readonly saved = output<void>();
+  readonly saved = output<SupplierProfile>();
 
   private readonly api = inject(SuppliersApi);
   private readonly toast = inject(ToastService);
@@ -163,7 +163,7 @@ export class OnboardSupplierModal {
       const res = await firstValueFrom(current ? this.api.update(current.id, body) : this.api.onboard(body));
       this.open.set(false);
       this.toast.success(res.message);
-      this.saved.emit();
+      this.saved.emit(res.data);
     } catch (e) {
       const err = toApiError(e);
       const fields = { ...err.fields };

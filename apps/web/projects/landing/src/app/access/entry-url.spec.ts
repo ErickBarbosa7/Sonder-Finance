@@ -17,6 +17,12 @@ describe('entry destination (spec 038)', () => {
     expect(entryUrl(res('company', [['requester'], ['admin']]), undefined, undefined, urls)).toMatch(/^https:\/\/b\.test/);
   });
 
+  it('spec 047: a temporary password goes through Business first, even for requester-only', () => {
+    const base = res('company', [['requester']]);
+    const temp = { ...base, user: { ...base.user, must_change_password: true } } as LoginResponse;
+    expect(entryUrl(temp, undefined, undefined, urls)).toMatch(/^https:\/\/b\.test\/entrar#token=t0k/);
+  });
+
   it('suppliers keep going to Suppliers', () => {
     expect(entryUrl(res('supplier', []), undefined, undefined, urls)).toMatch(/^https:\/\/s\.test\/entrar#/);
   });
