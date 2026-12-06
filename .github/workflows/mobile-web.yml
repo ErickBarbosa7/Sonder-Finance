@@ -1,0 +1,40 @@
+name: Mobile web
+
+on:
+  push:
+    branches: [main]
+    paths: ['apps/mobile/**', '.github/workflows/mobile-web.yml']
+  pull_request:
+    paths: ['apps/mobile/**', '.github/workflows/mobile-web.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: mobile-web-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.1'
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+      - name: Build web
+        run: flutter build web --release --dart-define=API_URL=${{ vars.API_URL || 'https://sonder-api-kt86.onrender.com/api/v1' }}
+      - name: Deploy to Netlify
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_MOBILE_SITE_ID }}
+        run: |
+          npx --yes netlify-cli@latest deploy --prod --dir=build/web --no-build --json > deploy.json
+          echo "Publicado: $(jq -r .url deploy.json)" >> "$GITHUB_STEP_SUMMARY"
