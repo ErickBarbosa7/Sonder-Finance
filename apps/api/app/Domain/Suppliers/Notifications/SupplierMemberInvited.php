@@ -5,13 +5,20 @@ namespace App\Domain\Suppliers\Notifications;
 use App\Domain\Suppliers\Models\Supplier;
 use App\Models\User;
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 /** Spec 023 · CA-1: correo para que una persona del equipo cree su contraseña. */
-class SupplierMemberInvited extends Notification
+class SupplierMemberInvited extends Notification implements ShouldQueue
 {
     use Queueable;
+
+    /** The mail goes through the queue so the request does not wait for SMTP; in-app stays immediate. */
+    public function viaConnections(): array
+    {
+        return ['database' => 'sync'];
+    }
 
     public function __construct(public Supplier $supplier, public string $invitedBy, public string $token) {}
 

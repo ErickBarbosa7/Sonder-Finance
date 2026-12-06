@@ -13,4 +13,8 @@ php artisan route:cache
 php artisan view:cache
 php artisan storage:link >/dev/null 2>&1 || true
 
+# Worker de la cola: los correos salen aquí, no dentro de la petición.
+# Se reinicia solo si termina (por ejemplo, al llegar a --max-time).
+( while true; do php artisan queue:work --tries=3 --backoff=30 --max-time=3600 --sleep=3 || true; sleep 2; done ) &
+
 exec "$@"
