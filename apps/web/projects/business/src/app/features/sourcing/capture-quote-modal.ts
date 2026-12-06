@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, model, out
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { LucidePaperclip, LucideX } from '@lucide/angular';
-import { MoneyPipe, SdButton, SdField, SdInput, SdModal, SdSelect, SelectOption, ToastService, toApiError } from 'ui';
+import { MoneyPipe, SdButton, SdField, SdInput, SdModal, SdSelect, SdDatePicker, SelectOption, ToastService, toApiError } from 'ui';
 import { ComparisonRow, SourcingApi } from './sourcing.api';
 
 const inDays = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
@@ -11,7 +11,7 @@ const inDays = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString(
 @Component({
   selector: 'app-capture-quote-modal',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, SdModal, SdField, SdInput, SdButton, SdSelect, MoneyPipe, LucidePaperclip, LucideX],
+  imports: [FormsModule, SdModal, SdField, SdInput, SdButton, SdSelect, SdDatePicker, MoneyPipe, LucidePaperclip, LucideX],
   template: `
     <sd-modal [title]="'Capturar cotización de ' + (supplier()?.name ?? '')"
       description="Anota los precios que te dio por teléfono, correo o en persona. Competirá igual que las demás." [(open)]="open">
@@ -52,7 +52,7 @@ const inDays = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString(
             <input sdInput id="cap-terms" name="terms" [(ngModel)]="terms" maxlength="120" />
           </sd-field>
           <sd-field label="Precio válido hasta" for="cap-valid" [required]="true" [error]="err('valid_until')">
-            <input sdInput id="cap-valid" name="valid" type="date" [min]="today" [(ngModel)]="validUntil" />
+            <sd-date-picker inputId="cap-valid" name="valid" [min]="today" [invalid]="!!err('valid_until')" [(ngModel)]="validUntil" />
           </sd-field>
         </div>
 
