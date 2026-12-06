@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
-import { SdNotificationsPage, authGuard, landingRedirect } from 'ui';
+import { authGuard, landingRedirect } from 'ui';
 import { roleGuard } from './core/access';
+import { SdNotificationsPage } from 'ui';
 
 export const routes: Routes = [
   { path: 'entrar', title: 'Entrando · Sonder', loadComponent: () => import('./core/auth-pages').then((m) => m.HandoffPage) },
