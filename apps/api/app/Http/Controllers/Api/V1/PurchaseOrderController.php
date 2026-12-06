@@ -59,26 +59,53 @@ class PurchaseOrderController extends Controller
             $quotation = Quotation::whereIn('rfq_id', $rfqIds)->findOrFail($data['quotation_id']);
             $order = $issue->fromQuotation($quotation, $request->user(), $data['notes'] ?? null);
         } else {
-            $data = $request->validate([
-                'purchase_request_id' => ['required', 'integer'],
-                'supplier_id' => ['required', 'integer'],
-                'tax_rate' => ['required', 'numeric', 'in:0,8,16'],
-                'delivery_days' => ['nullable', 'integer', 'between:0,365'],
-                'payment_terms' => ['required', 'string', 'max:120'],
-                'notes' => ['nullable', 'string', 'max:2000'],
-                'items' => ['required', 'array', 'min:1'],
-                'items.*.purchase_request_item_id' => ['required', 'integer', 'distinct'],
-                'items.*.unit_price' => ['required', 'numeric', 'decimal:0,2', 'gt:0', 'max:99999999'],
-            ], [
-                'supplier_id.required' => 'Elige un proveedor.',
-                'items.*.unit_price.gt' => 'El precio debe ser mayor a 0.',
-                'items.*.unit_price.required' => 'Escribe el precio.',
-            ]);
+            $data = $request->validate($this->directRules(true), $this->directMessages());
             /** @var array{purchase_request_id: int, supplier_id: int, tax_rate: numeric, delivery_days?: int|null, payment_terms: string, notes?: string|null, items: list<array{purchase_request_item_id: int, unit_price: numeric}>} $data */
             $order = $issue->direct($request->user(), $data);
         }
 
         return (new PurchaseOrderResource($this->loadDetail($order)))->response()->setStatusCode(201);
+    }
+
+    /** Spec 046 · CA-4: guarda la compra directa como borrador, con o sin proveedor. */
+    public function storeDraft(Request $request, IssueOrder $issue): JsonResponse
+    {
+        $this->authorizeBuyer($request);
+        $data = $request->validate($this->directRules(false), $this->directMessages());
+        /** @var array{purchase_request_id: int, supplier_id?: int|null, tax_rate: numeric, delivery_days?: int|null, payment_terms: string, notes?: string|null, items: list<array{purchase_request_item_id: int, unit_price: numeric}>} $data */
+        $order = $issue->saveDraft($request->user(), $data);
+
+        return (new PurchaseOrderResource($this->loadDetail($order)))->response()->setStatusCode(201);
+    }
+
+    /** CA-5 */
+    public function updateDraft(Request $request, PurchaseOrder $purchaseOrder, IssueOrder $issue): PurchaseOrderResource
+    {
+        $this->authorizeBuyer($request);
+        $rules = $this->directRules(false);
+        unset($rules['purchase_request_id']);
+        /** @var array{supplier_id?: int|null, tax_rate: numeric, delivery_days?: int|null, payment_terms: string, notes?: string|null, items: list<array{purchase_request_item_id: int, unit_price: numeric}>} $data */
+        $data = $request->validate($rules, $this->directMessages());
+
+        return new PurchaseOrderResource($this->loadDetail($issue->updateDraft($purchaseOrder, $data)));
+    }
+
+    /** CA-6, CA-7 */
+    public function issueDraft(Request $request, PurchaseOrder $purchaseOrder, IssueOrder $issue): PurchaseOrderResource
+    {
+        $this->authorizeBuyer($request);
+        $data = $request->validate(['supplier_id' => ['nullable', 'integer']]);
+
+        return new PurchaseOrderResource($this->loadDetail($issue->issueDraft($purchaseOrder, $request->user(), $data['supplier_id'] ?? null)));
+    }
+
+    /** CA-8 */
+    public function destroyDraft(Request $request, PurchaseOrder $purchaseOrder, IssueOrder $issue): Response
+    {
+        $this->authorizeBuyer($request);
+        $issue->deleteDraft($purchaseOrder);
+
+        return response()->noContent();
     }
 
     public function show(Request $request, PurchaseOrder $purchaseOrder): PurchaseOrderResource
@@ -122,6 +149,32 @@ class PurchaseOrderController extends Controller
         );
 
         return new PurchaseOrderResource($this->loadDetail($reopen->handle($purchaseOrder, $request->user(), $data['reason'])));
+    }
+
+    /** @return array<string, mixed> */
+    private function directRules(bool $supplierRequired): array
+    {
+        return [
+            'purchase_request_id' => ['required', 'integer'],
+            'supplier_id' => [$supplierRequired ? 'required' : 'nullable', 'integer'],
+            'tax_rate' => ['required', 'numeric', 'in:0,8,16'],
+            'delivery_days' => ['nullable', 'integer', 'between:0,365'],
+            'payment_terms' => ['required', 'string', 'max:120'],
+            'notes' => ['nullable', 'string', 'max:2000'],
+            'items' => ['required', 'array', 'min:1'],
+            'items.*.purchase_request_item_id' => ['required', 'integer', 'distinct'],
+            'items.*.unit_price' => ['required', 'numeric', 'decimal:0,2', 'gt:0', 'max:99999999'],
+        ];
+    }
+
+    /** @return array<string, string> */
+    private function directMessages(): array
+    {
+        return [
+            'supplier_id.required' => 'Elige un proveedor.',
+            'items.*.unit_price.gt' => 'El precio debe ser mayor a 0.',
+            'items.*.unit_price.required' => 'Escribe el precio.',
+        ];
     }
 
     private function loadDetail(PurchaseOrder $order): PurchaseOrder

@@ -12,6 +12,7 @@ use App\Domain\Sourcing\Models\Rfq;
 use App\Domain\Suppliers\Enums\LinkStatus;
 use App\Domain\Suppliers\Models\CompanySupplier;
 use App\Domain\Suppliers\Models\Supplier;
+use Illuminate\Support\Collection;
 
 /**
  * Inicio del proveedor (spec 020). Todo se filtra por el proveedor en sesión (CA-4).
@@ -31,7 +32,7 @@ class BuildSupplierDashboard
         $toReview = $rfqs->filter(fn (Rfq $r) => $r->status === RfqStatus::Open && $r->quotations->first()?->captured_by_id !== null)
             ->sortBy('due_at')->values();
 
-        $orders = PurchaseOrder::withoutGlobalScopes()->where('supplier_id', $supplier->id)->with('company')->get();
+        $orders = PurchaseOrder::withoutGlobalScopes()->issued()->where('supplier_id', $supplier->id)->with('company')->get();
         $open = $orders->filter(fn (PurchaseOrder $o) => in_array($o->status, [OrderStatus::Issued, OrderStatus::Accepted, OrderStatus::InProgress], true));
         $newOrders = $orders->filter(fn (PurchaseOrder $o) => $o->status === OrderStatus::Issued)->sortBy('id')->values();
 
@@ -83,7 +84,7 @@ class BuildSupplierDashboard
         return $items->take(self::ATTENTION_LIMIT)->values()->all();
     }
 
-    /** @return \Illuminate\Support\Collection<int, Rfq> */
+    /** @return Collection<int, Rfq> */
     private function rfqs(Supplier $supplier)
     {
         return Rfq::withoutGlobalScopes()

@@ -67,7 +67,7 @@ class SupplierOrderController extends Controller
     /** @return Builder<PurchaseOrder> */
     private function query()
     {
-        return PurchaseOrder::withoutGlobalScopes()->where('supplier_id', $this->current->require()->id);
+        return PurchaseOrder::withoutGlobalScopes()->issued()->where('supplier_id', $this->current->require()->id);
     }
 
     private function find(int $id): PurchaseOrder
