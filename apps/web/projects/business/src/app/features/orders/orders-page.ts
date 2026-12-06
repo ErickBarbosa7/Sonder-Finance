@@ -35,12 +35,12 @@ import { OrdersApi } from './orders.api';
       } @else {
         <div class="overflow-x-auto">
           <table sdTable>
-            <thead><tr><th scope="col">Folio</th><th scope="col">Proveedor</th><th scope="col">Solicitud</th><th scope="col" class="text-right">Total</th><th scope="col">Emitida</th><th scope="col">Estado</th></tr></thead>
+            <thead><tr><th scope="col">Folio</th><th scope="col">Proveedor</th><th scope="col">Solicitud</th><th scope="col" class="text-right">Total</th><th scope="col">Creada</th><th scope="col">Estado</th></tr></thead>
             <tbody>
               @for (o of rows(); track o.id) {
                 <tr class="clickable" tabindex="0" (click)="router.navigate(['/ordenes', o.id])" (keydown.enter)="router.navigate(['/ordenes', o.id])">
-                  <td class="font-medium text-navy-900 tabular">{{ o.folio }}</td>
-                  <td class="font-medium text-slate-800">{{ o.supplier?.name }}</td>
+                  <td class="font-medium text-navy-900 tabular">{{ o.folio ?? 'Sin folio' }}</td>
+                  <td class="font-medium text-slate-800">{{ o.supplier?.name ?? 'Sin proveedor' }}</td>
                   <td><p class="text-slate-800">{{ o.purchase_request?.title }}</p><p class="text-xs text-slate-500">{{ o.purchase_request?.folio }}</p></td>
                   <td class="text-right font-medium tabular">{{ o.total | money }}</td>
                   <td class="text-slate-600">{{ o.created_at | sdDate }}</td>
@@ -75,7 +75,7 @@ export class OrdersPage {
   protected readonly router = inject(Router);
   private readonly api = inject(OrdersApi);
   protected readonly filters = [
-    { value: '', label: 'Todas' }, { value: 'issued', label: 'Emitidas' }, { value: 'accepted', label: 'Aceptadas' },
+    { value: '', label: 'Todas' }, { value: 'draft', label: 'Borradores' }, { value: 'issued', label: 'Emitidas' }, { value: 'accepted', label: 'Aceptadas' },
     { value: 'in_progress', label: 'En proceso' }, { value: 'delivered', label: 'Entregadas' }, { value: 'closed', label: 'Cerradas' },
   ];
   protected readonly list = rxResource({ params: () => (this.receiving() ? { status: '', extra: {}, page: 1 } : { status: this.estado() ?? '', extra: listFilterApiParams(this.filterState()), page: Number(this.pagina() ?? 1) || 1 }), stream: ({ params }) => this.api.list(params.status, params.extra, params.page) });
@@ -85,6 +85,6 @@ export class OrdersPage {
   protected readonly rows = computed(() => {
     const all = this.list.value()?.data ?? [];
     if (!this.receiving()) return all;
-    return all.filter((o) => o.status !== 'closed').sort((a, b) => Number(b.status === 'delivered') - Number(a.status === 'delivered'));
+    return all.filter((o) => o.status !== 'closed' && o.status !== 'draft').sort((a, b) => Number(b.status === 'delivered') - Number(a.status === 'delivered'));
   });
 }

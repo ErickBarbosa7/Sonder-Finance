@@ -20,6 +20,7 @@ class RegisterReceipt
      */
     public function handle(PurchaseOrder $order, User $by, array $lines, ?string $notes): Receipt
     {
+        abort_if($order->status === OrderStatus::Draft, 409, 'Emite la orden antes de registrar recepciones.');
         abort_unless($order->status->isOpen(), 409, 'La orden ya está cerrada.');
 
         $receipt = DB::transaction(function () use ($order, $by, $lines, $notes) {

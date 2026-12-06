@@ -35,6 +35,9 @@ class CreateRfq
             throw InvalidTransition::between($request->status, RequestStatus::InSourcing);
         }
 
+        // Spec 046: con un borrador de orden la solicitud ya está comprometida; se emite o se elimina el borrador.
+        abort_if($request->purchaseOrder()->exists(), 409, 'Esta solicitud ya tiene un borrador de orden de compra. Emítelo o elimínalo para pedir cotizaciones.');
+
         // CA-9 / CA-7 de 004: solo proveedores con vínculo activo.
         $activeIds = $company->suppliers()->where('company_supplier.status', LinkStatus::Active->value)
             ->whereIn('suppliers.id', $data['supplier_ids'])->pluck('suppliers.id')->all();

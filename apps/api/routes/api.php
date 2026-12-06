@@ -123,6 +123,10 @@ Route::prefix('v1')->group(function () {
 
         Route::get('/purchase-orders', [PurchaseOrderController::class, 'index']);
         Route::post('/purchase-orders', [PurchaseOrderController::class, 'store']);
+        Route::post('/purchase-orders/draft', [PurchaseOrderController::class, 'storeDraft']);
+        Route::patch('/purchase-orders/{purchaseOrder}', [PurchaseOrderController::class, 'updateDraft'])->whereNumber('purchaseOrder');
+        Route::post('/purchase-orders/{purchaseOrder}/issue', [PurchaseOrderController::class, 'issueDraft'])->whereNumber('purchaseOrder');
+        Route::delete('/purchase-orders/{purchaseOrder}', [PurchaseOrderController::class, 'destroyDraft'])->whereNumber('purchaseOrder');
         Route::get('/purchase-orders/{purchaseOrder}', [PurchaseOrderController::class, 'show']);
         Route::get('/purchase-orders/{purchaseOrder}/pdf', [PurchaseOrderController::class, 'pdf']);
         Route::post('/purchase-orders/{purchaseOrder}/receipts', [PurchaseOrderController::class, 'receive']);

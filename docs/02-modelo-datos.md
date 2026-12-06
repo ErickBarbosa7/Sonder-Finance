@@ -38,7 +38,7 @@ Convenciones: tablas en inglés, plural, snake_case. PK `id` (bigint). `created_
 ### Órdenes
 | Tabla | Campos clave |
 |-------|-------------|
-| `purchase_orders` | company_id, supplier_id, quotation_id (nullable), purchase_request_id, folio (`OC-00012`), status, subtotal, tax, total, expected_at, pdf_path |
+| `purchase_orders` | company_id, supplier_id (nullable solo en `draft`), quotation_id (nullable), purchase_request_id, folio (`OC-00012`, nulo hasta emitir), status, subtotal, tax, total, expected_at, pdf_path |
 | `purchase_order_items` | purchase_order_id, description, quantity, unit, unit_price |
 | `goods_receipts` | purchase_order_id, received_by, received_at, notes, status |
 | `goods_receipt_items` | goods_receipt_id, purchase_order_item_id, quantity_received |
@@ -57,7 +57,7 @@ Convenciones: tablas en inglés, plural, snake_case. PK `id` (bigint). `created_
 | PurchaseRequest | `pending`, `approved`, `rejected`, `cancelled`, `in_sourcing`, `ordered`, `completed` | pending→approved/rejected/cancelled; approved→in_sourcing→ordered→completed (MVP recortado: sin borrador ni cambios) |
 | Rfq | `open`, `closed`, `awarded`, `cancelled` | open→closed→awarded |
 | Quotation | `draft`, `submitted`, `selected`, `discarded`, `expired` | draft→submitted→selected/discarded |
-| PurchaseOrder | `issued`, `accepted`, `in_progress`, `delivered`, `closed`, `cancelled` | issued→accepted→in_progress→delivered→closed |
+| PurchaseOrder | `draft`, `issued`, `accepted`, `in_progress`, `delivered`, `closed`, `cancelled` | draft→issued→accepted→in_progress→delivered→closed |
 | GoodsReceipt | `partial`, `complete`, `with_issues` | — |
 | CompanySupplier | `invited`, `active`, `rejected` | invited→active/rejected |
 

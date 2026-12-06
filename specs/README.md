@@ -80,6 +80,9 @@ Pendientes heredados que se cierran en este entregable: 014 · T6 (estados vací
 | 043 | [Formulario de proveedor: diseño y distribución](043-formulario-proveedor/spec.md) | Business | Hecha |
 | 044 | [Ordenar y filtrar listas](044-ordenar-y-filtrar-listas/spec.md) | Business, Suppliers, API | Hecha |
 | 045 | [Despliegue móvil web](045-despliegue-movil-web/spec.md) | Mobile, repo | Aprobada |
+| 046 | [Compra directa sin proveedores registrados](046-compra-directa-sin-proveedores/spec.md) | Business, API | Hecha |
+| 047 | [Acceso de usuarios sin depender del correo](047-acceso-usuarios-sin-correo/spec.md) | Business, API, Landing | Aprobada |
+| 048 | [Organizar notificaciones](048-organizar-notificaciones/spec.md) | API, ui, Business, Suppliers | Aprobada |
 | 049 | [Selector de fechas reutilizable](049-selector-de-fechas/spec.md) | Business, Suppliers, UI | Aprobada |
 
 ### Distribución

@@ -205,6 +205,11 @@ deben centrarse en lógica, diseño y comportamiento.
   inválidos.
 - Evita valores mágicos: usa constantes o enumeraciones con nombres
   descriptivos.
+- **Nada hardcodeado**: colores, URLs, correos, tasas, límites y listas de
+  opciones no se escriben sueltos en el código. Colores → tokens del tema
+  (`sonder.css`, y solo tokens que existan); URLs, correos y secretos →
+  configuración por entorno (`.env`, `.env.example`); reglas y opciones →
+  constantes, enumeraciones o base de datos. Sin fallbacks inventados.
 - No mutar datos compartidos innecesariamente.
 - Prefiere datos inmutables cuando simplifiquen el razonamiento.
 - Evita estado global mutable.
@@ -504,6 +509,7 @@ documentes cada línea de código.
 - [ ] Los errores se manejan correctamente.
 - [ ] Se respetan autenticación, autorización y privacidad.
 - [ ] No hay secretos ni datos sensibles en el código o logs.
+- [ ] Nada hardcodeado: colores, URLs, correos y reglas salen de tokens, configuración o constantes.
 - [ ] Se contemplan casos límite.
 - [ ] Se añadieron o actualizaron pruebas.
 - [ ] El formateador y el linter no reportan problemas relevantes.

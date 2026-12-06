@@ -24,9 +24,9 @@
 - RN-2 La OC copia ítems y precios de la cotización y no se editan después.
 - RN-3 El proveedor solo avanza `issued` → `accepted` → `in_progress` → `delivered`.
 - RN-4 Una recepción no puede exceder la cantidad pendiente de cada ítem.
-- RN-5 Una solicitud tiene como máximo una OC.
+- RN-5 Una solicitud tiene como máximo una OC (cuenta también el borrador, spec 046).
 - RN-7 Reabrir se permite siempre que la OC esté `closed`, sin límite de veces; el motivo es obligatorio (3 a 300 caracteres). No borra ni modifica recepciones ya registradas.
-- RN-6 Compra directa solo con proveedores con vínculo activo; IVA 0, 8 o 16.
+- RN-6 Compra directa solo con proveedores con vínculo activo; IVA 0, 8 o 16. Spec 046: se puede guardar como borrador sin proveedor ni folio y emitirla después.
 
 ## UX
 - Business: botón "Generar orden de compra" en una RFQ adjudicada; "Compra directa" en una solicitud aprobada; página Órdenes con lista y detalle (ítems, recibido vs. ordenado, línea de tiempo, descargar PDF, registrar recepción, reabrir orden cerrada con motivo).

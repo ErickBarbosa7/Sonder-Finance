@@ -29,7 +29,7 @@ class PurchaseOrderResource extends JsonResource
             'quotation_id' => $this->quotation_id,
             'created_at' => $this->created_at->toIso8601String(),
             'company' => $this->whenLoaded('company', fn () => ['id' => $this->company->id, 'name' => $this->company->name]),
-            'supplier' => $this->whenLoaded('supplier', fn () => ['id' => $this->supplier->id, 'name' => $this->supplier->name]),
+            'supplier' => $this->whenLoaded('supplier', fn () => $this->supplier ? ['id' => $this->supplier->id, 'name' => $this->supplier->name] : null),
             'purchase_request' => $this->whenLoaded('purchaseRequest', fn () => [
                 'id' => $this->purchaseRequest->id,
                 'folio' => $this->purchaseRequest->folio,
@@ -39,6 +39,7 @@ class PurchaseOrderResource extends JsonResource
             'creator' => $this->whenLoaded('creator', fn () => ['id' => $this->creator->id, 'name' => $this->creator->name]),
             'items' => $this->whenLoaded('items', fn () => $this->items->map(fn (PurchaseOrderItem $i) => [
                 'id' => $i->id,
+                'purchase_request_item_id' => $i->purchase_request_item_id,
                 'description' => $i->description,
                 'quantity' => $i->quantity,
                 'unit' => $i->unit,
