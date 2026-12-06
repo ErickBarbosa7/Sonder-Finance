@@ -1,6 +1,6 @@
 # 046 · Compra directa sin proveedores registrados
 
-**Estado:** Aprobada (2026-12-06) · **Apps:** Business, API · **Depende de:** 006, 010, 012, 043
+**Estado:** Hecha (aprobada 2026-12-06) · **Apps:** Business, API · **Depende de:** 006, 010, 012, 043
 
 ## Objetivo
 Una empresa nueva no tiene proveedores. Hoy la compra directa (006 · CA-2) exige elegir uno activo y, sin ninguno, no deja emitir la orden. La empresa debe poder (a) registrar al proveedor sin salir del flujo, o (b) guardar la orden como borrador sin proveedor y emitirla cuando lo tenga.
