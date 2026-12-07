@@ -108,4 +108,21 @@ describe('AccessModal (spec 029)', () => {
     expect(dialog.classList.contains('max-w-[27rem]')).toBe(true);
     expect(dialog.classList.contains('max-w-[36rem]')).toBe(false);
   });
+
+  it('does not close when a button inside is clicked with no pointer position (Enter on a form)', () => {
+    const { f, el } = open({ view: 'entrar', type: 'business' });
+    el.querySelector('dialog')!.getBoundingClientRect = () => new DOMRect(100, 100, 400, 400);
+    const submit = el.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    submit.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 0, clientY: 0 }));
+    f.detectChanges();
+    expect(f.componentInstance.request()).not.toBeNull();
+  });
+
+  it('closes when the backdrop (the dialog itself) is clicked outside its box', () => {
+    const { f, el } = open({ view: 'entrar', type: 'business' });
+    el.querySelector('dialog')!.getBoundingClientRect = () => new DOMRect(100, 100, 400, 400);
+    el.querySelector('dialog')!.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: -5, clientY: -5 }));
+    f.detectChanges();
+    expect(f.componentInstance.request()).toBeNull();
+  });
 });
