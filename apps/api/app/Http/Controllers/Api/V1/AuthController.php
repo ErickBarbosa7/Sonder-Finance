@@ -7,6 +7,7 @@ use App\Domain\Auth\Enums\UserType;
 use App\Domain\Companies\Actions\RegisterCompany;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\ChangePasswordRequest;
+use App\Http\Requests\Auth\UpdatePreferencesRequest;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Requests\Auth\ResetPasswordRequest;
 use App\Http\Requests\Companies\RegisterCompanyRequest;
@@ -61,6 +62,16 @@ class AuthController extends Controller
         $request->user()->currentAccessToken()->delete();
 
         return response()->noContent();
+    }
+
+    /** Spec 051 · CA-1: guarda el tema y el tamaño de texto en la cuenta. */
+    public function updatePreferences(UpdatePreferencesRequest $request): MeResource
+    {
+        /** @var User $user */
+        $user = $request->user();
+        $user->forceFill(['preferences' => $request->validated()])->save();
+
+        return new MeResource($user);
     }
 
     /** Spec 047 · CA-3: quien entró con contraseña temporal crea la suya. */

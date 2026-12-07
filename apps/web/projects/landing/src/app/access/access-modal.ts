@@ -65,7 +65,7 @@ import { SupplierSignupForm } from './supplier-signup-form';
 
           <div [class]="view() === 'crear' ? 'mt-7' : 'mt-6'">
             @switch (view()) {
-              @case ('entrar') { <app-login-form [type]="type()" [volver]="request()?.volver" /> }
+              @case ('entrar') { <app-login-form [type]="type()" [volver]="request()?.volver" [expired]="request()?.expirada ?? false" /> }
               @case ('recuperar') { <app-forgot-form /> }
               @case ('restablecer') {
                 <app-reset-form [token]="request()?.token ?? ''" [email]="request()?.email ?? ''" [type]="type()" [volver]="request()?.volver" (signIn)="go('entrar')" />

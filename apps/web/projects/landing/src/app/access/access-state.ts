@@ -3,11 +3,16 @@ import { LoginResponse, isRequesterOnly } from 'ui';
 export type AccountType = 'business' | 'suppliers';
 export type AccessView = 'entrar' | 'crear' | 'recuperar' | 'restablecer';
 
+/** Spec 051 · CA-8. */
+export const SESSION_EXPIRED_MESSAGE = 'Tu sesión venció. Entra de nuevo.';
+
 export interface AccessRequest {
   view: AccessView;
   type: AccountType;
   /** Ruta interna a la que volver después de entrar (RN-2). */
   volver?: string;
+  /** Spec 051 · CA-8: la app mandó aquí porque la sesión venció. */
+  expirada?: boolean;
   /** Restablecer contraseña: datos del enlace del correo. */
   token?: string;
   email?: string;
@@ -73,6 +78,7 @@ export function accessFromRoute(path: string, query: Record<string, string | und
     view,
     type: normalizeType(query['app'] ?? query['acceso']),
     volver: query['volver'],
+    expirada: !!query['expirada'],
     token: query['token'],
     email: query['email'],
     invite: !!query['invite'],
