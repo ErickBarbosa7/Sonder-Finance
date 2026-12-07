@@ -3,7 +3,7 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { LucideHandshake } from '@lucide/angular';
 import { SdEmptyState, SdPageHeader, SdSkeleton, SdHelp, SdListToolbar, SdRecordList, SdSegmented, SdListControls, ListFilterState, DEFAULT_LIST_FILTERS, parseListFilters, listFilterParams, applyListFilters } from 'ui';
 import { Router } from '@angular/router';
-import { CLIENT_TABS, ClientTab, clientTabOf, isClientTab } from './clients';
+import { CLIENT_TABS, ClientTab, clientTabOf, isClientTab, normalizeClientTab } from './clients';
 import { DiscoverCompanies } from './discover-companies';
 import { InvitationsList } from './invitations-list';
 import { PortalApi } from './portal.api';
@@ -80,7 +80,7 @@ export class ClientsPage {
   protected readonly inv = rxResource({ stream: () => this.api.invitations() });
   protected readonly sent = rxResource({ stream: () => this.api.sentRequests() });
   protected readonly tab = signal<ClientTab>('active');
-  private readonly _fromUrl = effect(() => { const v = this.vista(); if (isClientTab(v)) this.tab.set(v); });
+  private readonly _fromUrl = effect(() => { const v = normalizeClientTab(this.vista()); if (isClientTab(v)) this.tab.set(v); });
   protected readonly items = computed(() => this.inv.value()?.data ?? []);
   protected readonly shown = computed(() => {
     const tab = this.tab();

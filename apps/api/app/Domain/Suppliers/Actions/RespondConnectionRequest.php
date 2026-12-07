@@ -21,7 +21,7 @@ class RespondConnectionRequest
             'connection_accepted',
             "{$company->name} aceptó tu solicitud",
             ["Ya eres proveedor de {$company->name}. Te avisaremos cuando te pida cotizaciones."],
-            AppNotification::SUPPLIERS, '/invitaciones', $company->id,
+            AppNotification::SUPPLIERS, '/clientes?vista=active', $company->id,
         ))->withMail('Ver mis clientes'));
 
         return $link;
@@ -37,7 +37,7 @@ class RespondConnectionRequest
             'connection_rejected',
             "{$company->name} no aceptó tu solicitud",
             ["Podrás volver a pedirlo en ".RequestConnection::RETRY_DAYS.' días.'],
-            AppNotification::SUPPLIERS, '/invitaciones', $company->id,
+            AppNotification::SUPPLIERS, '/clientes?vista=sent', $company->id,
         ));
 
         return $link;
