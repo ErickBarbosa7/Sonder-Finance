@@ -126,6 +126,7 @@ class _Body extends ConsumerWidget {
       await ref.read(requestsRepositoryProvider).cancel(request.id);
       ref
         ..invalidate(requestDetailProvider(request.id))
+        ..invalidate(allMyRequestsProvider)
         ..invalidate(myRequestsProvider);
     } on ApiException catch (e) {
       if (context.mounted) {
