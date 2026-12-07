@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, model, signal, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, model, output, signal, untracked } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -75,6 +75,8 @@ export class DirectOrderModal {
   readonly open = model(false);
   /** Spec 046 · CA-5: borrador que se edita; sin él, es una compra directa nueva. */
   readonly draft = input<PurchaseOrder | null>(null);
+  /** Avisa que la orden se guardó o emitió, para que quien lo abrió recargue sus datos (navegar a la misma URL no recarga). */
+  readonly saved = output<PurchaseOrder>();
 
   private readonly suppliersApi = inject(SuppliersApi);
   private readonly api = inject(OrdersApi);
@@ -148,6 +150,7 @@ export class DirectOrderModal {
     try {
       const order = await this.persist(payload, issue);
       this.open.set(false);
+      this.saved.emit(order);
       this.toast.success(issue ? `${order.folio} emitida y enviada al proveedor.` : 'Guardamos el borrador. Emítelo cuando tengas proveedor.');
       await this.router.navigate(['/ordenes', order.id]);
     } catch (e) {

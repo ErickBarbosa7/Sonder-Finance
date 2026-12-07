@@ -57,4 +57,39 @@ describe('DirectOrderModal (spec 046)', () => {
     expect(req.request.body.supplier_id).toBeNull();
     expect(req.request.body.items).toEqual([{ purchase_request_item_id: 7, unit_price: 200 }]);
   });
+
+  it('emits saved after saving a draft so the caller can reload', async () => {
+    const { f, http, root } = await setup();
+    const saved = vi.fn();
+    f.componentInstance.saved.subscribe(saved);
+    (f.componentInstance as unknown as { setPrice(id: number, v: number): void }).setPrice(7, 200);
+    byText(root, 'Guardar borrador')!.click();
+    http.expectOne('/api/purchase-orders/draft').flush({ data: { id: 5, folio: null, status: 'draft' } });
+    await new Promise((r) => setTimeout(r));
+    expect(saved).toHaveBeenCalledWith(expect.objectContaining({ id: 5 }));
+  });
+
+  it('editing a draft and issuing it updates, issues and emits the issued order', async () => {
+    const { f, http, root } = await setup();
+    const draft = { id: 5, folio: null, status: 'draft', supplier: { id: 3, name: 'Aceros' }, tax_rate: '16', delivery_days: null, payment_terms: 'Contado',
+      items: [{ purchase_request_item_id: 7, unit_price: '150' }] };
+    f.componentRef.setInput('draft', draft);
+    f.componentRef.setInput('open', false);
+    f.detectChanges();
+    f.componentRef.setInput('open', true);
+    f.detectChanges();
+    await new Promise((r) => setTimeout(r));
+    http.match((r) => r.url === '/api/suppliers').forEach((r) => r.flush({ data: [{ id: 3, name: 'Aceros', city: null, link: { status: 'active' } }] }));
+    f.detectChanges();
+    const saved = vi.fn();
+    f.componentInstance.saved.subscribe(saved);
+    byText(root, 'Emitir orden de compra')!.click();
+    const patch = http.expectOne('/api/purchase-orders/5');
+    expect(patch.request.method).toBe('PATCH');
+    patch.flush({ data: draft });
+    await new Promise((r) => setTimeout(r));
+    http.expectOne('/api/purchase-orders/5/issue').flush({ data: { id: 5, folio: 'OC-00001', status: 'issued' } });
+    await new Promise((r) => setTimeout(r));
+    expect(saved).toHaveBeenCalledWith(expect.objectContaining({ folio: 'OC-00001', status: 'issued' }));
+  });
 });
