@@ -127,10 +127,17 @@ it('blocks company data while the password is temporary (RN-3)', function () {
     $this->withToken($token)->getJson('/api/v1/auth/me')->assertOk();
 });
 
-it('does not open a mobile session with a temporary password (RN-3)', function () {
+it('opens a mobile session with a temporary password and lets the user create their own (spec 054 · CA-1, CA-3, CA-6)', function () {
     $plain = actingInCompany($this->admin, $this->company)->postJson("/api/v1/users/{$this->pending->id}/password")->json('password');
     app('auth')->forgetGuards();
 
-    $this->postJson('/api/v1/auth/login', ['email' => $this->pending->email, 'password' => $plain, 'client' => 'mobile'])
-        ->assertForbidden()->assertJsonPath('message', 'Primero crea tu contraseña entrando a Sonder desde la web.');
+    $login = $this->postJson('/api/v1/auth/login', ['email' => $this->pending->email, 'password' => $plain, 'client' => 'mobile'])
+        ->assertOk()->assertJsonPath('user.must_change_password', true);
+    $token = $login->json('token');
+    app('auth')->forgetGuards();
+
+    $this->withToken($token)->getJson('/api/v1/dashboard')->assertForbidden()->assertJsonPath('message', 'Crea tu contraseña para continuar.');
+    $this->withToken($token)->postJson('/api/v1/auth/change-password', [
+        'current_password' => $plain, 'password' => 'NuevaClave123', 'password_confirmation' => 'NuevaClave123',
+    ])->assertOk()->assertJsonPath('user.must_change_password', false);
 });
