@@ -1,4 +1,4 @@
-import { CLIENT_TABS, clientSummary, clientTabOf, isClientTab } from './clients';
+import { CLIENT_TABS, clientSummary, clientTabOf, isClientTab, normalizeClientTab } from './clients';
 
 describe('client tabs (spec 024 · CA-1)', () => {
   it('has Activos, Invitaciones and Anteriores plus Descubrir and Enviadas from 028', () => {
@@ -27,5 +27,14 @@ describe('client summary (spec 024 · CA-2)', () => {
   it('uses the singular and works without data', () => {
     expect(clientSummary({ rfqs_received: 1, quotations_won: 0, orders_open: 1 }, null)).toBe('1 solicitud · 0 cotizaciones ganadas · 1 orden en curso');
     expect(clientSummary(undefined, undefined)).toBe('0 solicitudes · 0 cotizaciones ganadas · 0 órdenes en curso');
+  });
+});
+
+describe('links from notifications open the right client tab', () => {
+  it('accepts the old `invitaciones` link and the new `invitations` one', () => {
+    expect(isClientTab(normalizeClientTab('invitaciones'))).toBe(true);
+    expect(normalizeClientTab('invitaciones')).toBe('invitations');
+    expect(normalizeClientTab('sent')).toBe('sent');
+    expect(isClientTab(normalizeClientTab('algo-raro'))).toBe(false);
   });
 });

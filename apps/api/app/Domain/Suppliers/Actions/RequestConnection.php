@@ -44,7 +44,7 @@ class RequestConnection
             'connection_requested',
             "{$supplier->name} quiere trabajar con ustedes",
             ["{$supplier->name} pidió ser proveedor de {$company->name}. Revisa su perfil y responde."],
-            AppNotification::BUSINESS, '/proveedores?tab=solicitudes', $company->id,
+            AppNotification::BUSINESS, '/proveedores?vista=solicitudes', $company->id,
         ))->withMail('Ver solicitud'));
 
         return $link;

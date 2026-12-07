@@ -32,7 +32,7 @@ it('invites a registered supplier and notifies (CA-4)', function () {
     actingInCompany($this->buyer, $this->company)->postJson("/api/v1/suppliers/{$this->aceros->id}/invite")
         ->assertCreated()->assertJsonPath('message', 'Invitación enviada a Aceros del Centro.');
 
-    Notification::assertSentTo($this->aceros->users->first(), AppNotification::class, fn ($n) => $n->kind === 'supplier_invited');
+    Notification::assertSentTo($this->aceros->users->first(), AppNotification::class, fn ($n) => $n->kind === 'supplier_invited' && $n->path === '/clientes?vista=invitations');
     actingInCompany($this->buyer, $this->company)->getJson('/api/v1/supplier-directory?search=aceros')
         ->assertJsonPath('data.0.link.status', 'invited');
 

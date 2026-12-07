@@ -26,7 +26,7 @@ export const routes: Routes = [
       { path: 'clientes', title: 'Clientes · Sonder', loadComponent: () => import('./features/portal/clients-page').then((m) => m.ClientsPage) },
       { path: 'clientes/:id', title: 'Cliente · Sonder', loadComponent: () => import('./features/portal/client-page').then((m) => m.ClientPage) },
       // Los avisos y correos anteriores apuntan a /invitaciones.
-      { path: 'invitaciones', pathMatch: 'full', redirectTo: () => '/clientes?vista=invitaciones' },
+      { path: 'invitaciones', pathMatch: 'full', redirectTo: () => '/clientes?vista=invitations' },
       { path: 'perfil', title: 'Perfil · Sonder', loadComponent: () => import('./features/portal/profile-page').then((m) => m.ProfilePage) },
     ],
   },

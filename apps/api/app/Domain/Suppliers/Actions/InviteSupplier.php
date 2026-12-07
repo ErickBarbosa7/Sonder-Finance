@@ -42,7 +42,7 @@ class InviteSupplier
             'supplier_invited',
             "{$company->name} quiere trabajar contigo en Sonder",
             ["{$company->name} te invitó a ser su proveedor. Al aceptar podrás recibir sus solicitudes de cotización."],
-            AppNotification::SUPPLIERS, '/invitaciones', $company->id,
+            AppNotification::SUPPLIERS, '/clientes?vista=invitations', $company->id,
         ))->withMail('Ver invitación'));
     }
 }
