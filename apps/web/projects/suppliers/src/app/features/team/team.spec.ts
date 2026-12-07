@@ -28,6 +28,11 @@ describe('team actions (spec 023 · CA-3)', () => {
     expect(memberActions(pending, [on, pending]).canResend).toBe(true);
     expect(memberActions(on, [on, pending]).canResend).toBe(false);
   });
+
+  it('never offers to resend the invitation to yourself', () => {
+    const me = m({ id: 4, pending: true, is_me: true });
+    expect(memberActions(me, [me, m({ id: 1 })]).canResend).toBe(false);
+  });
 });
 
 describe('initials', () => {

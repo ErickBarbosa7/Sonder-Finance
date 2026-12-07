@@ -6,7 +6,7 @@ import { firstValueFrom } from 'rxjs';
 import { LucideArrowLeft, LucideDownload, LucidePackageCheck, LucidePencil, LucideRotateCcw, LucideTrash2 } from '@lucide/angular';
 import { MoneyPipe, SdButton, SdCard, SdDatePipe, SdEmptyState, SdField, SdInput, SdModal, SdSkeleton, SdStatusBadge, SdTable, SdTimeline, ToastService, toApiError, SdCharCount, onLiveChange } from 'ui';
 import { DirectOrderItem, DirectOrderModal } from './direct-order-modal';
-import { OrdersApi, RECEIPT_LABEL, receivedPct } from './orders.api';
+import { OrdersApi, RECEIPT_LABEL, WAITING_FOR_DELIVERY, receivedPct } from './orders.api';
 
 const STEPS = [
   { status: 'issued', label: 'Emitida' }, { status: 'accepted', label: 'Aceptada' }, { status: 'in_progress', label: 'En proceso' },
@@ -53,14 +53,20 @@ const STEPS = [
           @if (o.status === 'closed') {
             <button sdButton variant="secondary" (click)="openReopen()"><svg lucideRotateCcw size="16" aria-hidden="true"></svg> Reabrir orden</button>
           } @else if (o.status !== 'draft') {
-            @if (pendingItems().length) {
+            @if (pendingItems().length && o.status === 'delivered') {
               <button sdButton (click)="openReceive()"><svg lucidePackageCheck size="16" aria-hidden="true"></svg> Registrar recepción</button>
+            } @else if (pendingItems().length) {
+              <button sdButton [disabled]="true" [title]="waitingForDelivery"><svg lucidePackageCheck size="16" aria-hidden="true"></svg> Registrar recepción</button>
             } @else {
               <button sdButton variant="secondary" (click)="openReopen()"><svg lucideRotateCcw size="16" aria-hidden="true"></svg> Corregir recepción</button>
             }
           }
         </div>
       </header>
+
+      @if (o.status !== 'draft' && o.status !== 'closed' && o.status !== 'delivered' && pendingItems().length) {
+        <p class="mb-6 rounded-lg bg-slate-100 px-4 py-3 text-sm text-slate-700" role="status">{{ waitingForDelivery }}</p>
+      }
 
       @if (o.status === 'draft') {
         <p class="mb-6 rounded-lg bg-slate-100 px-4 py-3 text-sm text-slate-700" role="status">
@@ -220,6 +226,8 @@ export class OrderDetailPage {
   protected readonly stepIndex = computed(() => STEPS.findIndex((s) => s.status === this.o()?.status));
   protected readonly pct = computed(() => receivedPct(this.o()?.items ?? []));
   protected readonly receiptLabel = RECEIPT_LABEL;
+  /** Spec 059 · CA-3. */
+  protected readonly waitingForDelivery = WAITING_FOR_DELIVERY;
   /** Spec 058: artículos con algo recibido; de ahí se devuelve lo que no llegó. */
   protected readonly reopenItems = computed(() => (this.o()?.items ?? []).filter((i) => +i.received_quantity > 0));
   protected readonly back = signal<Record<number, number>>({});

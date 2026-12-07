@@ -30,7 +30,7 @@ export function memberActions(m: TeamMember, team: TeamMember[]): { canDeactivat
   return {
     canDeactivate: m.is_active && !lastActive,
     canActivate: !m.is_active,
-    canResend: m.is_active && m.pending,
+    canResend: m.is_active && m.pending && !m.is_me,
     why: lastActive ? 'La cuenta necesita al menos una persona activa.' : undefined,
   };
 }

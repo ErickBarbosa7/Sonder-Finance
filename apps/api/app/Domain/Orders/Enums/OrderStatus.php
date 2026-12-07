@@ -42,6 +42,12 @@ enum OrderStatus: string implements StatusEnum
         return ! in_array($this, [self::Draft, self::Closed], true);
     }
 
+    /** Spec 059: la empresa registra lo recibido solo después de que el proveedor marca la entrega. */
+    public function canReceive(): bool
+    {
+        return $this === self::Delivered;
+    }
+
     public function label(): string
     {
         return match ($this) {

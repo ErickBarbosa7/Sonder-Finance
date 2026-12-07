@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { API_URL, CLIENT_APP } from 'ui';
 import { OrderDetailPage } from './order-detail-page';
+import { WAITING_FOR_DELIVERY } from './orders.api';
 
 const tick = () => new Promise((r) => setTimeout(r, 0));
 
@@ -68,10 +69,19 @@ describe('OrderDetailPage reopen (spec 058)', () => {
     await done;
   });
 
-  it('CA-9 open order with goods pending offers "Registrar recepción" with the pending items', async () => {
-    const { button } = await setup(order('accepted', [item(1, 'Cemento', 100, 97)]));
-    expect(button('Registrar recepción')).toBeTruthy();
+  it('CA-9 delivered order with goods pending offers an active "Registrar recepción"', async () => {
+    const { button } = await setup(order('delivered', [item(1, 'Cemento', 100, 97)]));
+    expect(button('Registrar recepción')?.disabled).toBe(false);
     expect(button('Corregir recepción')).toBeUndefined();
+  });
+
+  it('spec 059 · CA-3 until the supplier delivers, "Registrar recepción" is disabled and says why', async () => {
+    for (const status of ['issued', 'accepted', 'in_progress']) {
+      TestBed.resetTestingModule();
+      const { button, root } = await setup(order(status, [item(1, 'Cemento', 100, 0)]));
+      expect(button('Registrar recepción')?.disabled).toBe(true);
+      expect(root.textContent).toContain(WAITING_FOR_DELIVERY);
+    }
   });
 
   it('CA-7 open order with nothing pending offers "Corregir recepción", not an empty receipt form', async () => {

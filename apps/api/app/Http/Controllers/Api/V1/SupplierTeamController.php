@@ -67,6 +67,7 @@ class SupplierTeamController extends Controller
     public function resend(Request $request, int $user, ManageSupplierMember $team): JsonResponse
     {
         $member = $this->find($user);
+        abort_if($member->is($request->user()), 409, 'No puedes reenviarte tu propia invitación.');
         $team->resend($this->current->require(), $request->user(), $member);
 
         return response()->json(['message' => "Reenviamos la invitación a {$member->email}."]);

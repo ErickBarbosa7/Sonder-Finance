@@ -72,9 +72,25 @@ function directOrder(array $overrides = []): TestResponse
     ]);
 }
 
+/** Spec 059: el proveedor marca la entrega antes de que la empresa registre lo recibido. */
+function deliver(int $orderId): void
+{
+    $t = test();
+    $status = actingInCompany($t->buyer, $t->company)->getJson("/api/v1/purchase-orders/{$orderId}")->json('data.status');
+    $steps = ['issued' => ['accepted', 'in_progress', 'delivered'], 'accepted' => ['in_progress', 'delivered'], 'in_progress' => ['delivered']][$status] ?? [];
+    if ($steps === []) {
+        return;
+    }
+    Sanctum::actingAs($t->cementos->users->first());
+    foreach ($steps as $step) {
+        $t->postJson("/api/v1/supplier/purchase-orders/{$orderId}/status", ['status' => $step])->assertOk();
+    }
+}
+
 function receive(int $orderId, array $quantities): TestResponse
 {
     $t = test();
+    deliver($orderId);
     $items = actingInCompany($t->buyer, $t->company)->getJson("/api/v1/purchase-orders/{$orderId}")->json('data.items');
 
     return actingInCompany($t->buyer, $t->company)->postJson("/api/v1/purchase-orders/{$orderId}/receipts", [
@@ -163,7 +179,7 @@ it('registers partial receipt keeping order open (CA-4)', function () {
     $id = directOrder()->json('data.id');
 
     receive($id, [60, 10])->assertOk()
-        ->assertJsonPath('data.status', 'issued')
+        ->assertJsonPath('data.status', 'delivered')
         ->assertJsonPath('data.items.0.received_quantity', '60.00')
         ->assertJsonPath('data.items.0.pending_quantity', '40.00')
         ->assertJsonPath('data.receipts.0.status', 'partial');
@@ -198,10 +214,10 @@ it('records every status change in the timeline (CA-6)', function () {
     receive($id, [100, 10])->assertOk();
 
     $timeline = actingInCompany($this->buyer, $this->company)->getJson("/api/v1/purchase-orders/{$id}")->json('data.timeline');
-    expect(collect($timeline)->pluck('status')->all())->toBe(['issued', 'accepted', 'closed'])
+    expect(collect($timeline)->pluck('status')->all())->toBe(['issued', 'accepted', 'in_progress', 'delivered', 'closed'])
         ->and($timeline[0]['by'])->toBe($this->buyer->name)
         ->and($timeline[1]['by'])->toBe($this->cementos->users->first()->name)
-        ->and($timeline[2]['at'])->not->toBeNull();
+        ->and($timeline[4]['at'])->not->toBeNull();
 });
 
 it('renders PDF with company, supplier, folio, items, totals and terms (CA-7)', function () {
@@ -306,13 +322,13 @@ it('reopens a closed order to its previous state and logs the reason (CA-8)', fu
 
     $first = actingInCompany($this->buyer, $this->company)->getJson("/api/v1/purchase-orders/{$id}")->json('data.items.0.id');
     actingInCompany($this->buyer, $this->company)->postJson("/api/v1/purchase-orders/{$id}/reopen", ['reason' => 'Llegó dañado', 'items' => [['purchase_order_item_id' => $first, 'quantity' => 3]]])
-        ->assertOk()->assertJsonPath('data.status', 'accepted');
+        ->assertOk()->assertJsonPath('data.status', 'delivered');
     actingInCompany($this->buyer, $this->company)->getJson("/api/v1/purchase-requests/{$this->pr['id']}")
         ->assertJsonPath('data.status', 'ordered');
 
     $timeline = actingInCompany($this->buyer, $this->company)->getJson("/api/v1/purchase-orders/{$id}")->json('data.timeline');
     $last = end($timeline);
-    expect($last['status'])->toBe('accepted')->and($last['comment'])->toContain('Llegó dañado')->and($last['by'])->toBe($this->buyer->name);
+    expect($last['status'])->toBe('delivered')->and($last['comment'])->toContain('Llegó dañado')->and($last['by'])->toBe($this->buyer->name);
     Notification::assertSentTo($this->cementos->users->first(), AppNotification::class, fn ($n) => $n->kind === 'order_reopened');
 });
 
@@ -391,6 +407,27 @@ it('refuses to reopen or correct an order that still has goods to receive (spec 
     ])->assertStatus(409);
 });
 
+it('refuses to register a receipt until the supplier marks the delivery (spec 059 · CA-1)', function () {
+    $id = directOrder()->json('data.id');
+    $items = actingInCompany($this->buyer, $this->company)->getJson("/api/v1/purchase-orders/{$id}")->json('data.items');
+    $payload = ['items' => [['purchase_order_item_id' => $items[0]['id'], 'quantity' => 1]]];
+
+    foreach (['issued', 'accepted', 'in_progress'] as $step) {
+        if ($step !== 'issued') {
+            Sanctum::actingAs($this->cementos->users->first());
+            $this->postJson("/api/v1/supplier/purchase-orders/{$id}/status", ['status' => $step])->assertOk();
+        }
+        actingInCompany($this->buyer, $this->company)->postJson("/api/v1/purchase-orders/{$id}/receipts", $payload)
+            ->assertStatus(409)->assertJsonPath('message', 'El proveedor aún no marca la orden como entregada.');
+    }
+
+    expect(PurchaseOrderItem::query()->where('purchase_order_id', $id)->sum('received_quantity'))->toEqual(0);
+
+    Sanctum::actingAs($this->cementos->users->first());
+    $this->postJson("/api/v1/supplier/purchase-orders/{$id}/status", ['status' => 'delivered'])->assertOk();
+    actingInCompany($this->buyer, $this->company)->postJson("/api/v1/purchase-orders/{$id}/receipts", $payload)->assertOk();
+});
+
 it('lists only open orders with goods left to receive when pending_receipt is set (spec 052 · CA-1, CA-2)', function () {
     $open = directOrder()->json('data.id');
 
@@ -403,16 +440,27 @@ it('lists only open orders with goods left to receive when pending_receipt is se
         'purchase_request_id' => $other['id'], 'supplier_id' => $this->cementos->id, 'tax_rate' => 16, 'payment_terms' => 'Contado',
         'items' => [['purchase_request_item_id' => $other['items'][0]['id'], 'unit_price' => 800]],
     ])->assertCreated()->json('data.id');
+    deliver($closed);
     $itemId = actingInCompany($this->buyer, $this->company)->getJson("/api/v1/purchase-orders/{$closed}")->json('data.items.0.id');
     actingInCompany($this->buyer, $this->company)->postJson("/api/v1/purchase-orders/{$closed}/receipts", [
         'items' => [['purchase_order_item_id' => $itemId, 'quantity' => 10]],
     ])->assertOk()->assertJsonPath('data.status', 'closed');
 
     $ids = actingInCompany($this->buyer, $this->company)->getJson('/api/v1/purchase-orders?pending_receipt=1')->assertOk()->json('data.*.id');
+    deliver($open);
+    $ids = actingInCompany($this->buyer, $this->company)->getJson('/api/v1/purchase-orders?pending_receipt=1')->assertOk()->json('data.*.id');
     expect($ids)->toContain($open)->not->toContain($closed);
 
     $all = actingInCompany($this->buyer, $this->company)->getJson('/api/v1/purchase-orders')->json('data.*.id');
     expect($all)->toContain($closed);
+});
+
+it('hides orders the supplier has not delivered from pending_receipt (spec 059 · CA-5)', function () {
+    $id = directOrder()->json('data.id');
+
+    actingInCompany($this->buyer, $this->company)->getJson('/api/v1/purchase-orders?pending_receipt=1')->assertOk()->assertJsonCount(0, 'data');
+    deliver($id);
+    actingInCompany($this->buyer, $this->company)->getJson('/api/v1/purchase-orders?pending_receipt=1')->assertOk()->assertJsonPath('data.0.id', $id);
 });
 
 it('keeps an order with a partial receipt in pending_receipt (spec 052 · CA-3)', function () {
