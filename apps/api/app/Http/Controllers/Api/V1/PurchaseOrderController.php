@@ -35,11 +35,15 @@ class PurchaseOrderController extends Controller
     public function index(Request $request): AnonymousResourceCollection
     {
         $this->authorizeBuyer($request);
-        $request->validate(['status' => ['nullable', Rule::enum(OrderStatus::class)], ...$this->listRules()]);
+        $request->validate(['status' => ['nullable', Rule::enum(OrderStatus::class)], 'pending_receipt' => ['nullable', 'boolean'], ...$this->listRules()]);
 
         return PurchaseOrderResource::collection(
             $this->applyListFilters(PurchaseOrder::with(['supplier', 'purchaseRequest'])
-                ->when($request->input('status'), fn ($q, $s) => $q->where('status', $s)),
+                ->when($request->input('status'), fn ($q, $s) => $q->where('status', $s))
+                // Spec 052: Recepciones solo muestra órdenes abiertas que aún tienen mercancía por recibir.
+                ->when($request->boolean('pending_receipt'), fn ($q) => $q
+                    ->whereNotIn('status', [OrderStatus::Draft, OrderStatus::Closed])
+                    ->whereHas('items', fn ($i) => $i->whereColumn('received_quantity', '<', 'quantity'))),
                 $request, DB::raw('(select name from suppliers where suppliers.id = purchase_orders.supplier_id) COLLATE "es-x-icu"'), 'total')
                 ->paginate(20),
         );

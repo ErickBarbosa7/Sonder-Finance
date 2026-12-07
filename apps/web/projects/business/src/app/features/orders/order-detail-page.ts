@@ -138,7 +138,7 @@ const STEPS = [
       </div>
 
       @if (o.status === 'draft') {
-        <app-direct-order-modal [requestId]="o.purchase_request?.id ?? 0" [requestFolio]="o.purchase_request?.folio ?? ''" [items]="draftItems()" [draft]="o" [(open)]="editOpen" />
+        <app-direct-order-modal [requestId]="o.purchase_request?.id ?? 0" [requestFolio]="o.purchase_request?.folio ?? ''" [items]="draftItems()" [draft]="o" [(open)]="editOpen" (saved)="res.reload()" />
         <sd-modal title="¿Eliminar este borrador?" description="Se borra la orden y la solicitud queda libre para otra compra." [(open)]="deleteOpen">
           <ng-container modalActions>
             <button sdButton variant="secondary" type="button" (click)="deleteOpen.set(false)">Cancelar</button>

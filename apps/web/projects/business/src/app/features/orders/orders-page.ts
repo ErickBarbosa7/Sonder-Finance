@@ -70,7 +70,7 @@ export class OrdersPage {
   protected go(page: number) { void this.router.navigate([], { queryParams: { pagina: page > 1 ? page : null }, queryParamsHandling: 'merge' }); }
   protected readonly clearState = DEFAULT_LIST_FILTERS;
   protected readonly sorts = ['recent', 'oldest', 'name_asc', 'name_desc', 'amount_desc', 'amount_asc'] as const;
-  /** Modo Recepciones: solo órdenes abiertas, entregadas primero. */
+  /** Modo Recepciones: la API devuelve solo órdenes abiertas con mercancía por recibir (spec 052); las entregadas van primero. */
   readonly receiving = input(false);
   protected readonly router = inject(Router);
   private readonly api = inject(OrdersApi);
@@ -78,13 +78,13 @@ export class OrdersPage {
     { value: '', label: 'Todas' }, { value: 'draft', label: 'Borradores' }, { value: 'issued', label: 'Emitidas' }, { value: 'accepted', label: 'Aceptadas' },
     { value: 'in_progress', label: 'En proceso' }, { value: 'delivered', label: 'Entregadas' }, { value: 'closed', label: 'Cerradas' },
   ];
-  protected readonly list = rxResource({ params: () => (this.receiving() ? { status: '', extra: {}, page: 1 } : { status: this.estado() ?? '', extra: listFilterApiParams(this.filterState()), page: Number(this.pagina() ?? 1) || 1 }), stream: ({ params }) => this.api.list(params.status, params.extra, params.page) });
-  protected readonly meta = computed(() => (this.receiving() ? undefined : this.list.value()?.meta));
+  protected readonly list = rxResource({ params: () => (this.receiving() ? { status: '', extra: { pending_receipt: '1' }, page: Number(this.pagina() ?? 1) || 1 } : { status: this.estado() ?? '', extra: listFilterApiParams(this.filterState()), page: Number(this.pagina() ?? 1) || 1 }), stream: ({ params }) => this.api.list(params.status, params.extra, params.page) });
+  protected readonly meta = computed(() => this.list.value()?.meta);
   /** Spec 039: se actualiza con avisos nuevos. */
   private readonly live = onLiveChange(['order_'], () => this.list.reload());
   protected readonly rows = computed(() => {
     const all = this.list.value()?.data ?? [];
     if (!this.receiving()) return all;
-    return all.filter((o) => o.status !== 'closed' && o.status !== 'draft').sort((a, b) => Number(b.status === 'delivered') - Number(a.status === 'delivered'));
+    return [...all].sort((a, b) => Number(b.status === 'delivered') - Number(a.status === 'delivered'));
   });
 }
