@@ -40,9 +40,9 @@ class PurchaseOrderController extends Controller
         return PurchaseOrderResource::collection(
             $this->applyListFilters(PurchaseOrder::with(['supplier', 'purchaseRequest'])
                 ->when($request->input('status'), fn ($q, $s) => $q->where('status', $s))
-                // Spec 052: Recepciones solo muestra órdenes abiertas que aún tienen mercancía por recibir.
+                // Specs 052 y 059: Recepciones solo muestra órdenes entregadas por el proveedor que aún tienen mercancía por recibir.
                 ->when($request->boolean('pending_receipt'), fn ($q) => $q
-                    ->whereNotIn('status', [OrderStatus::Draft, OrderStatus::Closed])
+                    ->where('status', OrderStatus::Delivered->value)
                     ->whereHas('items', fn ($i) => $i->whereColumn('received_quantity', '<', 'quantity'))),
                 $request, DB::raw('(select name from suppliers where suppliers.id = purchase_orders.supplier_id) COLLATE "es-x-icu"'), 'total')
                 ->paginate(20),

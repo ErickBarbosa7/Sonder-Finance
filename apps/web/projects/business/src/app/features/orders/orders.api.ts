@@ -13,6 +13,9 @@ export const RECEIPT_LABEL: Record<ReceiptKind, string> = {
   adjustment: 'Corrección',
 };
 
+/** Spec 059: la recepción espera a que el proveedor marque la entrega. */
+export const WAITING_FOR_DELIVERY = 'Esperando a que el proveedor marque la entrega.';
+
 export interface OrderItem {
   id: number;
   purchase_request_item_id: number | null;

@@ -22,6 +22,7 @@ class RegisterReceipt
     {
         abort_if($order->status === OrderStatus::Draft, 409, 'Emite la orden antes de registrar recepciones.');
         abort_unless($order->status->isOpen(), 409, 'La orden ya está cerrada.');
+        abort_unless($order->status->canReceive(), 409, 'El proveedor aún no marca la orden como entregada.');
 
         $receipt = DB::transaction(function () use ($order, $by, $lines, $notes) {
             $items = $order->items()->lockForUpdate()->get()->keyBy('id');

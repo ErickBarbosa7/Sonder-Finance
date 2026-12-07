@@ -236,6 +236,7 @@ class DemoSeeder extends Seeder
         ], [36, 40], 'Contado contra entrega', 2);
         $alambre->transitionTo(OrderStatus::Accepted, $supplierUser);
         $alambre->transitionTo(OrderStatus::InProgress, $supplierUser);
+        $alambre->transitionTo(OrderStatus::Delivered, $supplierUser);
         $items = $alambre->items()->get();
         app(RegisterReceipt::class)->handle($alambre, $buyer, [
             ['purchase_order_item_id' => $items[0]->id, 'quantity' => 50],
