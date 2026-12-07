@@ -135,10 +135,12 @@ const ROLE_HINT: Record<string, string> = {
     <sd-temp-password-modal [open]="passwordOpen()" (openChange)="onPasswordOpen($event)" [name]="passwordTarget()?.name ?? ''" [reset]="passwordTarget()?.pending === false"
       [saving]="saving()" [error]="err('password')" [issued]="issued()" (confirm)="assign($event)" />
 
-    <sd-modal title="Cambiar departamento" [description]="deptTarget() ? 'Para ' + deptTarget()!.name + '.' : ''" [open]="!!deptTarget()" (openChange)="!$event && deptTarget.set(null)">
-      <sd-field label="Departamento" for="edit-department" [error]="err('department_id')">
-        <sd-select inputId="edit-department" [ngModel]="deptValue()" (ngModelChange)="deptValue.set($event)" [ngModelOptions]="{ standalone: true }" [options]="editDepartmentOptions()" placeholder="Sin departamento" />
-      </sd-field>
+    <sd-modal title="Cambiar departamento" size="lg" [description]="deptTarget() ? 'Para ' + deptTarget()!.name + '.' : ''" [open]="!!deptTarget()" (openChange)="!$event && deptTarget.set(null)">
+      <div class="min-h-72">
+        <sd-field label="Departamento" for="edit-department" hint="Opcional. Puedes cambiarlo cuando quieras." [error]="err('department_id')">
+          <sd-select inputId="edit-department" [ngModel]="deptValue()" (ngModelChange)="deptValue.set($event)" [ngModelOptions]="{ standalone: true }" [options]="editDepartmentOptions()" placeholder="Sin departamento" />
+        </sd-field>
+      </div>
       <ng-container modalActions>
         <button sdButton variant="secondary" type="button" (click)="deptTarget.set(null)">Cancelar</button>
         <button sdButton type="button" [loading]="saving()" (click)="saveDepartment()">Guardar</button>
