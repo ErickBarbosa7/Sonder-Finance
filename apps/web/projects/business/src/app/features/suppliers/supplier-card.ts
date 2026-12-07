@@ -28,7 +28,7 @@ const LINK: Record<string, { label: string; cls: string }> = {
     @if (canInvite() && s.link?.status === 'active' || canInvite() && s.link?.status === 'invited') {
       <div class="absolute right-3 top-3">
         <button type="button" (click)="menu.set(!menu())" [attr.aria-expanded]="menu()" aria-haspopup="menu" [attr.aria-label]="'Opciones de ' + s.name"
-          class="grid size-8 place-items-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+          class="grid size-8 place-items-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40">
           <svg lucideEllipsis size="18" aria-hidden="true"></svg>
         </button>
         @if (menu()) {
@@ -40,8 +40,13 @@ const LINK: Record<string, { label: string; cls: string }> = {
             } @else {
               <p class="px-3 py-2 text-xs text-slate-500">Sus datos los actualiza el proveedor desde su portal.</p>
             }
-            <button type="button" role="menuitem" (click)="menu.set(false); remove.emit(s)" class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-danger-600 hover:bg-danger-50">
-              <svg lucideUserMinus size="15" aria-hidden="true"></svg> Quitar de mis proveedores
+            <div class="my-1.5 h-px bg-slate-100" role="separator"></div>
+            <button type="button" role="menuitem" (click)="menu.set(false); remove.emit(s)"
+              class="group flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-danger-600 transition-colors hover:bg-danger-50 hover:text-danger-800 focus-visible:bg-danger-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-500/40">
+              <span class="grid size-7 shrink-0 place-items-center rounded-md bg-danger-50 text-danger-600 ring-1 ring-inset ring-danger-600/15 transition-colors group-hover:ring-danger-600/30">
+                <svg lucideUserMinus size="15" aria-hidden="true"></svg>
+              </span>
+              Quitar de mis proveedores
             </button>
           </div>
         }
