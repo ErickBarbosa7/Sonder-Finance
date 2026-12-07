@@ -90,6 +90,7 @@ Pendientes heredados que se cierran en este entregable: 014 · T6 (estados vací
 | 053 | [Acceso de proveedores sin depender del correo](053-acceso-proveedores-sin-correo/spec.md) | API, Business, Suppliers | Hecha |
 | 054 | [Crear la contraseña desde la app móvil](054-cambiar-contrasena-en-app/spec.md) | Mobile, API, Landing | Aprobada |
 | 055 | [Recepciones: pendientes y recibidas](055-recepciones-recibidas/spec.md) | Business | Hecha |
+| 056 | [Envío de solicitud en la app móvil sin saltos](056-envio-solicitud-movil/spec.md) | Mobile | Aprobada |
 
 ### Distribución
 
