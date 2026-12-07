@@ -22,7 +22,7 @@ El correo de invitación no siempre llega (spam, error de dedo, caída del prove
 **CA-9** Dado un usuario que no es admin, Entonces no ve estas acciones y la API responde 403; dado una persona de otra empresa, 404.
 **CA-10** Dado que el admin asigna contraseña, Entonces queda registro de quién y cuándo (sin la contraseña).
 **CA-11** Dado una cuenta con contraseña temporal, Cuando intenta usar cualquier ruta de empresa, Entonces la API responde 403 "Crea tu contraseña para continuar." (solo `/auth/me`, `/auth/logout` y `/auth/change-password` responden).
-**CA-12** Dado un solicitante (solo `requester`) con contraseña temporal, Cuando inicia sesión en la landing, Entonces entra primero a Business para crear su contraseña y después va a la app móvil; en la app móvil, el inicio de sesión con contraseña temporal responde 403 "Primero crea tu contraseña entrando a Sonder desde la web."
+**CA-12** Dado un solicitante (solo `requester`) con contraseña temporal, Cuando inicia sesión en la landing, Entonces entra primero a Business para crear su contraseña y después va a la app móvil; en la app móvil, el inicio de sesión con contraseña temporal responde 403 "Primero crea tu contraseña entrando a Sonder desde la web." *Reemplazado por spec 054: el móvil ya permite crear la contraseña.*
 
 ## Reglas de negocio
 - RN-1 "Pendiente" = `email_verified_at` nulo (igual que 023).
