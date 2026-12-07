@@ -12,7 +12,10 @@ php artisan migrate --force
 # Después de la primera siembra deja DEMO_SEED_ON_BOOT=false.
 if [ "${DEMO_SEED_ON_BOOT:-false}" = "true" ]; then
   if [ "${DEMO_SEED_ENABLED:-false}" = "true" ] && [ -n "${DEMO_SEED_PASSWORD:-}" ]; then
-    php artisan sonder:demo-seed --hide-password || echo "Siembra demo omitida (ya existe o falló); el arranque continúa."
+    # DEMO_SEED_FRESH=true borra solo lo demo y lo recrea (útil para cambiar la contraseña).
+    FRESH=""
+    [ "${DEMO_SEED_FRESH:-false}" = "true" ] && FRESH="--fresh"
+    php artisan sonder:demo-seed --hide-password $FRESH || echo "Siembra demo omitida (ya existe o falló); el arranque continúa."
   else
     echo "DEMO_SEED_ON_BOOT=true requiere DEMO_SEED_ENABLED=true y DEMO_SEED_PASSWORD; no se siembra."
   fi
