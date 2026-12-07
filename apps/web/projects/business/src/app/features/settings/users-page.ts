@@ -141,40 +141,57 @@ const ROLE_HINT: Record<string, string> = {
       </ng-container>
     </sd-modal>
 
-    <sd-modal title="Invitar usuario" [description]="deliver() ? 'Verás una contraseña temporal para entregársela.' : 'Recibirá un correo para crear su contraseña.'" [(open)]="inviteOpen">
-      <form id="invite-form" [formGroup]="form" (ngSubmit)="invite()" class="space-y-4" novalidate>
-        <div class="grid gap-4 sm:grid-cols-2">
-          <sd-field label="Nombre" for="first-name" [required]="true" [error]="err('first_name')">
-            <input sdInput sdPersonName id="first-name" formControlName="first_name" maxlength="60" />
-          </sd-field>
-          <sd-field label="Apellido" for="last-name" [required]="true" [error]="err('last_name')">
-            <input sdInput sdPersonName id="last-name" formControlName="last_name" maxlength="60" />
-          </sd-field>
+    <sd-modal size="lg" title="Invitar usuario" description="Agrega a una persona de tu empresa y elige qué podrá hacer." [(open)]="inviteOpen">
+      <form id="invite-form" [formGroup]="form" (ngSubmit)="invite()" class="space-y-6" novalidate>
+        <div class="grid gap-6 md:grid-cols-2">
+          <section aria-labelledby="inv-person" class="space-y-4">
+            <h3 id="inv-person" class="text-sm font-semibold text-navy-900">1. Datos de la persona</h3>
+            <div class="grid gap-4 sm:grid-cols-2">
+              <sd-field label="Nombre" for="first-name" [required]="true" [error]="err('first_name')">
+                <input sdInput sdPersonName id="first-name" formControlName="first_name" maxlength="60" placeholder="Ej. Ana" />
+              </sd-field>
+              <sd-field label="Apellido" for="last-name" [required]="true" [error]="err('last_name')">
+                <input sdInput sdPersonName id="last-name" formControlName="last_name" maxlength="60" placeholder="Ej. Torres" />
+              </sd-field>
+            </div>
+            <sd-field label="Correo" for="email" [required]="true" [error]="err('email')" hint="Con este correo entrará a Sonder.">
+              <input sdInput id="email" type="email" formControlName="email" autocomplete="off" maxlength="160" placeholder="persona@tuempresa.com" />
+            </sd-field>
+            <sd-field label="Departamento" for="department" [optional]="true" [error]="err('department_id')">
+              <sd-select inputId="department" formControlName="department_id" [options]="departmentOptions()" placeholder="Sin departamento" />
+            </sd-field>
+          </section>
+
+          <fieldset aria-labelledby="inv-roles" class="space-y-3">
+            <legend id="inv-roles" class="text-sm font-semibold text-navy-900">2. ¿Qué podrá hacer? <span class="text-danger-600" aria-hidden="true">*</span></legend>
+            <p class="text-xs text-slate-500">Puedes elegir más de un rol.</p>
+            <div class="space-y-2">
+              @for (r of assignable; track r) {
+                <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 p-3.5 transition-colors hover:border-slate-300 hover:bg-slate-50 has-checked:border-primary-600 has-checked:bg-primary-50/60 has-checked:ring-1 has-checked:ring-primary-600">
+                  <input type="checkbox" class="mt-0.5" [checked]="selectedRoles().includes(r)" (change)="toggleRole(r)" />
+                  <span>
+                    <span class="block text-sm font-medium text-navy-900">{{ roleLabel(r) }}</span>
+                    <span class="block text-xs text-slate-500">{{ roleHint[r] }}</span>
+                  </span>
+                </label>
+              }
+            </div>
+            @if (err('roles')) { <p class="text-sm text-danger-600" role="alert">{{ err('roles') }}</p> }
+          </fieldset>
         </div>
-        <sd-field label="Correo" for="email" [required]="true" [error]="err('email')">
-          <input sdInput id="email" type="email" formControlName="email" autocomplete="off" maxlength="160" />
-        </sd-field>
-        <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 p-3.5 text-sm hover:bg-slate-50 has-checked:border-primary-600 has-checked:bg-primary-50/60">
-          <input type="checkbox" class="mt-0.5" [checked]="deliver()" (change)="deliver.set($any($event.target).checked)" />
-          <span><span class="block font-medium text-navy-900">Entregar la contraseña yo mismo</span><span class="block text-xs text-slate-500">No envía correo. Verás una contraseña temporal para dársela por tu medio.</span></span>
-        </label>
-        <sd-field label="Departamento" for="department" [error]="err('department_id')">
-          <sd-select inputId="department" formControlName="department_id" [options]="departmentOptions()" placeholder="Sin departamento" />
-        </sd-field>
-        <fieldset>
-          <legend class="mb-1.5 text-sm font-medium text-slate-800">Roles <span class="text-danger-600" aria-hidden="true">*</span></legend>
-          <div class="space-y-2">
-            @for (r of assignable; track r) {
-              <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 p-3.5 transition-colors hover:border-slate-300 hover:bg-slate-50 has-checked:border-primary-600 has-checked:bg-primary-50/60 has-checked:ring-1 has-checked:ring-primary-600">
-                <input type="checkbox" class="mt-0.5" [checked]="selectedRoles().includes(r)" (change)="toggleRole(r)" />
-                <span>
-                  <span class="block text-sm font-medium text-navy-900">{{ roleLabel(r) }}</span>
-                  <span class="block text-xs text-slate-500">{{ roleHint[r] }}</span>
-                </span>
-              </label>
-            }
+
+        <fieldset aria-labelledby="inv-access" class="border-t border-slate-200 pt-5">
+          <legend id="inv-access" class="mb-3 text-sm font-semibold text-navy-900">3. ¿Cómo recibirá su acceso?</legend>
+          <div class="grid gap-3 sm:grid-cols-2">
+            <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 p-3.5 transition-colors hover:bg-slate-50 has-checked:border-primary-600 has-checked:bg-primary-50/60 has-checked:ring-1 has-checked:ring-primary-600">
+              <input type="radio" name="invite-access" class="mt-0.5" [checked]="!deliver()" (change)="deliver.set(false)" />
+              <span><span class="block text-sm font-medium text-navy-900">Enviar invitación por correo</span><span class="block text-xs text-slate-500">La persona recibe un enlace para crear su contraseña.</span></span>
+            </label>
+            <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 p-3.5 transition-colors hover:bg-slate-50 has-checked:border-primary-600 has-checked:bg-primary-50/60 has-checked:ring-1 has-checked:ring-primary-600">
+              <input type="radio" name="invite-access" class="mt-0.5" [checked]="deliver()" (change)="deliver.set(true)" />
+              <span><span class="block text-sm font-medium text-navy-900">Entregar una contraseña temporal</span><span class="block text-xs text-slate-500">Sin correo. Verás la contraseña una sola vez para dársela por tu medio.</span></span>
+            </label>
           </div>
-          @if (err('roles')) { <p class="mt-1.5 text-sm text-danger-600" role="alert">{{ err('roles') }}</p> }
         </fieldset>
       </form>
       <ng-container modalActions>
