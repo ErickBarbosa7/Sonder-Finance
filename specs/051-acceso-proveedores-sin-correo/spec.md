@@ -1,6 +1,6 @@
 # 051 · Acceso de proveedores sin depender del correo
 
-**Estado:** Aprobada (2026-12-07) · **Apps:** API, Business, Suppliers · **Depende de:** 010, 023, 047
+**Estado:** Hecha (aprobada 2026-12-07) · **Apps:** API, Business, Suppliers · **Depende de:** 010, 023, 047
 
 ## Objetivo
 Sonder no debe depender del correo para dar acceso a nadie. Hoy la persona de contacto de un proveedor queda como "Invitación pendiente" con una contraseña aleatoria que nadie conoce, y solo el enlace del correo la rescata. Se extiende 047: quien invita o administra entrega una contraseña temporal por su propio medio (WhatsApp, en persona, llamada) y la persona crea la suya al entrar. El correo deja de ser necesario en cualquier paso; el envío, si existe, es opcional y su falla nunca bloquea nada.

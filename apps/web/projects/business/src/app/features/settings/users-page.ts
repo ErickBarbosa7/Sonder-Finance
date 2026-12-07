@@ -2,8 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, signal } f
 import { rxResource } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
-import { LucideEllipsis, LucidePencil, LucideRotateCw, LucideSearch, LucideUserCheck, LucideUserMinus, LucideUserPlus, LucideUsers } from '@lucide/angular';
-import { AuthStore, CompanyRole, ROLE_LABELS, SdButton, SdCard, SdEmptyState, SdField, SdInput, SdModal, SdPageHeader, SdSkeleton, SdTable, ToastService, toApiError, SdHelp, SdSelect, SelectOption, SdPersonName, joinPersonName, SdListControls, ListFilterState, parseListFilters, listFilterParams, applyListFilters } from 'ui';
+import { LucideEllipsis, LucideKeyRound, LucidePencil, LucideRotateCw, LucideSearch, LucideUserCheck, LucideUserMinus, LucideUserPlus, LucideUsers } from '@lucide/angular';
+import { AuthStore, CompanyRole, ROLE_LABELS, SdButton, SdCard, SdEmptyState, SdField, SdInput, SdModal, SdPageHeader, SdSkeleton, SdTable, ToastService, toApiError, SdHelp, SdSelect, SelectOption, SdPersonName, joinPersonName, SdListControls, SdTempPasswordModal, ListFilterState, parseListFilters, listFilterParams, applyListFilters } from 'ui';
 import { Router } from '@angular/router';
 import { CompanyUser, SettingsApi } from './settings.api';
 
@@ -17,8 +17,8 @@ const ROLE_HINT: Record<string, string> = {
 @Component({
   selector: 'app-users-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SdListControls, SdPersonName, SdSelect, SdHelp, ReactiveFormsModule, SdPageHeader, SdCard, SdButton, SdTable, SdSkeleton, SdEmptyState, SdModal, SdField, SdInput,
-    LucideUserPlus, LucideUsers, LucideSearch, LucideEllipsis, LucidePencil, LucideRotateCw, LucideUserMinus, LucideUserCheck],
+  imports: [SdTempPasswordModal, SdListControls, SdPersonName, SdSelect, SdHelp, ReactiveFormsModule, SdPageHeader, SdCard, SdButton, SdTable, SdSkeleton, SdEmptyState, SdModal, SdField, SdInput,
+    LucideUserPlus, LucideUsers, LucideSearch, LucideEllipsis, LucideKeyRound, LucidePencil, LucideRotateCw, LucideUserMinus, LucideUserCheck],
   host: {
     '(document:click)': 'closeMenuOutside($event)',
     '(document:keydown.escape)': 'menu.set(null)',
@@ -89,12 +89,12 @@ const ROLE_HINT: Record<string, string> = {
                     <div class="flex items-center justify-end gap-1.5">
                       @if (u.pending) {
                         <button sdButton variant="secondary" size="sm" (click)="openPassword(u)">Asignar contraseña</button>
+                      }
+                      @if (u.id !== auth.user()?.id) {
                         <button type="button" data-row-menu aria-haspopup="menu" [attr.aria-expanded]="menu()?.user?.id === u.id" [attr.aria-label]="'Más acciones para ' + u.name" (click)="toggleMenu($event, u)"
                           class="grid size-8 place-items-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40">
                           <svg lucideEllipsis size="18" aria-hidden="true"></svg>
                         </button>
-                      } @else if (u.id !== auth.user()?.id) {
-                        <button sdButton variant="ghost" size="sm" (click)="toggleActive(u)">{{ u.is_active ? 'Desactivar' : 'Activar' }}</button>
                       }
                     </div>
                   </td>
@@ -108,12 +108,18 @@ const ROLE_HINT: Record<string, string> = {
 
     @if (menu(); as m) {
       <div data-row-menu role="menu" class="fixed z-40 w-56 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg" [style.top.px]="m.top" [style.right.px]="m.right">
-        <button type="button" role="menuitem" [disabled]="resending() === m.user.id" (click)="menu.set(null); resend(m.user)" class="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-slate-50 focus-visible:bg-slate-50 focus-visible:outline-none disabled:opacity-60">
-          <svg lucideRotateCw size="15" aria-hidden="true"></svg> Reenviar invitación
-        </button>
-        <button type="button" role="menuitem" (click)="menu.set(null); openEmail(m.user)" class="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-slate-50 focus-visible:bg-slate-50 focus-visible:outline-none">
-          <svg lucidePencil size="15" aria-hidden="true"></svg> Corregir correo
-        </button>
+        @if (m.user.pending) {
+          <button type="button" role="menuitem" [disabled]="resending() === m.user.id" (click)="menu.set(null); resend(m.user)" class="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-slate-50 focus-visible:bg-slate-50 focus-visible:outline-none disabled:opacity-60">
+            <svg lucideRotateCw size="15" aria-hidden="true"></svg> Reenviar invitación
+          </button>
+          <button type="button" role="menuitem" (click)="menu.set(null); openEmail(m.user)" class="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-slate-50 focus-visible:bg-slate-50 focus-visible:outline-none">
+            <svg lucidePencil size="15" aria-hidden="true"></svg> Corregir correo
+          </button>
+        } @else {
+          <button type="button" role="menuitem" (click)="menu.set(null); openPassword(m.user)" class="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-slate-50 focus-visible:bg-slate-50 focus-visible:outline-none">
+            <svg lucideKeyRound size="15" aria-hidden="true"></svg> Restablecer contraseña
+          </button>
+        }
         <div class="my-1.5 h-px bg-slate-100" role="separator"></div>
         <button type="button" role="menuitem" (click)="menu.set(null); toggleActive(m.user)"
           class="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium hover:bg-slate-50 focus-visible:outline-none" [class]="m.user.is_active ? 'text-danger-600 hover:bg-danger-50' : 'text-slate-700'">
@@ -122,29 +128,8 @@ const ROLE_HINT: Record<string, string> = {
       </div>
     }
 
-    <sd-modal title="Asignar contraseña" [description]="passwordTarget() ? 'Para ' + passwordTarget()!.name + '. Tendrá que cambiarla al entrar.' : ''" [open]="!!passwordTarget()" (openChange)="!$event && closePassword()">
-      @if (issued(); as pwd) {
-        <div class="space-y-3" role="status">
-          <p class="text-sm text-slate-700">Entrégale esta contraseña por un medio seguro. <strong>Solo se muestra ahora.</strong></p>
-          <div class="flex items-center gap-2 rounded-lg bg-slate-50 px-4 py-3">
-            <code class="min-w-0 flex-1 select-all break-all font-mono text-base text-navy-900">{{ pwd }}</code>
-            <button sdButton variant="secondary" size="sm" type="button" (click)="copy(pwd)">Copiar</button>
-          </div>
-        </div>
-      } @else {
-        <sd-field label="Contraseña (opcional)" for="assign-pwd" [error]="err('password')" hint="Déjala vacía para generar una segura. Mínimo 8 caracteres, con letras y números.">
-          <input sdInput id="assign-pwd" type="text" autocomplete="off" maxlength="72" [value]="typedPassword()" (input)="typedPassword.set($any($event.target).value)" />
-        </sd-field>
-      }
-      <ng-container modalActions>
-        @if (issued()) {
-          <button sdButton type="button" (click)="closePassword()">Listo</button>
-        } @else {
-          <button sdButton variant="secondary" type="button" (click)="closePassword()">Cancelar</button>
-          <button sdButton type="button" [loading]="saving()" (click)="assign()">Asignar contraseña</button>
-        }
-      </ng-container>
-    </sd-modal>
+    <sd-temp-password-modal [open]="passwordOpen()" (openChange)="onPasswordOpen($event)" [name]="passwordTarget()?.name ?? ''" [reset]="passwordTarget()?.pending === false"
+      [saving]="saving()" [error]="err('password')" [issued]="issued()" (confirm)="assign($event)" />
 
     <sd-modal title="Corregir correo" [description]="emailTarget() ? 'Para ' + emailTarget()!.name + '. Aún no activa su cuenta.' : ''" [open]="!!emailTarget()" (openChange)="!$event && emailTarget.set(null)">
       <sd-field label="Correo" for="fix-email" [required]="true" [error]="err('email')">
@@ -156,7 +141,7 @@ const ROLE_HINT: Record<string, string> = {
       </ng-container>
     </sd-modal>
 
-    <sd-modal title="Invitar usuario" description="Recibirá un correo para crear su contraseña." [(open)]="inviteOpen">
+    <sd-modal title="Invitar usuario" [description]="deliver() ? 'Verás una contraseña temporal para entregársela.' : 'Recibirá un correo para crear su contraseña.'" [(open)]="inviteOpen">
       <form id="invite-form" [formGroup]="form" (ngSubmit)="invite()" class="space-y-4" novalidate>
         <div class="grid gap-4 sm:grid-cols-2">
           <sd-field label="Nombre" for="first-name" [required]="true" [error]="err('first_name')">
@@ -169,6 +154,10 @@ const ROLE_HINT: Record<string, string> = {
         <sd-field label="Correo" for="email" [required]="true" [error]="err('email')">
           <input sdInput id="email" type="email" formControlName="email" autocomplete="off" maxlength="160" />
         </sd-field>
+        <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 p-3.5 text-sm hover:bg-slate-50 has-checked:border-primary-600 has-checked:bg-primary-50/60">
+          <input type="checkbox" class="mt-0.5" [checked]="deliver()" (change)="deliver.set($any($event.target).checked)" />
+          <span><span class="block font-medium text-navy-900">Entregar la contraseña yo mismo</span><span class="block text-xs text-slate-500">No envía correo. Verás una contraseña temporal para dársela por tu medio.</span></span>
+        </label>
         <sd-field label="Departamento" for="department" [error]="err('department_id')">
           <sd-select inputId="department" formControlName="department_id" [options]="departmentOptions()" placeholder="Sin departamento" />
         </sd-field>
@@ -190,7 +179,7 @@ const ROLE_HINT: Record<string, string> = {
       </form>
       <ng-container modalActions>
         <button sdButton variant="secondary" type="button" (click)="inviteOpen.set(false)">Cancelar</button>
-        <button sdButton type="submit" form="invite-form" [loading]="saving()">Enviar invitación</button>
+        <button sdButton type="submit" form="invite-form" [loading]="saving()">{{ deliver() ? 'Crear usuario' : 'Enviar invitación' }}</button>
       </ng-container>
     </sd-modal>
   `,
@@ -223,6 +212,7 @@ export class UsersPage {
   protected readonly assignable = ASSIGNABLE;
   protected readonly roleHint = ROLE_HINT;
   protected readonly inviteOpen = signal(false);
+  protected readonly deliver = signal(false);
   protected readonly saving = signal(false);
   protected readonly selectedRoles = signal<CompanyRole[]>(['requester']);
   protected readonly errors = signal<Record<string, string>>({});
@@ -240,6 +230,7 @@ export class UsersPage {
   protected openInvite() {
     this.form.reset({ first_name: '', last_name: '', email: '', department_id: null });
     this.selectedRoles.set(['requester']);
+    this.deliver.set(false);
     this.errors.set({});
     this.inviteOpen.set(true);
   }
@@ -260,10 +251,17 @@ export class UsersPage {
 
     this.saving.set(true);
     try {
-      await firstValueFrom(this.api.inviteUser({ name: joinPersonName(v.first_name ?? '', v.last_name ?? ''), email: v.email!, department_id: v.department_id ?? null, roles: this.selectedRoles() }));
+      const name = joinPersonName(v.first_name ?? '', v.last_name ?? '');
+      const res = await firstValueFrom(this.api.inviteUser({ name, email: v.email!, department_id: v.department_id ?? null, roles: this.selectedRoles(), deliver_password: this.deliver() }));
       this.inviteOpen.set(false);
-      this.toast.success(`Invitación enviada a ${v.email}.`);
       this.users.reload();
+      if (res.password) { // spec 051 · CA-11: sin correo, se entrega la contraseña temporal
+        this.passwordTarget.set(res.data);
+        this.issued.set(res.password);
+        this.passwordOpen.set(true);
+      } else {
+        this.toast.success(`Invitación enviada a ${v.email}.`);
+      }
     } catch (e) {
       const err = toApiError(e);
       const fields = { ...err.fields };
@@ -277,7 +275,7 @@ export class UsersPage {
 
   /** Spec 047 · CA-2, CA-4: el admin da acceso sin depender del correo. */
   protected readonly passwordTarget = signal<CompanyUser | null>(null);
-  protected readonly typedPassword = signal('');
+  protected readonly passwordOpen = signal(false);
   protected readonly issued = signal<string | null>(null);
   protected readonly emailTarget = signal<CompanyUser | null>(null);
   protected readonly newEmail = signal('');
@@ -299,42 +297,34 @@ export class UsersPage {
 
   protected openPassword(u: CompanyUser) {
     this.errors.set({});
-    this.typedPassword.set('');
     this.issued.set(null);
     this.passwordTarget.set(u);
+    this.passwordOpen.set(true);
   }
 
-  protected closePassword() {
-    this.passwordTarget.set(null);
-    this.issued.set(null);
-    this.typedPassword.set('');
-    this.users.reload();
+  protected onPasswordOpen(open: boolean) {
+    this.passwordOpen.set(open);
+    if (!open) {
+      this.passwordTarget.set(null);
+      this.issued.set(null);
+      this.users.reload();
+    }
   }
 
-  protected async assign() {
+  protected async assign(typed: string | null) {
     const u = this.passwordTarget();
     if (!u) return;
     this.saving.set(true);
     try {
-      const typed = this.typedPassword().trim();
-      const res = await firstValueFrom(this.api.assignPassword(u.id, typed || null));
+      const res = await firstValueFrom(this.api.assignPassword(u.id, typed));
       if (res.password) this.issued.set(res.password);
-      else { this.toast.success(`${u.name} ya puede entrar con la contraseña que escribiste.`); this.closePassword(); }
+      else { this.toast.success(`${u.name} ya puede entrar con la contraseña que escribiste.`); this.onPasswordOpen(false); }
     } catch (e) {
       const err = toApiError(e);
       this.errors.set(err.fields);
       if (!Object.keys(err.fields).length) this.toast.error(err.message);
     } finally {
       this.saving.set(false);
-    }
-  }
-
-  protected async copy(text: string) {
-    try {
-      await navigator.clipboard.writeText(text);
-      this.toast.success('Contraseña copiada.');
-    } catch {
-      this.toast.error('No pudimos copiarla. Selecciónala y cópiala a mano.');
     }
   }
 

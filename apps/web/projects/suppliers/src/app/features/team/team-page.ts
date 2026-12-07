@@ -4,14 +4,14 @@ import { HttpClient } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { LucideUserPlus, LucideUsers } from '@lucide/angular';
-import { API_URL, SdButton, SdCard, SdEmptyState, SdField, SdInput, SdModal, SdPageHeader, SdSkeleton, ToastService, toApiError, SdPersonName, SdPhone, personNameValidator, phoneValidator, MESSAGES, joinPersonName } from 'ui';
+import { API_URL, SdButton, SdCard, SdEmptyState, SdField, SdInput, SdModal, SdPageHeader, SdSkeleton, ToastService, toApiError, SdPersonName, SdPhone, SdTempPasswordModal, personNameValidator, phoneValidator, MESSAGES, joinPersonName } from 'ui';
 import { STATE_LABEL, TeamMember, initials, memberActions, memberState } from './team';
 
 /** Spec 023 · CA-1, CA-3: equipo del proveedor. Todas las personas ven lo mismo; aquí se invita y se desactiva. */
 @Component({
   selector: 'app-team-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SdPersonName, SdPhone, ReactiveFormsModule, SdPageHeader, SdCard, SdButton, SdSkeleton, SdEmptyState, SdModal, SdField, SdInput, LucideUserPlus, LucideUsers],
+  imports: [SdTempPasswordModal, SdPersonName, SdPhone, ReactiveFormsModule, SdPageHeader, SdCard, SdButton, SdSkeleton, SdEmptyState, SdModal, SdField, SdInput, LucideUserPlus, LucideUsers],
   template: `
     <sd-page-header title="Equipo" description="Las personas que usan la cuenta de tu empresa. Todas ven las mismas solicitudes, cotizaciones y órdenes.">
       <button sdButton (click)="openInvite()"><svg lucideUserPlus size="16" aria-hidden="true"></svg> Invitar persona</button>
@@ -36,6 +36,7 @@ import { STATE_LABEL, TeamMember, initials, memberActions, memberState } from '.
             </div>
             <span [class]="'rounded-full px-2.5 py-1 text-xs font-medium ring-1 ring-inset ' + st.cls">{{ st.label }}</span>
             <div class="flex items-center gap-2">
+              @if (!m.is_me) { <button sdButton [variant]="m.pending ? 'primary' : 'secondary'" size="sm" type="button" (click)="openPassword(m)">{{ m.pending ? 'Asignar contraseña' : 'Restablecer contraseña' }}</button> }
               @if (a.canResend) { <button sdButton variant="secondary" size="sm" type="button" [loading]="busy() === m.id" (click)="resend(m)">Reenviar invitación</button> }
               @if (a.canDeactivate) { <button sdButton variant="secondary" size="sm" type="button" (click)="confirm.set(m)">Desactivar</button> }
               @else if (m.is_active) { <button sdButton variant="secondary" size="sm" type="button" [disabled]="true" [title]="a.why ?? ''">Desactivar</button> }
@@ -47,7 +48,7 @@ import { STATE_LABEL, TeamMember, initials, memberActions, memberState } from '.
       <p class="mt-3 text-sm text-slate-500">Una persona desactivada no puede entrar, pero lo que hizo se conserva con su nombre.</p>
     }
 
-    <sd-modal title="Invitar persona" description="Le enviaremos un correo para que cree su contraseña. Entrará a la misma cuenta de tu empresa." [(open)]="inviteOpen">
+    <sd-modal title="Invitar persona" [description]="deliver() ? 'Verás una contraseña temporal para entregársela. Entrará a la misma cuenta de tu empresa.' : 'Le enviaremos un correo para que cree su contraseña. Entrará a la misma cuenta de tu empresa.'" [(open)]="inviteOpen">
       <form [formGroup]="form" (ngSubmit)="invite()" class="space-y-4" novalidate id="invite-form">
         <div class="grid gap-4 sm:grid-cols-2">
           <sd-field label="Nombre" for="m-first-name" [required]="true" [error]="err('first_name')">
@@ -61,12 +62,19 @@ import { STATE_LABEL, TeamMember, initials, memberActions, memberState } from '.
           <input sdInput id="m-email" type="email" formControlName="email" autocomplete="off" maxlength="160" placeholder="persona@tuempresa.com" />
         </sd-field>
         <sd-field label="Teléfono" for="m-phone" hint="Opcional. 10 dígitos." [error]="err('phone')"><input sdInput sdPhone id="m-phone" type="tel" formControlName="phone" autocomplete="off" /></sd-field>
+        <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 p-3.5 text-sm hover:bg-slate-50 has-checked:border-primary-600 has-checked:bg-primary-50/60">
+          <input type="checkbox" class="mt-0.5" [checked]="deliver()" (change)="deliver.set($any($event.target).checked)" />
+          <span><span class="block font-medium text-navy-900">Entregar la contraseña yo mismo</span><span class="block text-xs text-slate-500">No envía correo. Verás una contraseña temporal para dársela por tu medio.</span></span>
+        </label>
       </form>
       <ng-container modalActions>
         <button sdButton variant="secondary" type="button" (click)="inviteOpen.set(false)">Cancelar</button>
-        <button sdButton type="submit" form="invite-form" [loading]="saving()">Enviar invitación</button>
+        <button sdButton type="submit" form="invite-form" [loading]="saving()">{{ deliver() ? 'Agregar persona' : 'Enviar invitación' }}</button>
       </ng-container>
     </sd-modal>
+
+    <sd-temp-password-modal [open]="passwordOpen()" (openChange)="onPasswordOpen($event)" [name]="passwordTarget()?.name ?? ''" [reset]="passwordTarget()?.pending === false"
+      [saving]="saving()" [error]="errors()['password'] ?? null" [issued]="issued()" (confirm)="assignPassword($event)" />
 
     <sd-modal [title]="'¿Desactivar a ' + (confirm()?.name ?? '') + '?'" description="Dejará de poder entrar y de recibir avisos. Lo que hizo se conserva. Puedes volver a activarla cuando quieras."
       [open]="!!confirm()" (openChange)="!$event && confirm.set(null)">
@@ -88,6 +96,11 @@ export class TeamPage {
   protected readonly actions = (m: TeamMember) => memberActions(m, this.members());
 
   protected readonly inviteOpen = signal(false);
+  protected readonly deliver = signal(false);
+  /** Spec 051: acceso sin correo. */
+  protected readonly passwordOpen = signal(false);
+  protected readonly passwordTarget = signal<TeamMember | null>(null);
+  protected readonly issued = signal<string | null>(null);
   protected readonly confirm = signal<TeamMember | null>(null);
   protected readonly saving = signal(false);
   protected readonly busy = signal<number | null>(null);
@@ -110,7 +123,7 @@ export class TeamPage {
     return null;
   }
 
-  protected openInvite() { this.form.reset(); this.errors.set({}); this.submitted.set(false); this.inviteOpen.set(true); }
+  protected openInvite() { this.form.reset(); this.deliver.set(false); this.errors.set({}); this.submitted.set(false); this.inviteOpen.set(true); }
 
   protected async invite() {
     this.submitted.set(true);
@@ -119,10 +132,16 @@ export class TeamPage {
     this.saving.set(true);
     try {
       const v = this.form.getRawValue();
-      const res = await firstValueFrom(this.http.post<{ message: string }>(`${this.base}/supplier/team`, { name: joinPersonName(v.first_name, v.last_name), email: v.email.trim(), phone: v.phone.trim() || null }));
-      this.toast.success(res.message);
+      const res = await firstValueFrom(this.http.post<{ data: TeamMember; message: string; password: string | null }>(`${this.base}/supplier/team`, { name: joinPersonName(v.first_name, v.last_name), email: v.email.trim(), phone: v.phone.trim() || null, deliver_password: this.deliver() }));
       this.inviteOpen.set(false);
       this.team.reload();
+      if (res.password) { // CA-11: sin correo, se entrega la contraseña temporal
+        this.passwordTarget.set(res.data);
+        this.issued.set(res.password);
+        this.passwordOpen.set(true);
+      } else {
+        this.toast.success(res.message);
+      }
     } catch (e) {
       const err = toApiError(e);
       const fields = { ...err.fields };
@@ -158,6 +177,40 @@ export class TeamPage {
       this.toast.error(toApiError(e).message);
     } finally {
       this.busy.set(null);
+    }
+  }
+
+  protected openPassword(m: TeamMember) {
+    this.errors.set({});
+    this.issued.set(null);
+    this.passwordTarget.set(m);
+    this.passwordOpen.set(true);
+  }
+
+  protected onPasswordOpen(open: boolean) {
+    this.passwordOpen.set(open);
+    if (!open) {
+      this.passwordTarget.set(null);
+      this.issued.set(null);
+      this.team.reload();
+    }
+  }
+
+  /** Spec 051 · CA-3, CA-13: asigna o restablece la contraseña de alguien del equipo. */
+  protected async assignPassword(typed: string | null) {
+    const m = this.passwordTarget();
+    if (!m) return;
+    this.saving.set(true);
+    try {
+      const res = await firstValueFrom(this.http.post<{ password: string | null }>(`${this.base}/supplier/team/${m.id}/password`, typed ? { password: typed } : {}));
+      if (res.password) this.issued.set(res.password);
+      else { this.toast.success(`${m.name} ya puede entrar con la contraseña que escribiste.`); this.onPasswordOpen(false); }
+    } catch (e) {
+      const err = toApiError(e);
+      this.errors.set(err.fields);
+      if (!Object.keys(err.fields).length) this.toast.error(err.message);
+    } finally {
+      this.saving.set(false);
     }
   }
 }

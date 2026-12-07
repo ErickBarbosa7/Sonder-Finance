@@ -11,7 +11,7 @@ import { SuppliersApi } from './suppliers.api';
   imports: [SdRfc, SdPersonName, SdPhone, ReactiveFormsModule, SdModal, SdField, SdInput, SdButton, SdCategoryPicker],
   template: `
     <sd-modal size="lg" [title]="editing() ? 'Editar proveedor' : 'Nuevo proveedor'"
-      [description]="editing() ? 'Si cambias el correo, le enviamos el acceso a la nueva dirección.' : 'Registra sus datos. Si tendrá acceso, creamos su cuenta y le llega un correo para entrar.'" [(open)]="open">
+      [description]="editing() ? 'Si cambias el correo, le enviamos el acceso a la nueva dirección.' : deliver() ? 'Registra sus datos. Creamos su cuenta y verás una contraseña temporal para entregársela.' : 'Registra sus datos. Si tendrá acceso, creamos su cuenta y le llega un correo para entrar.'" [(open)]="open">
       <form id="onboard-form" [formGroup]="form" (ngSubmit)="save()" class="space-y-6" novalidate>
         @if (!editing()) {
           <fieldset data-testid="access-choice">
@@ -33,6 +33,13 @@ import { SuppliersApi } from './suppliers.api';
               </label>
             </div>
           </fieldset>
+        }
+
+        @if (!editing() && !noAccess()) {
+          <label class="flex cursor-pointer items-start gap-3 rounded-lg border border-slate-200 p-3.5 text-sm hover:bg-slate-50 has-checked:border-primary-600 has-checked:bg-primary-50/60">
+            <input type="checkbox" class="mt-0.5" [checked]="deliver()" (change)="deliver.set($any($event.target).checked)" />
+            <span><span class="block font-medium text-navy-900">Entregar la contraseña yo mismo</span><span class="block text-xs text-slate-500">No envía correo. Verás una contraseña temporal para dársela por tu medio.</span></span>
+          </label>
         }
 
         <section aria-labelledby="sec-company">
@@ -89,6 +96,8 @@ export class OnboardSupplierModal {
   readonly open = model(false);
   readonly categories = input<Category[]>([]);
   readonly saved = output<SupplierProfile>();
+  /** Spec 051 · CA-11: alta sin correo; trae la contraseña temporal para mostrarla una vez. */
+  readonly delivered = output<{ supplier: SupplierProfile; password: string }>();
 
   private readonly api = inject(SuppliersApi);
   private readonly toast = inject(ToastService);
@@ -108,6 +117,7 @@ export class OnboardSupplierModal {
 
   protected readonly editing = signal<SupplierProfile | null>(null);
   protected readonly noAccess = signal(false);
+  protected readonly deliver = signal(false);
   /** Proveedor sin portal: contacto opcional (spec 043 · CA-3). */
   protected readonly offline = computed(() => this.noAccess() || this.editing()?.has_portal === false);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -115,6 +125,7 @@ export class OnboardSupplierModal {
   reset() {
     this.editing.set(null);
     this.noAccess.set(false);
+    this.deliver.set(false);
     this.form.reset();
     this.selected.set([]);
     this.errors.set({});
@@ -157,13 +168,15 @@ export class OnboardSupplierModal {
       const { contact_first_name, contact_last_name, ...rest } = v;
       const body = {
         ...rest, rfc: v.rfc.toUpperCase(), phone: v.phone || null, city: v.city || null, categories: this.selected(),
-        email: v.email || null, contact_name: joinPersonName(contact_first_name, contact_last_name) || null, no_access: this.noAccess(),
+        email: v.email || null, contact_name: joinPersonName(contact_first_name, contact_last_name) || null, no_access: this.noAccess(), deliver_password: !this.editing() && !this.noAccess() && this.deliver(),
       };
       const current = this.editing();
       const res = await firstValueFrom(current ? this.api.update(current.id, body) : this.api.onboard(body));
       this.open.set(false);
-      this.toast.success(res.message);
       this.saved.emit(res.data);
+      const password = (res as { password?: string | null }).password ?? null;
+      if (password) this.delivered.emit({ supplier: res.data, password });
+      else this.toast.success(res.message);
     } catch (e) {
       const err = toApiError(e);
       const fields = { ...err.fields };

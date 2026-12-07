@@ -16,7 +16,7 @@ El correo de invitación no siempre llega (spam, error de dedo, caída del prove
 **CA-3** Dado una contraseña temporal asignada, Cuando la persona inicia sesión, Entonces antes de usar la app debe crear su propia contraseña; no puede omitir el paso.
 **CA-4** Dado que la contraseña temporal se muestra al admin, Entonces se muestra una sola vez y no se guarda en texto plano ni en logs; solo se guarda su hash.
 **CA-5** Dado una contraseña asignada por el admin, Entonces cualquier token o enlace de invitación anterior deja de servir y las sesiones previas de esa persona se cierran.
-**CA-6** Dado una persona que ya activó su cuenta por su cuenta, Cuando el admin intenta asignarle contraseña, Entonces 409 "Esta persona ya tiene acceso." (para eso existe "Olvidé mi contraseña").
+**CA-6** Dado una persona que ya activó su cuenta por su cuenta, Cuando el admin intenta asignarle contraseña, Entonces 409 "Esta persona ya tiene acceso." (para eso existe "Olvidé mi contraseña"). *Ajustado por spec 051 · CA-13: el admin puede restablecerla dentro de su empresa.*
 **CA-7** Dado una persona pendiente, Cuando el admin pulsa "Reenviar invitación", Entonces se envía el correo `InvitedToCompany` con token nuevo y aparece "Reenviamos la invitación a {correo}."; un segundo reenvío dentro de 1 minuto da 429.
 **CA-8** Dado una persona pendiente, Cuando el admin corrige su correo, Entonces se guarda; si el correo ya pertenece a otra cuenta, 422 "Este correo ya tiene una cuenta en Sonder."
 **CA-9** Dado un usuario que no es admin, Entonces no ve estas acciones y la API responde 403; dado una persona de otra empresa, 404.

@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authGuard, landingRedirect, passwordChangeGuard } from 'ui';
+import { SdChangePasswordPage, authGuard, landingRedirect, passwordChangeGuard } from 'ui';
 import { roleGuard } from './core/access';
 import { SdNotificationsPage } from 'ui';
 
@@ -10,7 +10,7 @@ export const routes: Routes = [
   { path: 'recuperar', canActivate: [landingRedirect('business', 'recuperar')], children: [] },
   { path: 'restablecer', canActivate: [landingRedirect('business', 'restablecer')], children: [] },
   // Spec 047 · CA-3: pantalla fuera del layout para quien entró con contraseña temporal.
-  { path: 'cambiar-contrasena', title: 'Crea tu contraseña · Sonder', canActivate: [authGuard, passwordChangeGuard], loadComponent: () => import('./core/change-password-page').then((m) => m.ChangePasswordPage) },
+  { path: 'cambiar-contrasena', title: 'Crea tu contraseña · Sonder', canActivate: [authGuard, passwordChangeGuard], component: SdChangePasswordPage },
   {
     path: '',
     canActivate: [authGuard, passwordChangeGuard],

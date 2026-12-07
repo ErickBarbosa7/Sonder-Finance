@@ -76,9 +76,12 @@ const LINK: Record<string, { label: string; cls: string }> = {
         <span [class]="'rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset ' + l.cls">{{ l.label }}</span>
       } @else { <span></span> }
       @if (canInvite() && s.pending_activation && s.onboarded_by_us) {
-        <button sdButton size="sm" variant="secondary" [loading]="busy()" (click)="resend.emit(s)">
-          <svg lucideRotateCw size="14" aria-hidden="true"></svg> Reenviar invitación
-        </button>
+        <div class="flex flex-wrap justify-end gap-1.5">
+          <button sdButton size="sm" variant="secondary" (click)="assignPassword.emit(s)">Asignar contraseña</button>
+          <button sdButton size="sm" variant="ghost" [loading]="busy()" (click)="resend.emit(s)">
+            <svg lucideRotateCw size="14" aria-hidden="true"></svg> Reenviar
+          </button>
+        </div>
       } @else if (canInvite() && s.link?.status === 'removed') {
         <button sdButton size="sm" variant="secondary" [loading]="busy()" (click)="invite.emit(s)">Agregar de nuevo</button>
       } @else if (canInvite() && (!s.link || s.link.status === 'rejected')) {
@@ -95,6 +98,8 @@ export class SupplierCard {
   readonly busy = input(false);
   readonly invite = output<SupplierProfile>();
   readonly resend = output<SupplierProfile>();
+  /** Spec 051: dar acceso al contacto pendiente sin correo. */
+  readonly assignPassword = output<SupplierProfile>();
   readonly edit = output<SupplierProfile>();
   readonly remove = output<SupplierProfile>();
   protected readonly menu = signal(false);
