@@ -65,6 +65,13 @@ export function supplierRfqState(r: Pick<SupplierRfq, 'status' | 'accepting_quot
   return { label: 'Por cotizar', tone: 'action' };
 }
 
+/** Spec 060: qué decir cuando la solicitud se abre sin cotización tuya y ya no se puede cotizar. */
+export function noQuoteMessage(r: Pick<SupplierRfq, 'invite_status' | 'status'>, company: string): string {
+  if (r.invite_status === 'declined') return `Declinaste cotizar esta solicitud. ${company} ya fue avisada.`;
+  if (r.status === 'cancelled') return `${company} canceló esta solicitud. Ya no necesitas cotizar.`;
+  return `Esta solicitud cerró sin que enviaras una cotización.`;
+}
+
 export const STATE_CLASS: Record<string, string> = {
   action: 'bg-warning-50 text-warning-800 ring-warning-500/40',
   waiting: 'bg-primary-50 text-primary-700 ring-primary-500/30',
