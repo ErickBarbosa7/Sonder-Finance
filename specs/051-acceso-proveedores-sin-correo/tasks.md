@@ -1,0 +1,12 @@
+# Tareas 051
+Rama: `feat/051-supplier-access-without-email`
+- [ ] Extraer la asignación de contraseña de 047 a una pieza compartida (sin cambiar su comportamiento)
+- [ ] Endpoint de empresa `POST /suppliers/{supplier}/password` + pruebas
+- [ ] Endpoint de equipo `POST /supplier/team/{user}/password` + pruebas
+- [ ] Bloqueo por `must_change_password` en rutas del portal de proveedores
+- [ ] Business: botón y modal en la tarjeta de proveedor pendiente
+- [ ] Suppliers: botón y modal en Equipo
+- [ ] Suppliers: pantalla "Crea tu contraseña" + guard
+- [ ] Pruebas web (modal, guard)
+- [ ] Actualizar `docs/03-api.md` y marcar 010 · RN-4 como ajustada
+- [ ] Lint y pruebas pasan; spec a `Hecha`
