@@ -3,7 +3,7 @@
 **Estado:** Borrador · **Apps:** API, Business, Suppliers · **Depende de:** 010, 023, 047
 
 ## Objetivo
-El correo de invitación a un proveedor no siempre llega (el proveedor de correo falla, el correo está mal escrito, cae en spam). Hoy la persona de contacto del proveedor queda como "Invitación pendiente" con una contraseña aleatoria que nadie conoce, y la empresa no puede darle acceso. Se extiende 047: quien invitó asigna una contraseña temporal y se la entrega por su propio medio; el correo queda como opción.
+Sonder no debe depender del correo para dar acceso a nadie. Hoy la persona de contacto de un proveedor queda como "Invitación pendiente" con una contraseña aleatoria que nadie conoce, y solo el enlace del correo la rescata. Se extiende 047: quien invita o administra entrega una contraseña temporal por su propio medio (WhatsApp, en persona, llamada) y la persona crea la suya al entrar. El correo deja de ser necesario en cualquier paso; el envío, si existe, es opcional y su falla nunca bloquea nada.
 
 ## Historias de usuario
 - Como comprador o admin de una empresa, quiero asignar una contraseña temporal al contacto de un proveedor que registré, para que entre aunque no le llegue el correo.
@@ -17,10 +17,13 @@ El correo de invitación a un proveedor no siempre llega (el proveedor de correo
 **CA-4** Dado una contraseña temporal asignada, Cuando la persona inicia sesión en Suppliers, Entonces antes de usar el portal debe crear su propia contraseña; no puede omitir el paso (mismo mecanismo `must_change_password` de 047).
 **CA-5** Dado que la contraseña se muestra a quien la asigna, Entonces se muestra una sola vez y no se guarda en texto plano ni en logs; solo se guarda su hash.
 **CA-6** Dado una contraseña asignada, Entonces cualquier token de invitación anterior deja de servir y las sesiones previas de esa persona se cierran.
-**CA-7** Dado una persona que ya activó su cuenta, Cuando intento asignarle contraseña, Entonces 409 "Esta persona ya tiene acceso." (para eso existe "Olvidé mi contraseña").
+**CA-7** Dado una persona que ya activó su cuenta, Cuando uso "Asignar contraseña", Entonces la acción se llama "Restablecer contraseña" y sigue CA-13.
 **CA-8** Dado un proveedor "Sin acceso al portal" (012), Entonces no hay contacto y la acción no aparece.
 **CA-9** Dado un proveedor que no registró mi empresa, o de otra empresa, Cuando intento la acción, Entonces 404; dado un rol sin permiso, 403.
 **CA-10** Dado que se asigna una contraseña, Entonces queda registro de quién y cuándo (sin la contraseña).
+**CA-11** Dado el alta de un proveedor (010) o la invitación de una persona (009, 023), Cuando guardo, Entonces puedo elegir "Entregar contraseña ahora": la cuenta queda activa con una contraseña temporal que veo una sola vez, y no se envía correo.
+**CA-12** Dado que el envío de correo falla o no está configurado, Cuando uso cualquiera de estas acciones, Entonces la acción se completa igual y no veo error de correo.
+**CA-13** Dado una persona que ya activó su cuenta y perdió el acceso, Cuando quien la administra elige "Restablecer contraseña", Entonces se genera una temporal que debe cambiar al entrar, y se cierran sus sesiones. Esto reemplaza 047 · CA-6 y CA-7 de esta spec para cuentas activas.
 
 ## Reglas de negocio
 - RN-1 "Pendiente" = `email_verified_at` nulo (igual que 010, 023 y 047).
@@ -29,6 +32,8 @@ El correo de invitación a un proveedor no siempre llega (el proveedor de correo
 - RN-4 Asignar contraseña marca el correo como verificado: quien la asigna responde por la identidad.
 - RN-5 Reutiliza la lógica de 047 (`ManageCompanyMember::assignPassword`); no se duplica. Se extrae a una pieza compartida si hace falta.
 - RN-6 Nada hardcodeado: política de contraseña y textos salen de las reglas existentes (031) y de configuración.
+- RN-8 "Restablecer contraseña" (CA-13) exige el mismo alcance que RN-2, no se puede aplicar a uno mismo ni a la última persona administradora de la cuenta sin dejarla con acceso, y siempre fuerza el cambio al entrar para que quien restablece no conozca la contraseña definitiva.
+- RN-9 Esto cambia 047 · CA-6 (409 en cuentas activas) y 010 · RN-4.
 - RN-7 Cambia 010 · RN-4 ("la invitación siempre va por correo"): el correo sigue existiendo, pero ya no es el único camino.
 
 ## UX
@@ -39,10 +44,10 @@ El correo de invitación a un proveedor no siempre llega (el proveedor de correo
 - Errores y éxito por toast; botones con estado de carga.
 
 ## Fuera de alcance
-- Arreglar el envío de correo (Brevo). Es un problema de configuración aparte.
+- Arreglar el envío de correo (Brevo): se resuelve aparte; esta spec no lo requiere.
 - Que quien asigna conozca la contraseña definitiva.
-- Recuperación de contraseña sin correo ("Olvidé mi contraseña" sigue necesitándolo).
+- Quitar "Olvidé mi contraseña" o el correo de invitación: se conservan como opciones.
 - Invitaciones masivas.
 
 ## Preguntas abiertas
-- ¿Un proveedor que ya activó su cuenta y perdió el acceso debería poder recibir contraseña temporal de la empresa? Por ahora no (CA-7).
+- ¿La empresa debe poder restablecer la contraseña de un proveedor que ya activó su cuenta? Esta spec dice que sí (CA-13), con cambio forzado. Es la decisión de seguridad más delicada.
