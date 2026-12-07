@@ -1,6 +1,6 @@
 # 051 · Acceso de proveedores sin depender del correo
 
-**Estado:** Borrador · **Apps:** API, Business, Suppliers · **Depende de:** 010, 023, 047
+**Estado:** Aprobada (2026-12-07) · **Apps:** API, Business, Suppliers · **Depende de:** 010, 023, 047
 
 ## Objetivo
 Sonder no debe depender del correo para dar acceso a nadie. Hoy la persona de contacto de un proveedor queda como "Invitación pendiente" con una contraseña aleatoria que nadie conoce, y solo el enlace del correo la rescata. Se extiende 047: quien invita o administra entrega una contraseña temporal por su propio medio (WhatsApp, en persona, llamada) y la persona crea la suya al entrar. El correo deja de ser necesario en cualquier paso; el envío, si existe, es opcional y su falla nunca bloquea nada.
@@ -23,7 +23,7 @@ Sonder no debe depender del correo para dar acceso a nadie. Hoy la persona de co
 **CA-10** Dado que se asigna una contraseña, Entonces queda registro de quién y cuándo (sin la contraseña).
 **CA-11** Dado el alta de un proveedor (010) o la invitación de una persona (009, 023), Cuando guardo, Entonces puedo elegir "Entregar contraseña ahora": la cuenta queda activa con una contraseña temporal que veo una sola vez, y no se envía correo.
 **CA-12** Dado que el envío de correo falla o no está configurado, Cuando uso cualquiera de estas acciones, Entonces la acción se completa igual y no veo error de correo.
-**CA-13** Dado una persona que ya activó su cuenta y perdió el acceso, Cuando quien la administra elige "Restablecer contraseña", Entonces se genera una temporal que debe cambiar al entrar, y se cierran sus sesiones. Esto reemplaza 047 · CA-6 y CA-7 de esta spec para cuentas activas.
+**CA-13** Dado una persona que ya activó su cuenta y perdió el acceso, Cuando quien administra **su mismo equipo** (admin de la empresa, o persona activa del equipo del proveedor) elige "Restablecer contraseña", Entonces se genera una temporal que debe cambiar al entrar, y se cierran sus sesiones. La empresa **no** puede restablecer a un proveedor que ya activó su cuenta (CA-9). Esto reemplaza 047 · CA-6.
 
 ## Reglas de negocio
 - RN-1 "Pendiente" = `email_verified_at` nulo (igual que 010, 023 y 047).
@@ -32,7 +32,7 @@ Sonder no debe depender del correo para dar acceso a nadie. Hoy la persona de co
 - RN-4 Asignar contraseña marca el correo como verificado: quien la asigna responde por la identidad.
 - RN-5 Reutiliza la lógica de 047 (`ManageCompanyMember::assignPassword`); no se duplica. Se extrae a una pieza compartida si hace falta.
 - RN-6 Nada hardcodeado: política de contraseña y textos salen de las reglas existentes (031) y de configuración.
-- RN-8 "Restablecer contraseña" (CA-13) exige el mismo alcance que RN-2, no se puede aplicar a uno mismo ni a la última persona administradora de la cuenta sin dejarla con acceso, y siempre fuerza el cambio al entrar para que quien restablece no conozca la contraseña definitiva.
+- RN-8 "Restablecer contraseña" (CA-13) solo dentro del mismo equipo, no se aplica a uno mismo, y siempre fuerza el cambio al entrar para que quien restablece no conozca la contraseña definitiva.
 - RN-9 Esto cambia 047 · CA-6 (409 en cuentas activas) y 010 · RN-4.
 - RN-7 Cambia 010 · RN-4 ("la invitación siempre va por correo"): el correo sigue existiendo, pero ya no es el único camino.
 
@@ -50,4 +50,4 @@ Sonder no debe depender del correo para dar acceso a nadie. Hoy la persona de co
 - Invitaciones masivas.
 
 ## Preguntas abiertas
-- ¿La empresa debe poder restablecer la contraseña de un proveedor que ya activó su cuenta? Esta spec dice que sí (CA-13), con cambio forzado. Es la decisión de seguridad más delicada.
+- Un proveedor activo sin acceso y sin otra persona en su equipo no tiene salida sin correo: se resolverá con soporte o cuando exista correo. Decidido: no se amplía (2026-12-07).
