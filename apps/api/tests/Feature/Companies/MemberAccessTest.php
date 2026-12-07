@@ -52,10 +52,15 @@ it('closes previous sessions when assigning a password (CA-5)', function () {
     expect($this->pending->tokens()->count())->toBe(0);
 });
 
-it('refuses to assign or resend for someone who already has access (CA-6)', function () {
+it('resets the password of an active member but still refuses to resend the invite (spec 051 · CA-13)', function () {
     $active = User::factory()->memberOf($this->company, ['buyer'])->create();
-    actingInCompany($this->admin, $this->company)->postJson("/api/v1/users/{$active->id}/password")->assertStatus(409);
+    actingInCompany($this->admin, $this->company)->postJson("/api/v1/users/{$active->id}/password")->assertOk()->assertJsonStructure(['password']);
+    expect($active->refresh()->must_change_password)->toBeTrue();
     actingInCompany($this->admin, $this->company)->postJson("/api/v1/users/{$active->id}/resend")->assertStatus(409);
+});
+
+it('does not let an admin reset their own password (spec 051 · RN-8)', function () {
+    actingInCompany($this->admin, $this->company)->postJson("/api/v1/users/{$this->admin->id}/password")->assertForbidden();
 });
 
 it('forces the person to change a temporary password (CA-3)', function () {

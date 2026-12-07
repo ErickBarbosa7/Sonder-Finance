@@ -18,7 +18,7 @@ use Illuminate\Validation\ValidationException;
 class OnboardSupplier
 {
     /**
-     * @param  array{no_access?: bool, contact_name: string, email?: string|null, name: string, legal_name: string, rfc: string, phone?: string|null, city?: string|null, categories: list<string>}  $data
+     * @param  array{no_access?: bool, contact_name: string, email?: string|null, name: string, legal_name: string, rfc: string, phone?: string|null, city?: string|null, categories: list<string>, deliver_password?: bool}  $data
      */
     public function handle(Company $company, User $by, array $data): Supplier
     {
@@ -60,7 +60,8 @@ class OnboardSupplier
             return [$supplier, $user];
         });
 
-        if ($user !== null) {
+        // Spec 051 · CA-11: con "entregar contraseña ahora" no se manda correo.
+        if ($user !== null && empty($data['deliver_password'])) {
             $this->sendInvite($company, $user);
         }
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Domain\Auth\Actions\AssignTemporaryPassword;
 use App\Domain\Suppliers\Actions\InviteSupplier;
 use App\Domain\Suppliers\Actions\RespondConnectionRequest;
 use App\Domain\Suppliers\Actions\ManageCompanySupplier;
@@ -19,6 +20,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
 
 /** Proveedores vistos desde una empresa (Business). */
 class CompanySupplierController extends Controller
@@ -70,19 +72,36 @@ class CompanySupplierController extends Controller
     }
 
     /** Spec 010 · CA-1: the company registers a supplier and invites it by email. */
-    public function store(OnboardSupplierRequest $request, OnboardSupplier $onboard): JsonResponse
+    public function store(OnboardSupplierRequest $request, OnboardSupplier $onboard, AssignTemporaryPassword $assign): JsonResponse
     {
         /** @var array{contact_name: string, email: string, name: string, legal_name: string, rfc: string, phone?: string|null, city?: string|null, categories: list<string>} $data */
         /** @var array{no_access?: bool, contact_name: string, email?: string|null, name: string, legal_name: string, rfc: string, phone?: string|null, city?: string|null, categories: list<string>} $data */
         $data = $request->validated();
         $supplier = $onboard->handle($this->current->require(), $request->user(), $data);
+        $delivered = $supplier->has_portal && ! empty($data['deliver_password']);
+        $password = $delivered ? $assign->handle($request->user(), $supplier->users()->firstOrFail(), null) : null;
 
         return response()->json([
             'data' => new SupplierResource($supplier),
-            'message' => $supplier->has_portal
-                ? "Agregamos a {$supplier->name} y le enviamos la invitación a {$supplier->email}."
-                : "Agregamos a {$supplier->name}. Captura sus cotizaciones desde cada solicitud de cotización.",
+            'password' => $password, // spec 051 · CA-11: solo si se generó; se muestra una vez
+            'message' => match (true) {
+                ! $supplier->has_portal => "Agregamos a {$supplier->name}. Captura sus cotizaciones desde cada solicitud de cotización.",
+                $delivered => "Agregamos a {$supplier->name}. Entrégale su contraseña temporal.",
+                default => "Agregamos a {$supplier->name} y le enviamos la invitación a {$supplier->email}.",
+            },
         ], 201);
+    }
+
+    /** Spec 051 · CA-1, CA-2, CA-7: la empresa da acceso al contacto pendiente de un proveedor que registró. */
+    public function assignPassword(Request $request, Supplier $supplier, AssignTemporaryPassword $assign): JsonResponse
+    {
+        abort_unless($request->user()?->hasAnyRole(['admin', 'buyer']), 403);
+        $data = $request->validate(['password' => ['nullable', 'string', Password::defaults()]]);
+        abort_unless($supplier->onboarded_by_company_id === $this->current->require()->id && $supplier->pendingActivation(), 404);
+
+        $password = $assign->handle($request->user(), $supplier->users()->firstOrFail(), $data['password'] ?? null);
+
+        return response()->json(['password' => $password]);
     }
 
     /** Spec 016 · CA-1, CA-2. */
