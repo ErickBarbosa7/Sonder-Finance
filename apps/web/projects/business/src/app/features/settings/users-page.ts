@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
-import { LucideEllipsis, LucideKeyRound, LucidePencil, LucideRotateCw, LucideSearch, LucideUserCheck, LucideUserMinus, LucideUserPlus, LucideUsers } from '@lucide/angular';
+import { LucideBuilding2, LucideEllipsis, LucideKeyRound, LucidePencil, LucideRotateCw, LucideSearch, LucideUserCheck, LucideUserMinus, LucideUserPlus, LucideUsers } from '@lucide/angular';
 import { AuthStore, CompanyRole, ROLE_LABELS, SdButton, SdCard, SdEmptyState, SdField, SdInput, SdModal, SdPageHeader, SdSkeleton, SdTable, ToastService, toApiError, SdHelp, SdSelect, SelectOption, SdPersonName, joinPersonName, SdListControls, SdTempPasswordModal, ListFilterState, parseListFilters, listFilterParams, applyListFilters } from 'ui';
 import { Router } from '@angular/router';
 import { CompanyUser, SettingsApi } from './settings.api';
@@ -17,8 +17,8 @@ const ROLE_HINT: Record<string, string> = {
 @Component({
   selector: 'app-users-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SdTempPasswordModal, SdListControls, SdPersonName, SdSelect, SdHelp, ReactiveFormsModule, SdPageHeader, SdCard, SdButton, SdTable, SdSkeleton, SdEmptyState, SdModal, SdField, SdInput,
-    LucideUserPlus, LucideUsers, LucideSearch, LucideEllipsis, LucideKeyRound, LucidePencil, LucideRotateCw, LucideUserMinus, LucideUserCheck],
+  imports: [SdTempPasswordModal, SdListControls, SdPersonName, SdSelect, SdHelp, FormsModule, ReactiveFormsModule, SdPageHeader, SdCard, SdButton, SdTable, SdSkeleton, SdEmptyState, SdModal, SdField, SdInput,
+    LucideUserPlus, LucideUsers, LucideSearch, LucideBuilding2, LucideEllipsis, LucideKeyRound, LucidePencil, LucideRotateCw, LucideUserMinus, LucideUserCheck],
   host: {
     '(document:click)': 'closeMenuOutside($event)',
     '(document:keydown.escape)': 'menu.set(null)',
@@ -90,12 +90,10 @@ const ROLE_HINT: Record<string, string> = {
                       @if (u.pending) {
                         <button sdButton variant="secondary" size="sm" (click)="openPassword(u)">Asignar contraseña</button>
                       }
-                      @if (u.id !== auth.user()?.id) {
                         <button type="button" data-row-menu aria-haspopup="menu" [attr.aria-expanded]="menu()?.user?.id === u.id" [attr.aria-label]="'Más acciones para ' + u.name" (click)="toggleMenu($event, u)"
                           class="grid size-8 place-items-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40">
                           <svg lucideEllipsis size="18" aria-hidden="true"></svg>
                         </button>
-                      }
                     </div>
                   </td>
                 </tr>
@@ -108,6 +106,11 @@ const ROLE_HINT: Record<string, string> = {
 
     @if (menu(); as m) {
       <div data-row-menu role="menu" class="fixed z-40 w-56 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg" [style.top.px]="m.top" [style.right.px]="m.right">
+        <button type="button" role="menuitem" (click)="menu.set(null); openDepartment(m.user)" class="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-slate-50 focus-visible:bg-slate-50 focus-visible:outline-none">
+          <svg lucideBuilding2 size="15" aria-hidden="true"></svg> Cambiar departamento
+        </button>
+        @if (m.user.id !== auth.user()?.id) {
+        <div class="my-1.5 h-px bg-slate-100" role="separator"></div>
         @if (m.user.pending) {
           <button type="button" role="menuitem" [disabled]="resending() === m.user.id" (click)="menu.set(null); resend(m.user)" class="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-slate-50 focus-visible:bg-slate-50 focus-visible:outline-none disabled:opacity-60">
             <svg lucideRotateCw size="15" aria-hidden="true"></svg> Reenviar invitación
@@ -125,11 +128,22 @@ const ROLE_HINT: Record<string, string> = {
           class="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium hover:bg-slate-50 focus-visible:outline-none" [class]="m.user.is_active ? 'text-danger-600 hover:bg-danger-50' : 'text-slate-700'">
           @if (m.user.is_active) { <svg lucideUserMinus size="15" aria-hidden="true"></svg> Desactivar } @else { <svg lucideUserCheck size="15" aria-hidden="true"></svg> Activar }
         </button>
+        }
       </div>
     }
 
     <sd-temp-password-modal [open]="passwordOpen()" (openChange)="onPasswordOpen($event)" [name]="passwordTarget()?.name ?? ''" [reset]="passwordTarget()?.pending === false"
       [saving]="saving()" [error]="err('password')" [issued]="issued()" (confirm)="assign($event)" />
+
+    <sd-modal title="Cambiar departamento" [description]="deptTarget() ? 'Para ' + deptTarget()!.name + '.' : ''" [open]="!!deptTarget()" (openChange)="!$event && deptTarget.set(null)">
+      <sd-field label="Departamento" for="edit-department" [error]="err('department_id')">
+        <sd-select inputId="edit-department" [ngModel]="deptValue()" (ngModelChange)="deptValue.set($event)" [ngModelOptions]="{ standalone: true }" [options]="editDepartmentOptions()" placeholder="Sin departamento" />
+      </sd-field>
+      <ng-container modalActions>
+        <button sdButton variant="secondary" type="button" (click)="deptTarget.set(null)">Cancelar</button>
+        <button sdButton type="button" [loading]="saving()" (click)="saveDepartment()">Guardar</button>
+      </ng-container>
+    </sd-modal>
 
     <sd-modal title="Corregir correo" [description]="emailTarget() ? 'Para ' + emailTarget()!.name + '. Aún no activa su cuenta.' : ''" [open]="!!emailTarget()" (openChange)="!$event && emailTarget.set(null)">
       <sd-field label="Correo" for="fix-email" [required]="true" [error]="err('email')">
@@ -278,6 +292,13 @@ export class UsersPage {
   protected readonly passwordOpen = signal(false);
   protected readonly issued = signal<string | null>(null);
   protected readonly emailTarget = signal<CompanyUser | null>(null);
+  /** Spec 057: cambiar el departamento de una persona. */
+  protected readonly deptTarget = signal<CompanyUser | null>(null);
+  protected readonly deptValue = signal<number | null>(null);
+  protected readonly editDepartmentOptions = computed<SelectOption<number | null>[]>(() => [
+    { value: null, label: 'Sin departamento' },
+    ...(this.departments.value()?.data ?? []).map((d) => ({ value: d.id, label: d.name })),
+  ]);
   protected readonly newEmail = signal('');
   protected readonly resending = signal<number | null>(null);
 
@@ -354,6 +375,31 @@ export class UsersPage {
       await firstValueFrom(this.api.changeEmail(u.id, this.newEmail().trim()));
       this.emailTarget.set(null);
       this.toast.success(`Actualizamos el correo de ${u.name}.`);
+      this.users.reload();
+    } catch (e) {
+      const err = toApiError(e);
+      this.errors.set(err.fields);
+      if (!Object.keys(err.fields).length) this.toast.error(err.message);
+    } finally {
+      this.saving.set(false);
+    }
+  }
+
+  protected openDepartment(u: CompanyUser) {
+    this.errors.set({});
+    this.deptValue.set(u.department?.id ?? null);
+    this.deptTarget.set(u);
+  }
+
+  /** Spec 057 · CA-3, CA-4. */
+  protected async saveDepartment() {
+    const u = this.deptTarget();
+    if (!u) return;
+    this.saving.set(true);
+    try {
+      await firstValueFrom(this.api.updateUser(u.id, { department_id: this.deptValue() }));
+      this.deptTarget.set(null);
+      this.toast.success(`Departamento actualizado para ${u.name}.`);
       this.users.reload();
     } catch (e) {
       const err = toApiError(e);
