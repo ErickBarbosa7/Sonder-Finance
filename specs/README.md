@@ -94,6 +94,9 @@ Pendientes heredados que se cierran en este entregable: 014 · T6 (estados vací
 | 057 | [Asignar o cambiar el departamento de un usuario](057-asignar-departamento/spec.md) | Business | Aprobada |
 | 058 | [Reabrir una orden indicando qué faltó](058-reabrir-orden-con-faltantes/spec.md) | API, Business, Suppliers | Aprobada |
 | 059 | [La empresa recibe solo después de que el proveedor entrega](059-recepcion-tras-entrega/spec.md) | API, Business | Aprobada |
+| 060 | [Solicitud de cotización abierta sin cotización propia](060-solicitud-sin-cotizacion/spec.md) | Suppliers | Aprobada |
+| 061 | [El menú del perfil se cierra solo](061-menu-perfil-cierra/spec.md) | Business, Suppliers | Aprobada |
+| 062 | [El contador de Solicitudes de proveedores sigue a los avisos](062-contador-solicitudes-proveedores/spec.md) | Business | Aprobada |
 
 ### Distribución
 
