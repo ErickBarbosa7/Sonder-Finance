@@ -8,6 +8,23 @@ final authControllerProvider = AsyncNotifierProvider<AuthController, Session?>(
   AuthController.new,
 );
 
+/// Spec 051 · CA-10.
+const sessionExpiredMessage = 'Tu sesión venció. Entra de nuevo.';
+
+/// Verdadero cuando la sesión terminó porque la API respondió 401.
+final sessionExpiredProvider = NotifierProvider<SessionExpiredNotifier, bool>(
+  SessionExpiredNotifier.new,
+);
+
+class SessionExpiredNotifier extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  bool get expired => state;
+
+  set expired(bool value) => state = value;
+}
+
 class AuthController extends AsyncNotifier<Session?> {
   AuthRepository get _repo => ref.read(authRepositoryProvider);
 
@@ -17,6 +34,7 @@ class AuthController extends AsyncNotifier<Session?> {
   /// Lanza ApiException si falla; el estado solo cambia si tiene éxito.
   Future<void> login(String email, String password) async {
     final session = await _repo.login(email.trim().toLowerCase(), password);
+    ref.read(sessionExpiredProvider.notifier).expired = false;
     state = AsyncData(session);
   }
 
@@ -27,6 +45,8 @@ class AuthController extends AsyncNotifier<Session?> {
   }
 
   void expire() {
-    if (state.value != null) state = const AsyncData(null);
+    if (state.value == null) return;
+    ref.read(sessionExpiredProvider.notifier).expired = true;
+    state = const AsyncData(null);
   }
 }
