@@ -38,6 +38,22 @@ class AuthController extends AsyncNotifier<Session?> {
     state = AsyncData(session);
   }
 
+  /// Spec 054: crea la contraseña propia; lanza ApiException si la API la rechaza.
+  Future<void> changePassword({
+    required String current,
+    required String password,
+    required String confirmation,
+  }) async {
+    final token = state.value!.token;
+    final session = await _repo.changePassword(
+      token,
+      current: current,
+      password: password,
+      confirmation: confirmation,
+    );
+    state = AsyncData(session);
+  }
+
   Future<void> logout() async {
     final token = state.value?.token;
     state = const AsyncData(null);

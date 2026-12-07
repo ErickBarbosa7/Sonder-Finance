@@ -100,7 +100,7 @@ export interface EntryUrls { business: string; suppliers: string; mobile: string
 /** Specs 018 y 038: a dónde va una cuenta al entrar. Solo solicitante → app móvil (sin token, RN-1). */
 export function entryUrl(res: LoginResponse, back: string | undefined, app: string | undefined, urls: EntryUrls): string {
   if (res.user.type === 'supplier') return handoffUrl(urls.suppliers, res.token, safeReturnPath(back, app, 'suppliers'));
-  // Spec 047 · CA-3: con contraseña temporal pasa primero por Business para crear la suya.
-  if (!res.user.must_change_password && isRequesterOnly(res.user.companies.flatMap((c) => c.roles))) return urls.mobile;
+  // Spec 054 · CA-7: el solicitante crea su contraseña temporal en la app; los demás roles, en Business (spec 047 · CA-3).
+  if (isRequesterOnly(res.user.companies.flatMap((c) => c.roles))) return urls.mobile;
   return handoffUrl(urls.business, res.token, safeReturnPath(back, app, 'business'));
 }

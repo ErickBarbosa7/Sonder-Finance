@@ -59,6 +59,29 @@ class AuthRepository {
     }
   }
 
+  /// Spec 054 · CA-3: reemplaza la contraseña temporal y devuelve la sesión ya sin el aviso.
+  Future<Session> changePassword(
+    String token, {
+    required String current,
+    required String password,
+    required String confirmation,
+  }) async {
+    try {
+      final res = await _dio.post<Map<String, dynamic>>(
+        '/auth/change-password',
+        data: {
+          'current_password': current,
+          'password': password,
+          'password_confirmation': confirmation,
+        },
+        options: Options(headers: {'Authorization': 'Bearer $token'}),
+      );
+      return Session.fromMe(token, res.data!['user'] as Map<String, dynamic>);
+    } on DioException catch (e) {
+      throw ApiException.from(e);
+    }
+  }
+
   Future<String> forgotPassword(String email) async {
     try {
       final res = await _dio.post<Map<String, dynamic>>(

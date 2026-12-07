@@ -88,6 +88,7 @@ Pendientes heredados que se cierran en este entregable: 014 · T6 (estados vací
 | 051 | [Tema por cuenta y sesión con vencimiento](051-tema-y-sesion/spec.md) | API, Business, Suppliers, Landing, UI, Mobile | Aprobada |
 | 052 | [Recepciones solo con mercancía pendiente](052-recepciones-pendientes/spec.md) | API, Business | Aprobada |
 | 053 | [Acceso de proveedores sin depender del correo](053-acceso-proveedores-sin-correo/spec.md) | API, Business, Suppliers | Hecha |
+| 054 | [Crear la contraseña desde la app móvil](054-cambiar-contrasena-en-app/spec.md) | Mobile, API, Landing | Aprobada |
 
 ### Distribución
 
