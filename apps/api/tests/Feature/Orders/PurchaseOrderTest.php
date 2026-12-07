@@ -5,9 +5,11 @@
 use App\Domain\Companies\Models\Company;
 use App\Domain\Orders\Actions\RenderOrderPdf;
 use App\Domain\Orders\Models\PurchaseOrder;
+use App\Domain\Orders\Models\PurchaseOrderItem;
 use App\Domain\Suppliers\Models\Supplier;
 use App\Models\User;
 use App\Support\Notifications\AppNotification;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Testing\TestResponse;
 use Laravel\Sanctum\Sanctum;
@@ -302,7 +304,8 @@ it('reopens a closed order to its previous state and logs the reason (CA-8)', fu
     $this->postJson("/api/v1/supplier/purchase-orders/{$id}/status", ['status' => 'accepted'])->assertOk();
     receive($id, [100, 10])->assertOk()->assertJsonPath('data.status', 'closed');
 
-    actingInCompany($this->buyer, $this->company)->postJson("/api/v1/purchase-orders/{$id}/reopen", ['reason' => 'Llegó dañado'])
+    $first = actingInCompany($this->buyer, $this->company)->getJson("/api/v1/purchase-orders/{$id}")->json('data.items.0.id');
+    actingInCompany($this->buyer, $this->company)->postJson("/api/v1/purchase-orders/{$id}/reopen", ['reason' => 'Llegó dañado', 'items' => [['purchase_order_item_id' => $first, 'quantity' => 3]]])
         ->assertOk()->assertJsonPath('data.status', 'accepted');
     actingInCompany($this->buyer, $this->company)->getJson("/api/v1/purchase-requests/{$this->pr['id']}")
         ->assertJsonPath('data.status', 'ordered');
@@ -320,6 +323,72 @@ it('refuses to reopen open orders, without reason or without a buying role (CA-9
     receive($id, [100, 10])->assertOk();
     actingInCompany($this->buyer, $this->company)->postJson("/api/v1/purchase-orders/{$id}/reopen", [])->assertUnprocessable()->assertJsonValidationErrors('reason');
     actingInCompany($this->employee, $this->company)->postJson("/api/v1/purchase-orders/{$id}/reopen", ['reason' => 'Prueba'])->assertForbidden();
+});
+
+it('refuses to reopen a fully received order without saying what is missing (spec 058 · CA-2)', function () {
+    $id = directOrder()->json('data.id');
+    receive($id, [100, 10])->assertOk()->assertJsonPath('data.status', 'closed');
+
+    actingInCompany($this->buyer, $this->company)->postJson("/api/v1/purchase-orders/{$id}/reopen", ['reason' => 'Faltaron sacos'])
+        ->assertUnprocessable()->assertJsonValidationErrors('items');
+    actingInCompany($this->buyer, $this->company)->getJson("/api/v1/purchase-orders/{$id}")->assertJsonPath('data.status', 'closed');
+});
+
+it('leaves the returned quantity pending, logs an adjustment and lets the order close again (spec 058 · CA-3, CA-4, CA-5)', function () {
+    $id = directOrder()->json('data.id');
+    receive($id, [100, 10])->assertOk();
+    $first = actingInCompany($this->buyer, $this->company)->getJson("/api/v1/purchase-orders/{$id}")->json('data.items.0.id');
+
+    $order = actingInCompany($this->buyer, $this->company)->postJson("/api/v1/purchase-orders/{$id}/reopen", [
+        'reason' => 'Faltaron 3 sacos', 'items' => [['purchase_order_item_id' => $first, 'quantity' => 3]],
+    ])->assertOk();
+    $cement = collect($order->json('data.items'))->firstWhere('id', $first);
+    expect($cement['pending_quantity'])->toBe('3.00')->and($cement['received_quantity'])->toBe('97.00');
+    $adjustment = collect($order->json('data.receipts'))->firstWhere('status', 'adjustment');
+    expect($adjustment['notes'])->toBe('Faltaron 3 sacos')->and((float) $adjustment['items'][0]['quantity'])->toBe(-3.0);
+    expect(collect($order->json('data.receipts'))->where('status', '!=', 'adjustment'))->toHaveCount(1);
+    Notification::assertSentTo($this->cementos->users->first(), AppNotification::class, fn ($n) => $n->kind === 'order_reopened');
+
+    actingInCompany($this->buyer, $this->company)->postJson("/api/v1/purchase-orders/{$id}/receipts", [
+        'items' => [['purchase_order_item_id' => $first, 'quantity' => 3]],
+    ])->assertOk()->assertJsonPath('data.status', 'closed');
+});
+
+it('rejects returning more than what was received (spec 058 · CA-6)', function () {
+    $id = directOrder()->json('data.id');
+    receive($id, [100, 10])->assertOk();
+    $first = actingInCompany($this->buyer, $this->company)->getJson("/api/v1/purchase-orders/{$id}")->json('data.items.0.id');
+
+    actingInCompany($this->buyer, $this->company)->postJson("/api/v1/purchase-orders/{$id}/reopen", [
+        'reason' => 'Prueba', 'items' => [['purchase_order_item_id' => $first, 'quantity' => 101]],
+    ])->assertUnprocessable()->assertJsonValidationErrors('items.0.quantity');
+});
+
+it('corrects the receipt of an order that is open but already fully received (spec 058 · CA-7)', function () {
+    $id = directOrder()->json('data.id');
+    receive($id, [100, 10])->assertOk();
+    $first = actingInCompany($this->buyer, $this->company)->getJson("/api/v1/purchase-orders/{$id}")->json('data.items.0.id');
+    actingInCompany($this->buyer, $this->company)->postJson("/api/v1/purchase-orders/{$id}/reopen", [
+        'reason' => 'Faltaron 3 sacos', 'items' => [['purchase_order_item_id' => $first, 'quantity' => 3]],
+    ])->assertOk();
+    // Estado heredado: orden abierta sin nada pendiente.
+    PurchaseOrderItem::query()->where('purchase_order_id', $id)->update(['received_quantity' => DB::raw('quantity')]);
+
+    $corrected = actingInCompany($this->buyer, $this->company)->postJson("/api/v1/purchase-orders/{$id}/reopen", [
+        'reason' => 'Se recibió de más', 'items' => [['purchase_order_item_id' => $first, 'quantity' => 5]],
+    ])->assertOk();
+    $cement = collect($corrected->json('data.items'))->firstWhere('id', $first);
+    expect($cement['pending_quantity'])->toBe('5.00');
+});
+
+it('refuses to reopen or correct an order that still has goods to receive (spec 058 · CA-8)', function () {
+    $id = directOrder()->json('data.id');
+    receive($id, [40, 0])->assertOk();
+    $first = actingInCompany($this->buyer, $this->company)->getJson("/api/v1/purchase-orders/{$id}")->json('data.items.0.id');
+
+    actingInCompany($this->buyer, $this->company)->postJson("/api/v1/purchase-orders/{$id}/reopen", [
+        'reason' => 'Prueba', 'items' => [['purchase_order_item_id' => $first, 'quantity' => 10]],
+    ])->assertStatus(409);
 });
 
 it('lists only open orders with goods left to receive when pending_receipt is set (spec 052 · CA-1, CA-2)', function () {
