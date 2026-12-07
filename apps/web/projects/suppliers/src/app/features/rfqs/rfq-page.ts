@@ -5,7 +5,7 @@ import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { LucideCalendarClock, LucidePartyPopper, LucidePencil, LucideSend } from '@lucide/angular';
 import { MoneyPipe, RelativePipe, SdButton, SdCard, SdDatePipe, SdDetailFrame, SdEmptyState, SdField, SdInput, SdModal, SdSkeleton, ToastService, toApiError, SdHelp, SdTerm, SdSelect, SdDatePicker, SelectOption, SdCharCount, onLiveChange } from 'ui';
-import { STATE_CLASS, SupplierRfqsApi, supplierRfqState } from './rfqs.api';
+import { STATE_CLASS, SupplierRfqsApi, noQuoteMessage, supplierRfqState } from './rfqs.api';
 import { QuoteDraft, clearDraft, loadDraft, saveDraft } from './quote-draft';
 import { buildSummary } from './quote-summary';
 
@@ -118,21 +118,30 @@ function inDays(n: number) {
                             [ngModel]="prices()[item.id]" (ngModelChange)="setPrice(item.id, $event)" [name]="'p' + item.id"
                             [attr.aria-invalid]="submitted() && !(prices()[item.id] > 0)" />
                         </div>
+                      } @else if (noQuote()) {
+                        <span class="text-slate-400" aria-label="Sin cotización">—</span>
                       } @else {
                         <span class="tabular">{{ quotedPrice(item.id) | money }}</span>
                       }
                     </td>
-                    <td class="px-4 py-3 text-right font-medium tabular">{{ (+item.quantity * (editable() ? (prices()[item.id] || 0) : +quotedPrice(item.id))) | money }}</td>
+                    <td class="px-4 py-3 text-right font-medium tabular">
+                      @if (noQuote()) { <span class="font-normal text-slate-400" aria-label="Sin cotización">—</span> }
+                      @else { {{ (+item.quantity * (editable() ? (prices()[item.id] || 0) : +quotedPrice(item.id))) | money }} }
+                    </td>
                   </tr>
                 }
               </tbody>
             </table>
           </div>
+          @if (noQuote()) {
+            <p class="border-t border-slate-100 px-5 py-4 text-sm text-slate-600" role="status">{{ noQuoteText() }}</p>
+          } @else {
           <dl class="ml-auto w-full max-w-xs space-y-1.5 border-t border-slate-100 px-5 py-4 text-sm">
             <div class="flex justify-between"><dt class="text-slate-500">Subtotal</dt><dd class="tabular">{{ totals().subtotal | money }}</dd></div>
             <div class="flex justify-between"><dt class="inline-flex items-center gap-1 text-slate-500">IVA {{ taxRate() }}% <sd-term term="iva" /></dt><dd class="tabular">{{ totals().tax | money }}</dd></div>
             <div class="flex justify-between border-t border-slate-200 pt-1.5 text-base font-semibold text-navy-900"><dt>Total</dt><dd class="tabular">{{ totals().total | money }}</dd></div>
           </dl>
+          }
         </sd-card>
 
         @if (editable()) {
@@ -235,6 +244,9 @@ export class RfqPage {
   /** 021 · CA-5: corrección voluntaria de una cotización ya enviada. */
   protected readonly editing = signal(false);
   protected readonly editable = computed(() => this.canQuote() || this.editing());
+  /** Spec 060: sin cotización tuya y sin poder cotizar, no hay precios que mostrar (antes salía $0.00). */
+  protected readonly noQuote = computed(() => !!this.r() && !this.r()!.quotation && !this.editable());
+  protected readonly noQuoteText = computed(() => { const r = this.r(); return r ? noQuoteMessage(r, r.company.name) : ''; });
 
   protected readonly presets = PAYMENT_PRESETS;
   protected readonly prices = signal<Record<number, number>>({});
