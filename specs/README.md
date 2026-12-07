@@ -92,6 +92,7 @@ Pendientes heredados que se cierran en este entregable: 014 · T6 (estados vací
 | 055 | [Recepciones: pendientes y recibidas](055-recepciones-recibidas/spec.md) | Business | Hecha |
 | 056 | [Envío de solicitud en la app móvil sin saltos](056-envio-solicitud-movil/spec.md) | Mobile | Aprobada |
 | 057 | [Asignar o cambiar el departamento de un usuario](057-asignar-departamento/spec.md) | Business | Aprobada |
+| 058 | [Reabrir una orden indicando qué faltó](058-reabrir-orden-con-faltantes/spec.md) | API, Business, Suppliers | Aprobada |
 
 ### Distribución
 
