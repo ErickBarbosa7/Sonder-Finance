@@ -65,7 +65,7 @@ class _NewRequestScreenState extends ConsumerState<NewRequestScreen> {
   }
 
   Future<void> _submit() async {
-    if (!_detailsKey.currentState!.validate()) return;
+    if (_sending || !_detailsKey.currentState!.validate()) return;
     setState(() => _sending = true);
     try {
       final created = await ref
@@ -87,7 +87,11 @@ class _NewRequestScreenState extends ConsumerState<NewRequestScreen> {
                 ),
             ],
           );
-      ref.invalidate(myRequestsProvider);
+      // Spec 056: Inicio y la lista deben mostrar la solicitud nueva; un filtro activo la ocultaría.
+      ref.read(requestsFilterProvider.notifier).set(null);
+      ref
+        ..invalidate(allMyRequestsProvider)
+        ..invalidate(myRequestsProvider);
       if (!mounted) return;
       await showDialog<void>(
         context: context,
@@ -121,9 +125,10 @@ class _NewRequestScreenState extends ConsumerState<NewRequestScreen> {
   @override
   Widget build(BuildContext context) {
     return PopScope(
-      canPop: _step == 0,
+      // Spec 056: mientras se envía no se puede salir (la solicitud se crearía sin avisar).
+      canPop: _step == 0 && !_sending,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) setState(() => _step = 0);
+        if (!didPop && !_sending) setState(() => _step = 0);
       },
       child: Scaffold(
         appBar: AppBar(
