@@ -69,7 +69,7 @@ it('rejects invalid filters and oversized pages', function () {
 it('marks as read the notifications that point to an opened resource (CA-5)', function () {
     notify($this->admin, $this->company, 'quotation_received', '/cotizaciones/7');
     notify($this->admin, $this->company, 'quotation_received', '/cotizaciones/8');
-    notify($this->admin, $this->company, 'connection_requested', '/proveedores?tab=solicitudes');
+    notify($this->admin, $this->company, 'connection_requested', '/proveedores?vista=solicitudes');
 
     actingInCompany($this->admin, $this->company)->postJson('/api/v1/notifications/read-by-path', ['path' => '/cotizaciones/7'])
         ->assertOk()->assertJsonPath('meta.unread', 2)->assertJsonPath('meta.unread_action', 2);

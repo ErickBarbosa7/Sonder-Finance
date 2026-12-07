@@ -50,7 +50,8 @@ it('sends a request, shows it as pending and notifies admins and buyers (CA-3)',
         ->assertJsonPath('data.0.company.name', 'Hotel Bajío')->assertJsonPath('data.0.message', 'Surtimos blancos a hoteles de la zona.');
     asSupplier()->getJson('/api/v1/supplier/company-directory')->assertJsonPath('data.0.link_status', 'requested');
 
-    Notification::assertSentTo($this->admin, AppNotification::class, fn ($n) => $n->kind === 'connection_requested');
+    // El aviso abre la pestaña Solicitudes de Proveedores (`?vista=`, no `?tab=`).
+    Notification::assertSentTo($this->admin, AppNotification::class, fn ($n) => $n->kind === 'connection_requested' && $n->path === '/proveedores?vista=solicitudes');
     Notification::assertSentTo($this->buyer, AppNotification::class, fn ($n) => $n->kind === 'connection_requested');
     Notification::assertNotSentTo($this->requester, AppNotification::class);
 });

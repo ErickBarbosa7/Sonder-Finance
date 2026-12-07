@@ -18,6 +18,11 @@ export function clientTabOf(status: Invitation['status']): 'active' | 'invitatio
   return 'former';
 }
 
+/** Enlaces antiguos de avisos ya guardados usaban `invitaciones`. */
+export function normalizeClientTab(value: string | undefined): string | undefined {
+  return value === 'invitaciones' ? 'invitations' : value;
+}
+
 export function isClientTab(value: string | undefined): value is ClientTab {
   return CLIENT_TABS.some((t) => t.value === value);
 }

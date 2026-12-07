@@ -97,6 +97,8 @@ import { SuppliersApi } from './suppliers.api';
 })
 export class SuppliersPage {
   readonly vista = input<string>();
+  /** Avisos antiguos ya guardados enlazaban con `?tab=`. */
+  readonly tabLegacy = input<string>(undefined, { alias: 'tab' });
   readonly q = input<string>();
   readonly pagina = input<string>();
   readonly categoria = input<string>();
@@ -114,7 +116,8 @@ export class SuppliersPage {
   private readonly toast = inject(ToastService);
   private readonly auth = inject(AuthStore);
 
-  protected readonly tab = computed(() => (this.vista() === 'directory' ? 'directory' : this.vista() === 'solicitudes' ? 'requests' : 'mine'));
+  private readonly view = computed(() => this.vista() ?? this.tabLegacy());
+  protected readonly tab = computed(() => (this.view() === 'directory' ? 'directory' : this.view() === 'solicitudes' ? 'requests' : 'mine'));
   protected readonly canInvite = computed(() => this.auth.hasAnyRole('admin', 'buyer'));
   protected readonly categories = rxResource({ stream: () => this.api.categories() });
   protected readonly categoryOptions = computed<SelectOption<string>[]>(() => [

@@ -87,7 +87,7 @@ class ManageCompanySupplier
                 'supplier_removed',
                 "{$company->name} ya no te tiene en su lista de proveedores",
                 ['Ya no recibirás sus solicitudes de cotización. Tu historial con esta empresa se conserva.'],
-                AppNotification::SUPPLIERS, '/invitaciones', $company->id,
+                AppNotification::SUPPLIERS, '/clientes?vista=invitations', $company->id,
             ));
         }
 
