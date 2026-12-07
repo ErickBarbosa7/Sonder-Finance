@@ -32,6 +32,13 @@ it('registers a supplier and returns a usable token (CA-1)', function () {
     $this->postJson('/api/v1/auth/login', ['email' => 'pedro@aceros.mx', 'password' => 'secreto123', 'client' => 'suppliers'])->assertOk();
 });
 
+it('does not leave a self-registered supplier as a pending invitation', function () {
+    $res = $this->postJson('/api/v1/supplier/register', registerPayload())->assertCreated();
+
+    expect(\App\Models\User::firstWhere('email', 'pedro@aceros.mx')->email_verified_at)->not->toBeNull();
+    $this->withToken($res->json('token'))->getJson('/api/v1/supplier/team')->assertOk()->assertJsonPath('data.0.pending', false);
+});
+
 it('validates RFC format and uniqueness (CA-2)', function () {
     $this->postJson('/api/v1/supplier/register', registerPayload(['supplier' => ['rfc' => '123']]))
         ->assertUnprocessable()->assertJsonValidationErrors(['supplier.rfc' => 'El RFC no tiene un formato válido.']);
@@ -90,4 +97,13 @@ it('updates own profile', function () {
 
     $this->putJson('/api/v1/supplier/profile', [...registerPayload()['supplier'], 'name' => 'Aceros Centro'])
         ->assertOk()->assertJsonPath('data.name', 'Aceros Centro');
+});
+
+it('does not leave a self-registered company admin as pending either', function () {
+    $this->postJson('/api/v1/company/register', [
+        'company' => ['name' => 'Hotel Prueba'],
+        'user' => ['name' => 'Luis Ríos', 'email' => 'luis@hotelprueba.mx', 'password' => 'secreto123', 'password_confirmation' => 'secreto123'],
+    ])->assertCreated();
+
+    expect(\App\Models\User::firstWhere('email', 'luis@hotelprueba.mx')->email_verified_at)->not->toBeNull();
 });
