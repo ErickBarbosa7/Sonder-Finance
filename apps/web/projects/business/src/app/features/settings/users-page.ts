@@ -72,7 +72,7 @@ const ROLE_HINT: Record<string, string> = {
                   </td>
                   <td>
                     @if (u.pending) {
-                      <span class="rounded-full bg-warning-50 px-2.5 py-0.5 text-xs font-medium text-warning-800 ring-1 ring-inset ring-warning-500/40">Invitación pendiente</span>
+                      <span class="inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-medium text-warning-800"><span class="size-1.5 rounded-full bg-warning-500"></span>Invitación pendiente</span>
                     } @else if (u.is_active) {
                       <span class="inline-flex items-center gap-1.5 text-xs font-medium text-success-800"><span class="size-1.5 rounded-full bg-success-600"></span>Activo</span>
                     } @else {
@@ -80,7 +80,7 @@ const ROLE_HINT: Record<string, string> = {
                     }
                   </td>
                   <td class="text-right">
-                    <div class="flex flex-wrap justify-end gap-1">
+                    <div class="flex flex-wrap items-center justify-end gap-x-1 gap-y-1.5">
                       @if (u.pending) {
                         <button sdButton variant="secondary" size="sm" (click)="openPassword(u)">Asignar contraseña</button>
                         <button sdButton variant="ghost" size="sm" [loading]="resending() === u.id" (click)="resend(u)">Reenviar invitación</button>
