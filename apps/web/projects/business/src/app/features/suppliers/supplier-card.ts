@@ -32,21 +32,17 @@ const LINK: Record<string, { label: string; cls: string }> = {
           <svg lucideEllipsis size="18" aria-hidden="true"></svg>
         </button>
         @if (menu()) {
-          <div role="menu" class="absolute right-0 z-30 mt-1 w-56 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg">
+          <div role="menu" class="absolute right-0 z-30 mt-1 w-64 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg">
             @if (s.onboarded_by_us && (s.pending_activation || s.has_portal === false)) {
-              <button type="button" role="menuitem" (click)="menu.set(false); edit.emit(s)" class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-slate-50">
+              <button type="button" role="menuitem" (click)="menu.set(false); edit.emit(s)" class="flex w-full items-center justify-start gap-2.5 whitespace-nowrap rounded-lg px-3 py-2 text-left text-sm font-medium text-slate-700 hover:bg-slate-50">
                 <svg lucidePencil size="15" aria-hidden="true"></svg> Editar datos
               </button>
             } @else {
-              <p class="px-3 py-2 text-xs text-slate-500">Sus datos los actualiza el proveedor desde su portal.</p>
+              <p class="px-3 pb-2 pt-1.5 text-xs leading-relaxed text-slate-500">Sus datos los actualiza el proveedor desde su portal.</p>
             }
-            <div class="my-1.5 h-px bg-slate-100" role="separator"></div>
-            <button type="button" role="menuitem" (click)="menu.set(false); remove.emit(s)"
-              class="group flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-danger-600 transition-colors hover:bg-danger-50 hover:text-danger-800 focus-visible:bg-danger-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-500/40">
-              <span class="grid size-7 shrink-0 place-items-center rounded-md bg-danger-50 text-danger-600 ring-1 ring-inset ring-danger-600/15 transition-colors group-hover:ring-danger-600/30">
-                <svg lucideUserMinus size="15" aria-hidden="true"></svg>
-              </span>
-              Quitar de mis proveedores
+            <div class="my-1 border-t border-slate-100" role="separator"></div>
+            <button type="button" role="menuitem" (click)="menu.set(false); remove.emit(s)" class="flex w-full items-center justify-start gap-2.5 whitespace-nowrap rounded-lg px-3 py-2 text-left text-sm font-medium text-danger-600 hover:bg-danger-50">
+              <svg lucideUserMinus size="15" class="shrink-0" aria-hidden="true"></svg> Quitar de mis proveedores
             </button>
           </div>
         }
@@ -98,7 +94,7 @@ export class SupplierCard {
   readonly busy = input(false);
   readonly invite = output<SupplierProfile>();
   readonly resend = output<SupplierProfile>();
-  /** Spec 051: dar acceso al contacto pendiente sin correo. */
+  /** Spec 053: dar acceso al contacto pendiente sin correo. */
   readonly assignPassword = output<SupplierProfile>();
   readonly edit = output<SupplierProfile>();
   readonly remove = output<SupplierProfile>();

@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Domain\Requests\Models\PurchaseRequest;
 use App\Domain\Requests\Policies\PurchaseRequestPolicy;
 use App\Models\User;
+use App\Support\Auth\TokenLifetime;
 use App\Support\Tenancy\CurrentCompany;
 use App\Support\Tenancy\CurrentSupplier;
 use Illuminate\Auth\Notifications\ResetPassword;
@@ -15,6 +16,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use Laravel\Sanctum\Sanctum;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -29,6 +31,8 @@ class AppServiceProvider extends ServiceProvider
         Model::preventLazyLoading(! $this->app->isProduction());
 
         Gate::policy(PurchaseRequest::class, PurchaseRequestPolicy::class);
+
+        Sanctum::authenticateAccessTokensUsing(fn ($token, bool $isValid) => $isValid && ! TokenLifetime::isExpired($token)); // spec 051
 
         Password::defaults(fn () => Password::min(8)->letters()->numbers());
 

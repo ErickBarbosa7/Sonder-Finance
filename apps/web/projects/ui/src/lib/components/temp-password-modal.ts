@@ -5,7 +5,7 @@ import { SdModal } from './modal';
 import { ToastService } from './toast';
 
 /**
- * Specs 047 y 051: da acceso sin correo. La persona que administra elige una contraseña temporal (generada o escrita)
+ * Specs 047 y 053: da acceso sin correo. La persona que administra elige una contraseña temporal (generada o escrita)
  * y la ve una sola vez para entregarla por su propio medio. Quien llama hace la petición y devuelve `issued`.
  */
 @Component({

@@ -23,7 +23,7 @@ Que la empresa dé de alta a sus proveedores de siempre y los invite por correo,
 - RN-1 Un proveedor dado de alta por una empresa es el mismo `Supplier` que uno registrado por su cuenta: un solo RFC en todo Sonder.
 - RN-2 El vínculo nace `active` porque la empresa ya trabaja con él; el proveedor puede terminarlo después (fuera de alcance de esta spec).
 - RN-3 La cuenta del contacto se crea con contraseña aleatoria y token de restablecimiento; nunca se envía una contraseña por correo. (Spec 047: el admin puede además asignar una contraseña temporal sin correo.)
-- RN-4 Reenviar invitación genera un token nuevo; máximo 1 envío por minuto por proveedor. Spec 051: el correo ya no es el único camino; la empresa puede asignar una contraseña temporal al contacto pendiente.
+- RN-4 Reenviar invitación genera un token nuevo; máximo 1 envío por minuto por proveedor. Spec 053: el correo ya no es el único camino; la empresa puede asignar una contraseña temporal al contacto pendiente.
 
 ## UX
 - Business · Proveedores: botón primario "+ Agregar proveedor" abre un modal de una columna (Razón social, RFC, Contacto, Correo, Teléfono, Ciudad, Categorías). Botón "Agregar e invitar".

@@ -74,6 +74,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         ),
                       ),
                       const SizedBox(height: SonderSpacing.xl),
+                      if (_error == null && ref.watch(sessionExpiredProvider)) ...[
+                        const _ErrorBanner(message: sessionExpiredMessage),
+                        const SizedBox(height: SonderSpacing.lg),
+                      ],
                       if (_error != null) ...[
                         _ErrorBanner(message: _error!),
                         const SizedBox(height: SonderSpacing.lg),

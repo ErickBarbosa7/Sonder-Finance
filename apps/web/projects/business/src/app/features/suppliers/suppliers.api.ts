@@ -30,7 +30,7 @@ export class SuppliersApi {
     return this.http.patch<{ data: SupplierProfile; message: string }>(`${this.base}/suppliers/${id}`, body);
   }
   remove(id: number) { return this.http.delete<{ message: string }>(`${this.base}/suppliers/${id}`); }
-  /** Spec 051: contraseña temporal para el contacto pendiente; vacío = la API genera una. */
+  /** Spec 053: contraseña temporal para el contacto pendiente; vacío = la API genera una. */
   assignPassword(id: number, password: string | null) { return this.http.post<{ password: string | null }>(`${this.base}/suppliers/${id}/password`, password ? { password } : {}); }
   resendInvite(id: number) { return this.http.post<{ message: string }>(`${this.base}/suppliers/${id}/resend-invite`, {}); }
   invite(id: number) { return this.http.post<{ message: string }>(`${this.base}/suppliers/${id}/invite`, {}); }

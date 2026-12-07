@@ -1,8 +1,8 @@
-# 051 · Plan técnico
+# 053 · Plan técnico
 
 ## API
 - Sin migración: `users.must_change_password` ya existe (047).
-- Extraer de `ManageCompanyMember::assignPassword` la lógica compartida (generar, hash, `email_verified_at`, bandera, borrar tokens y tokens de reset, registro) a una clase reutilizable; 047 y 051 la usan.
+- Extraer de `ManageCompanyMember::assignPassword` la lógica compartida (generar, hash, `email_verified_at`, bandera, borrar tokens y tokens de reset, registro) a una clase reutilizable; 047 y 053 la usan.
 - Empresa: `POST /suppliers/{supplier}/password` en `CompanySupplierController` (`admin`/`buyer`; 404 si `onboarded_by_company_id` no es la empresa activa; 409 si ya hay acceso).
 - Proveedor: `POST /supplier/team/{user}/password` en `SupplierTeamController` (equipo del proveedor activo).
 - Login: `MeResource` ya expone `must_change_password`; el bloqueo de rutas de 047 se aplica también al portal de proveedores.

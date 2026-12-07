@@ -97,7 +97,7 @@ export class TeamPage {
 
   protected readonly inviteOpen = signal(false);
   protected readonly deliver = signal(false);
-  /** Spec 051: acceso sin correo. */
+  /** Spec 053: acceso sin correo. */
   protected readonly passwordOpen = signal(false);
   protected readonly passwordTarget = signal<TeamMember | null>(null);
   protected readonly issued = signal<string | null>(null);
@@ -196,7 +196,7 @@ export class TeamPage {
     }
   }
 
-  /** Spec 051 · CA-3, CA-13: asigna o restablece la contraseña de alguien del equipo. */
+  /** Spec 053 · CA-3, CA-13: asigna o restablece la contraseña de alguien del equipo. */
   protected async assignPassword(typed: string | null) {
     const m = this.passwordTarget();
     if (!m) return;

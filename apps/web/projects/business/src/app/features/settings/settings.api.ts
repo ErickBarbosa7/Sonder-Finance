@@ -26,7 +26,7 @@ export interface InviteUserPayload {
   phone?: string | null;
   department_id: number | null;
   roles: CompanyRole[];
-  /** Spec 051 · CA-11: sin correo; la API devuelve una contraseña temporal. */
+  /** Spec 053 · CA-11: sin correo; la API devuelve una contraseña temporal. */
   deliver_password?: boolean;
 }
 

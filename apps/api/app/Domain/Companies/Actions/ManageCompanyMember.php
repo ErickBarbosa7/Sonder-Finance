@@ -16,7 +16,7 @@ class ManageCompanyMember
     private const RESEND_COOLDOWN_SECONDS = 60; // RN-6
 
     /**
-     * Spec 047 · CA-2, CA-4, CA-5, CA-10 y spec 051 · CA-13: asigna o restablece. Devuelve la contraseña solo si se generó.
+     * Spec 047 · CA-2, CA-4, CA-5, CA-10 y spec 053 · CA-13: asigna o restablece. Devuelve la contraseña solo si se generó.
      */
     public function assignPassword(User $by, User $member, ?string $password): ?string
     {

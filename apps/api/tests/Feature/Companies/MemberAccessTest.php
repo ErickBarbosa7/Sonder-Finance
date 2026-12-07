@@ -52,14 +52,14 @@ it('closes previous sessions when assigning a password (CA-5)', function () {
     expect($this->pending->tokens()->count())->toBe(0);
 });
 
-it('resets the password of an active member but still refuses to resend the invite (spec 051 · CA-13)', function () {
+it('resets the password of an active member but still refuses to resend the invite (spec 053 · CA-13)', function () {
     $active = User::factory()->memberOf($this->company, ['buyer'])->create();
     actingInCompany($this->admin, $this->company)->postJson("/api/v1/users/{$active->id}/password")->assertOk()->assertJsonStructure(['password']);
     expect($active->refresh()->must_change_password)->toBeTrue();
     actingInCompany($this->admin, $this->company)->postJson("/api/v1/users/{$active->id}/resend")->assertStatus(409);
 });
 
-it('does not let an admin reset their own password (spec 051 · RN-8)', function () {
+it('does not let an admin reset their own password (spec 053 · RN-8)', function () {
     actingInCompany($this->admin, $this->company)->postJson("/api/v1/users/{$this->admin->id}/password")->assertForbidden();
 });
 

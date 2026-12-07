@@ -60,7 +60,7 @@ class OnboardSupplier
             return [$supplier, $user];
         });
 
-        // Spec 051 · CA-11: con "entregar contraseña ahora" no se manda correo.
+        // Spec 053 · CA-11: con "entregar contraseña ahora" no se manda correo.
         if ($user !== null && empty($data['deliver_password'])) {
             $this->sendInvite($company, $user);
         }

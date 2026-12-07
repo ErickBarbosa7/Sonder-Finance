@@ -1,5 +1,5 @@
-# Tareas 051
-Rama: `feat/051-supplier-access-without-email`
+# Tareas 053
+Rama: `feat/053-supplier-access-without-email`
 - [x] Extraer la asignación de contraseña de 047 a una pieza compartida (sin cambiar su comportamiento)
 - [x] "Entregar contraseña ahora" en el alta de proveedor y en la invitación de personas (CA-11)
 - [x] Restablecer contraseña de cuentas activas (CA-13) y revisar 047

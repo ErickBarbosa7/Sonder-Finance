@@ -255,7 +255,7 @@ export class UsersPage {
       const res = await firstValueFrom(this.api.inviteUser({ name, email: v.email!, department_id: v.department_id ?? null, roles: this.selectedRoles(), deliver_password: this.deliver() }));
       this.inviteOpen.set(false);
       this.users.reload();
-      if (res.password) { // spec 051 · CA-11: sin correo, se entrega la contraseña temporal
+      if (res.password) { // spec 053 · CA-11: sin correo, se entrega la contraseña temporal
         this.passwordTarget.set(res.data);
         this.issued.set(res.password);
         this.passwordOpen.set(true);

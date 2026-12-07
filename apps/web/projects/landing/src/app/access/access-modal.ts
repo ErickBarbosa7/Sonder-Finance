@@ -65,7 +65,7 @@ import { SupplierSignupForm } from './supplier-signup-form';
 
           <div [class]="view() === 'crear' ? 'mt-7' : 'mt-6'">
             @switch (view()) {
-              @case ('entrar') { <app-login-form [type]="type()" [volver]="request()?.volver" /> }
+              @case ('entrar') { <app-login-form [type]="type()" [volver]="request()?.volver" [expired]="request()?.expirada ?? false" /> }
               @case ('recuperar') { <app-forgot-form /> }
               @case ('restablecer') {
                 <app-reset-form [token]="request()?.token ?? ''" [email]="request()?.email ?? ''" [type]="type()" [volver]="request()?.volver" (signIn)="go('entrar')" />
@@ -119,7 +119,9 @@ export class AccessModal {
   protected go(view: AccessView) { this.view.set(view); }
   protected close() { if (this.request()) this.request.set(null); }
 
+  /** Solo cuenta el click sobre el propio `<dialog>` (el fondo). Un Enter en un campo dispara un click sintético en (0,0) en el botón; no debe cerrar. */
   protected onBackdropClick(e: MouseEvent) {
+    if (e.target !== e.currentTarget) return;
     const r = (e.currentTarget as HTMLDialogElement).getBoundingClientRect();
     if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) this.close();
   }

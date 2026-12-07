@@ -85,7 +85,9 @@ Pendientes heredados que se cierran en este entregable: 014 · T6 (estados vací
 | 048 | [Organizar notificaciones](048-organizar-notificaciones/spec.md) | API, ui, Business, Suppliers | Hecha |
 | 049 | [Selector de fechas reutilizable](049-selector-de-fechas/spec.md) | Business, Suppliers, UI | Aprobada |
 | 050 | [Seeder de demostración para probar en producción](050-seeder-demo-produccion/spec.md) | API, docs | Aprobada |
-| 051 | [Acceso de proveedores sin depender del correo](051-acceso-proveedores-sin-correo/spec.md) | API, Business, Suppliers | Hecha |
+| 051 | [Tema por cuenta y sesión con vencimiento](051-tema-y-sesion/spec.md) | API, Business, Suppliers, Landing, UI, Mobile | Aprobada |
+| 052 | [Recepciones solo con mercancía pendiente](052-recepciones-pendientes/spec.md) | API, Business | Aprobada |
+| 053 | [Acceso de proveedores sin depender del correo](053-acceso-proveedores-sin-correo/spec.md) | API, Business, Suppliers | Hecha |
 
 ### Distribución
 

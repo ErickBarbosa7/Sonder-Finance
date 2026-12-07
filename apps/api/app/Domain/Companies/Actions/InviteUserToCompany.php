@@ -44,7 +44,7 @@ class InviteUserToCompany
             setPermissionsTeamId($company->id);
             $user->syncRoles($data['roles']);
 
-            // Spec 051 · CA-11: con "entregar contraseña ahora" no se manda correo; la entrega el admin.
+            // Spec 053 · CA-11: con "entregar contraseña ahora" no se manda correo; la entrega el admin.
             if ($isNew && empty($data['deliver_password'])) {
                 $token = Password::broker()->createToken($user);
                 $user->notify(new InvitedToCompany($company, $token));

@@ -76,6 +76,10 @@ php artisan sonder:demo-seed
 - La contraseña no está en el repositorio: usa `DEMO_SEED_PASSWORD` si la defines o genera una al azar en cada siembra. Se imprime una sola vez, junto con la tabla de accesos, al terminar; el detalle está en `specs/050-seeder-demo-produccion/spec.md`.
 - Para limpiar sin volver a sembrar, borra las empresas y proveedores cuyos RFC están en `apps/api/database/seeders/ShowcaseData.php` y los usuarios `@demo.sonder.mx`; el resto se elimina en cascada.
 
+## Sesión (spec 051)
+
+Los tokens vencen por inactividad y por duración máxima. Ajusta `SESSION_IDLE_MINUTES` (480 por defecto) y `SESSION_MAX_DAYS` (7 por defecto) en Render; `0` desactiva el límite. Al desplegar, los tokens ya emitidos quedan sujetos a las mismas reglas, así que quien lleve más de 7 días con sesión abierta tendrá que entrar de nuevo. Corre la migración (`users.preferences`).
+
 ## 4. Mobile
 
 La app se publica en **Google Play** como Android App Bundle (AAB). El paso a paso completo está en [`08-publicacion-play-store.md`](08-publicacion-play-store.md).

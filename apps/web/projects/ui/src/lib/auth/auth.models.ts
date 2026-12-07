@@ -1,3 +1,4 @@
+import type { TextSize, ThemePref } from '../settings/preferences';
 export type ClientApp = 'business' | 'suppliers' | 'mobile';
 export type CompanyRole = 'admin' | 'buyer' | 'requester';
 
@@ -14,6 +15,8 @@ export interface Me {
   email: string;
   phone: string | null;
   must_change_password?: boolean;
+  /** Spec 051: tema y tamaño de texto de la cuenta; null si nunca los guardó. */
+  preferences?: { theme: ThemePref; text_size: TextSize } | null;
   type: 'company' | 'supplier';
   supplier: { id: number; name: string } | null;
   companies: CompanyMembership[];

@@ -321,3 +321,34 @@ it('refuses to reopen open orders, without reason or without a buying role (CA-9
     actingInCompany($this->buyer, $this->company)->postJson("/api/v1/purchase-orders/{$id}/reopen", [])->assertUnprocessable()->assertJsonValidationErrors('reason');
     actingInCompany($this->employee, $this->company)->postJson("/api/v1/purchase-orders/{$id}/reopen", ['reason' => 'Prueba'])->assertForbidden();
 });
+
+it('lists only open orders with goods left to receive when pending_receipt is set (spec 052 · CA-1, CA-2)', function () {
+    $open = directOrder()->json('data.id');
+
+    $other = actingInCompany($this->employee, $this->company)->postJson('/api/v1/purchase-requests', [
+        'title' => 'Pintura', 'priority' => 'high', 'needed_by' => now()->addDays(7)->toDateString(),
+        'items' => [['description' => 'Pintura', 'quantity' => 10, 'unit' => 'cubeta', 'estimated_unit_price' => 900]],
+    ])->json('data');
+    actingInCompany($this->approver, $this->company)->postJson("/api/v1/purchase-requests/{$other['id']}/approve")->assertOk();
+    $closed = actingInCompany($this->buyer, $this->company)->postJson('/api/v1/purchase-orders', [
+        'purchase_request_id' => $other['id'], 'supplier_id' => $this->cementos->id, 'tax_rate' => 16, 'payment_terms' => 'Contado',
+        'items' => [['purchase_request_item_id' => $other['items'][0]['id'], 'unit_price' => 800]],
+    ])->assertCreated()->json('data.id');
+    $itemId = actingInCompany($this->buyer, $this->company)->getJson("/api/v1/purchase-orders/{$closed}")->json('data.items.0.id');
+    actingInCompany($this->buyer, $this->company)->postJson("/api/v1/purchase-orders/{$closed}/receipts", [
+        'items' => [['purchase_order_item_id' => $itemId, 'quantity' => 10]],
+    ])->assertOk()->assertJsonPath('data.status', 'closed');
+
+    $ids = actingInCompany($this->buyer, $this->company)->getJson('/api/v1/purchase-orders?pending_receipt=1')->assertOk()->json('data.*.id');
+    expect($ids)->toContain($open)->not->toContain($closed);
+
+    $all = actingInCompany($this->buyer, $this->company)->getJson('/api/v1/purchase-orders')->json('data.*.id');
+    expect($all)->toContain($closed);
+});
+
+it('keeps an order with a partial receipt in pending_receipt (spec 052 · CA-3)', function () {
+    $id = directOrder()->json('data.id');
+    receive($id, [60, 10])->assertOk();
+
+    actingInCompany($this->buyer, $this->company)->getJson('/api/v1/purchase-orders?pending_receipt=1')->assertOk()->assertJsonPath('data.0.id', $id);
+});

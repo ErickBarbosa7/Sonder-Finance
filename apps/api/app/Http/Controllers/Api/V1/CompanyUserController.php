@@ -59,7 +59,7 @@ class CompanyUserController extends Controller
         /** @var array{name: string, email: string, phone?: string|null, department_id?: int|null, roles: list<string>, deliver_password?: bool} $data */
         $data = $request->validated();
         $user = $invite->handle($this->current->require(), $data);
-        // Spec 051 · CA-11: cuenta activa con contraseña temporal, que se muestra una sola vez.
+        // Spec 053 · CA-11: cuenta activa con contraseña temporal, que se muestra una sola vez.
         $password = ! empty($data['deliver_password']) ? $members->assignPassword($request->user(), $user, null) : null;
 
         return (new CompanyUserResource($this->find($user->id)))->additional(['password' => $password])->response()->setStatusCode(201);

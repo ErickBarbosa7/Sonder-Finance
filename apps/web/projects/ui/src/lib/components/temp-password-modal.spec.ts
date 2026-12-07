@@ -11,7 +11,7 @@ function setup(inputs: Record<string, unknown> = {}) {
   return { fixture, el: fixture.nativeElement as HTMLElement };
 }
 
-describe('SdTempPasswordModal (spec 051 · CA-2, CA-5, CA-13)', () => {
+describe('SdTempPasswordModal (spec 053 · CA-2, CA-5, CA-13)', () => {
   it('shows the generated password once, with a copy button', () => {
     const { el } = setup({ name: 'Rosa Gil', issued: 'Abc12345xyz9' });
     expect(el.textContent).toContain('Abc12345xyz9');

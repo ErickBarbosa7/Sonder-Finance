@@ -83,7 +83,7 @@ class CompanySupplierController extends Controller
 
         return response()->json([
             'data' => new SupplierResource($supplier),
-            'password' => $password, // spec 051 · CA-11: solo si se generó; se muestra una vez
+            'password' => $password, // spec 053 · CA-11: solo si se generó; se muestra una vez
             'message' => match (true) {
                 ! $supplier->has_portal => "Agregamos a {$supplier->name}. Captura sus cotizaciones desde cada solicitud de cotización.",
                 $delivered => "Agregamos a {$supplier->name}. Entrégale su contraseña temporal.",
@@ -92,7 +92,7 @@ class CompanySupplierController extends Controller
         ], 201);
     }
 
-    /** Spec 051 · CA-1, CA-2, CA-7: la empresa da acceso al contacto pendiente de un proveedor que registró. */
+    /** Spec 053 · CA-1, CA-2, CA-7: la empresa da acceso al contacto pendiente de un proveedor que registró. */
     public function assignPassword(Request $request, Supplier $supplier, AssignTemporaryPassword $assign): JsonResponse
     {
         abort_unless($request->user()?->hasAnyRole(['admin', 'buyer']), 403);

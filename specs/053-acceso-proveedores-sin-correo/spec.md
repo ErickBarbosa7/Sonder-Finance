@@ -1,4 +1,4 @@
-# 051 · Acceso de proveedores sin depender del correo
+# 053 · Acceso de proveedores sin depender del correo
 
 **Estado:** Hecha (aprobada 2026-12-07) · **Apps:** API, Business, Suppliers · **Depende de:** 010, 023, 047
 

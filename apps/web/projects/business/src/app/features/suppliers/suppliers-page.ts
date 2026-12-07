@@ -156,7 +156,7 @@ export class SuppliersPage {
   protected readonly inviting = signal<number | null>(null);
   protected readonly onboardOpen = signal(false);
 
-  /** Spec 051: acceso del contacto sin depender del correo. */
+  /** Spec 053: acceso del contacto sin depender del correo. */
   protected readonly passwordOpen = signal(false);
   protected readonly passwordTarget = signal<SupplierProfile | null>(null);
   protected readonly issued = signal<string | null>(null);

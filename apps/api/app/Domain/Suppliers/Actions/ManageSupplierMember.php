@@ -35,7 +35,7 @@ class ManageSupplierMember
             return $user;
         });
 
-        if (empty($data['deliver_password'])) { // spec 051 · CA-11
+        if (empty($data['deliver_password'])) { // spec 053 · CA-11
             $this->sendInvite($supplier, $by, $user);
         }
 

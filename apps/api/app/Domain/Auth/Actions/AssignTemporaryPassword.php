@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 
-/** Specs 047 y 051: da acceso sin correo con una contraseña temporal que la persona debe cambiar al entrar. */
+/** Specs 047 y 053: da acceso sin correo con una contraseña temporal que la persona debe cambiar al entrar. */
 class AssignTemporaryPassword
 {
     private const TEMP_PASSWORD_LENGTH = 12;

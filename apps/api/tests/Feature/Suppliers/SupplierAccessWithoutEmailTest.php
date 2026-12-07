@@ -1,6 +1,6 @@
 <?php
 
-// Spec 051 · Acceso de proveedores sin depender del correo
+// Spec 053 · Acceso de proveedores sin depender del correo
 
 use App\Domain\Companies\Models\Company;
 use App\Domain\Companies\Notifications\InvitedToCompany;

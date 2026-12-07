@@ -96,7 +96,7 @@ export class OnboardSupplierModal {
   readonly open = model(false);
   readonly categories = input<Category[]>([]);
   readonly saved = output<SupplierProfile>();
-  /** Spec 051 · CA-11: alta sin correo; trae la contraseña temporal para mostrarla una vez. */
+  /** Spec 053 · CA-11: alta sin correo; trae la contraseña temporal para mostrarla una vez. */
   readonly delivered = output<{ supplier: SupplierProfile; password: string }>();
 
   private readonly api = inject(SuppliersApi);

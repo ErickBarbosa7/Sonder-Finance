@@ -33,7 +33,7 @@ class SupplierTeamController extends Controller
             'name' => ['required', 'string', 'max:120', new PersonName],
             'email' => ['required', 'email', 'max:160'],
             'phone' => ['nullable', 'string', new MexicanPhone],
-            'deliver_password' => ['sometimes', 'boolean'], // spec 051 · CA-11
+            'deliver_password' => ['sometimes', 'boolean'], // spec 053 · CA-11
         ], ['name.required' => 'Escribe el nombre de la persona.', 'email.required' => 'Escribe su correo.', 'email.email' => 'Escribe un correo válido.']);
         /** @var array{name: string, email: string, phone?: string|null, deliver_password?: bool} $data */
         $user = $team->invite($this->current->require(), $request->user(), $data);
@@ -72,7 +72,7 @@ class SupplierTeamController extends Controller
         return response()->json(['message' => "Reenviamos la invitación a {$member->email}."]);
     }
 
-    /** Spec 051 · CA-3, CA-13: asigna o restablece la contraseña de alguien de mi equipo. */
+    /** Spec 053 · CA-3, CA-13: asigna o restablece la contraseña de alguien de mi equipo. */
     public function password(Request $request, int $user, AssignTemporaryPassword $assign): JsonResponse
     {
         $data = $request->validate(['password' => ['nullable', 'string', Password::defaults()]]);

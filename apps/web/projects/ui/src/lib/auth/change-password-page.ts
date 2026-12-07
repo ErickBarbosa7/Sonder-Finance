@@ -9,7 +9,7 @@ import { AuthStore } from './auth.store';
 
 const MIN_LENGTH = 8; // misma política que la API (spec 031)
 
-/** Specs 047 y 051 · CA-3, CA-4 (Business y Suppliers): quien entra con contraseña temporal crea la suya antes de usar la app. */
+/** Specs 047 y 053 · CA-3, CA-4 (Business y Suppliers): quien entra con contraseña temporal crea la suya antes de usar la app. */
 @Component({
   selector: 'sd-change-password-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
