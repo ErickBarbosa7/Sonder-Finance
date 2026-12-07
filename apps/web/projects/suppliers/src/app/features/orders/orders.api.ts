@@ -25,10 +25,18 @@ export interface SupplierOrder {
   timeline?: TimelineEntry[];
 }
 
+/** Spec 058: `adjustment` devuelve cantidades a pendiente al reabrir o corregir una orden. */
+export type ReceiptKind = 'partial' | 'complete' | 'adjustment';
+export const RECEIPT_LABEL: Record<ReceiptKind, string> = {
+  partial: 'Recepción parcial',
+  complete: 'Recepción completa',
+  adjustment: 'Corrección',
+};
+
 /** Lo que la empresa registró como recibido (022 · CA-4). */
 export interface OrderReceipt {
   id: number;
-  status: 'partial' | 'complete';
+  status: ReceiptKind;
   notes: string | null;
   by: string | null;
   at: string;

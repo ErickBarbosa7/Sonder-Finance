@@ -148,11 +148,19 @@ class PurchaseOrderController extends Controller
     {
         $this->authorizeBuyer($request);
         $data = $request->validate(
-            ['reason' => ['required', 'string', 'min:3', 'max:300']],
+            [
+                'reason' => ['required', 'string', 'min:3', 'max:300'],
+                'items' => ['nullable', 'array'],
+                'items.*.purchase_order_item_id' => ['required', 'integer', 'distinct'],
+                'items.*.quantity' => ['required', 'numeric', 'min:0'],
+            ],
             ['reason.required' => 'Escribe el motivo para reabrir la orden.', 'reason.min' => 'Escribe al menos 3 caracteres.'],
         );
 
-        return new PurchaseOrderResource($this->loadDetail($reopen->handle($purchaseOrder, $request->user(), $data['reason'])));
+        /** @var list<array{purchase_order_item_id: int, quantity: numeric}> $returns */
+        $returns = $data['items'] ?? [];
+
+        return new PurchaseOrderResource($this->loadDetail($reopen->handle($purchaseOrder, $request->user(), $data['reason'], $returns)));
     }
 
     /** @return array<string, mixed> */
