@@ -9,6 +9,7 @@ class Session {
     this.companyName,
     this.departmentName,
     this.roles = const [],
+    this.mustChangePassword = false,
   });
 
   factory fromMe(String token, Map<String, dynamic> user) {
@@ -25,6 +26,7 @@ class Session {
       companyName: company?['name'] as String?,
       departmentName: department?['name'] as String?,
       roles: (company?['roles'] as List<dynamic>? ?? []).cast<String>(),
+      mustChangePassword: user['must_change_password'] == true,
     );
   }
 
@@ -36,6 +38,9 @@ class Session {
   final String? companyName;
   final String? departmentName;
   final List<String> roles;
+
+  /// Spec 054: la cuenta entró con contraseña temporal y debe crear la suya.
+  final bool mustChangePassword;
 
   String get firstName => name.split(' ').first;
 

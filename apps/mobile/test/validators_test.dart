@@ -43,5 +43,11 @@ void main() {
       expect(amountError('', max: 100, required: false), isNull);
       expect(amountError('', max: 100), 'Mayor a 0');
     });
+    test('newPasswordError follows the API policy (spec 054 · CA-4)', () {
+      expect(newPasswordError('abc123'), 'Mínimo 8 caracteres.');
+      expect(newPasswordError('abcdefgh'), 'Usa letras y números.');
+      expect(newPasswordError('12345678'), 'Usa letras y números.');
+      expect(newPasswordError('Clave1234'), isNull);
+    });
   });
 }

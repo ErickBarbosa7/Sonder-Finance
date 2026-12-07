@@ -8,6 +8,7 @@ class Limits {
   static const justification = 2000;
   static const maxQuantity = 9999999;
   static const maxUnitPrice = 99999999;
+  static const passwordMin = 8;
 }
 
 final _phone = RegExp(r'^[0-9]{10}$');
@@ -30,6 +31,16 @@ String? phoneError(String? v) {
   final s = (v ?? '').trim();
   if (s.isEmpty) return null;
   return _phone.hasMatch(s) ? null : 'Escribe 10 dígitos.';
+}
+
+/// Spec 054 · CA-4: misma política que la API (mínimo, con letras y números).
+String? newPasswordError(String? v) {
+  final s = v ?? '';
+  if (s.length < Limits.passwordMin) return 'Mínimo ${Limits.passwordMin} caracteres.';
+  if (!RegExp(r'\p{L}', unicode: true).hasMatch(s) || !RegExp(r'\d').hasMatch(s)) {
+    return 'Usa letras y números.';
+  }
+  return null;
 }
 
 String? personNameError(String? v) {
