@@ -14,7 +14,7 @@ use Illuminate\Validation\ValidationException;
 /** Spec 023: invitar, reenviar, activar y desactivar personas del equipo del proveedor. */
 class ManageSupplierMember
 {
-    /** CA-1. @param  array{name: string, email: string, phone?: string|null}  $data */
+    /** CA-1. @param  array{name: string, email: string, phone?: string|null, deliver_password?: bool}  $data */
     public function invite(Supplier $supplier, User $by, array $data): User
     {
         $email = mb_strtolower(trim($data['email']));
@@ -35,7 +35,9 @@ class ManageSupplierMember
             return $user;
         });
 
-        $this->sendInvite($supplier, $by, $user);
+        if (empty($data['deliver_password'])) { // spec 051 · CA-11
+            $this->sendInvite($supplier, $by, $user);
+        }
 
         return $user;
     }

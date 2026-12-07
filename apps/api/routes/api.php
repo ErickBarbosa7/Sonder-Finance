@@ -61,6 +61,7 @@ Route::prefix('v1')->group(function () {
         Route::get('/team', [SupplierTeamController::class, 'index']);
         Route::post('/team', [SupplierTeamController::class, 'store'])->middleware('throttle:20,1');
         Route::patch('/team/{user}', [SupplierTeamController::class, 'update'])->whereNumber('user');
+        Route::post('/team/{user}/password', [SupplierTeamController::class, 'password'])->whereNumber('user')->middleware('throttle:20,1');
         Route::post('/team/{user}/resend', [SupplierTeamController::class, 'resend'])->whereNumber('user')->middleware('throttle:10,1');
         Route::get('/clients/{company}', [SupplierClientController::class, 'show'])->whereNumber('company');
         Route::get('/company-directory', [SupplierConnectionController::class, 'directory']);
@@ -116,6 +117,7 @@ Route::prefix('v1')->group(function () {
         Route::post('/suppliers/{supplier}/invite', [CompanySupplierController::class, 'invite']);
         Route::patch('/suppliers/{supplier}', [CompanySupplierController::class, 'update']);
         Route::delete('/suppliers/{supplier}', [CompanySupplierController::class, 'destroy']);
+        Route::post('/suppliers/{supplier}/password', [CompanySupplierController::class, 'assignPassword'])->middleware('throttle:20,1');
         Route::post('/suppliers/{supplier}/resend-invite', [CompanySupplierController::class, 'resendInvite']);
 
         Route::get('/rfqs', [RfqController::class, 'index']);
