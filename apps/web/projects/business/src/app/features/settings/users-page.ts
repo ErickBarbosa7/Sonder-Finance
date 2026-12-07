@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, signal } f
 import { rxResource } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
-import { LucideUserPlus, LucideUsers, LucideSearch } from '@lucide/angular';
+import { LucideEllipsis, LucidePencil, LucideRotateCw, LucideSearch, LucideUserCheck, LucideUserMinus, LucideUserPlus, LucideUsers } from '@lucide/angular';
 import { AuthStore, CompanyRole, ROLE_LABELS, SdButton, SdCard, SdEmptyState, SdField, SdInput, SdModal, SdPageHeader, SdSkeleton, SdTable, ToastService, toApiError, SdHelp, SdSelect, SelectOption, SdPersonName, joinPersonName, SdListControls, ListFilterState, parseListFilters, listFilterParams, applyListFilters } from 'ui';
 import { Router } from '@angular/router';
 import { CompanyUser, SettingsApi } from './settings.api';
@@ -18,7 +18,13 @@ const ROLE_HINT: Record<string, string> = {
   selector: 'app-users-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [SdListControls, SdPersonName, SdSelect, SdHelp, ReactiveFormsModule, SdPageHeader, SdCard, SdButton, SdTable, SdSkeleton, SdEmptyState, SdModal, SdField, SdInput,
-    LucideUserPlus, LucideUsers, LucideSearch],
+    LucideUserPlus, LucideUsers, LucideSearch, LucideEllipsis, LucidePencil, LucideRotateCw, LucideUserMinus, LucideUserCheck],
+  host: {
+    '(document:click)': 'closeMenuOutside($event)',
+    '(document:keydown.escape)': 'menu.set(null)',
+    '(window:resize)': 'menu.set(null)',
+    '(window:scroll)': 'menu.set(null)',
+  },
   template: `
     <sd-page-header title="Usuarios" description="Personas de tu empresa, sus roles y departamento.">
       <sd-help topic="users" />
@@ -72,21 +78,22 @@ const ROLE_HINT: Record<string, string> = {
                   </td>
                   <td>
                     @if (u.pending) {
-                      <span class="rounded-full bg-warning-50 px-2.5 py-0.5 text-xs font-medium text-warning-800 ring-1 ring-inset ring-warning-500/40">Invitación pendiente</span>
+                      <span class="inline-block whitespace-nowrap rounded-full bg-warning-50 px-2.5 py-0.5 text-xs font-medium text-warning-800 ring-1 ring-inset ring-warning-500/40">Invitación pendiente</span>
                     } @else if (u.is_active) {
-                      <span class="inline-flex items-center gap-1.5 text-xs font-medium text-success-800"><span class="size-1.5 rounded-full bg-success-600"></span>Activo</span>
+                      <span class="inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-medium text-success-800"><span class="size-1.5 rounded-full bg-success-600"></span>Activo</span>
                     } @else {
-                      <span class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500"><span class="size-1.5 rounded-full bg-slate-400"></span>Inactivo</span>
+                      <span class="inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-medium text-slate-500"><span class="size-1.5 rounded-full bg-slate-400"></span>Inactivo</span>
                     }
                   </td>
-                  <td class="text-right">
-                    <div class="flex flex-wrap justify-end gap-1">
+                  <td class="whitespace-nowrap text-right">
+                    <div class="flex items-center justify-end gap-1.5">
                       @if (u.pending) {
                         <button sdButton variant="secondary" size="sm" (click)="openPassword(u)">Asignar contraseña</button>
-                        <button sdButton variant="ghost" size="sm" [loading]="resending() === u.id" (click)="resend(u)">Reenviar invitación</button>
-                        <button sdButton variant="ghost" size="sm" (click)="openEmail(u)">Corregir correo</button>
-                      }
-                      @if (u.id !== auth.user()?.id) {
+                        <button type="button" data-row-menu aria-haspopup="menu" [attr.aria-expanded]="menu()?.user?.id === u.id" [attr.aria-label]="'Más acciones para ' + u.name" (click)="toggleMenu($event, u)"
+                          class="grid size-8 place-items-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40">
+                          <svg lucideEllipsis size="18" aria-hidden="true"></svg>
+                        </button>
+                      } @else if (u.id !== auth.user()?.id) {
                         <button sdButton variant="ghost" size="sm" (click)="toggleActive(u)">{{ u.is_active ? 'Desactivar' : 'Activar' }}</button>
                       }
                     </div>
@@ -98,6 +105,22 @@ const ROLE_HINT: Record<string, string> = {
         </div>
       }
     </sd-card>
+
+    @if (menu(); as m) {
+      <div data-row-menu role="menu" class="fixed z-40 w-56 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg" [style.top.px]="m.top" [style.right.px]="m.right">
+        <button type="button" role="menuitem" [disabled]="resending() === m.user.id" (click)="menu.set(null); resend(m.user)" class="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-slate-50 focus-visible:bg-slate-50 focus-visible:outline-none disabled:opacity-60">
+          <svg lucideRotateCw size="15" aria-hidden="true"></svg> Reenviar invitación
+        </button>
+        <button type="button" role="menuitem" (click)="menu.set(null); openEmail(m.user)" class="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-slate-50 focus-visible:bg-slate-50 focus-visible:outline-none">
+          <svg lucidePencil size="15" aria-hidden="true"></svg> Corregir correo
+        </button>
+        <div class="my-1.5 h-px bg-slate-100" role="separator"></div>
+        <button type="button" role="menuitem" (click)="menu.set(null); toggleActive(m.user)"
+          class="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium hover:bg-slate-50 focus-visible:outline-none" [class]="m.user.is_active ? 'text-danger-600 hover:bg-danger-50' : 'text-slate-700'">
+          @if (m.user.is_active) { <svg lucideUserMinus size="15" aria-hidden="true"></svg> Desactivar } @else { <svg lucideUserCheck size="15" aria-hidden="true"></svg> Activar }
+        </button>
+      </div>
+    }
 
     <sd-modal title="Asignar contraseña" [description]="passwordTarget() ? 'Para ' + passwordTarget()!.name + '. Tendrá que cambiarla al entrar.' : ''" [open]="!!passwordTarget()" (openChange)="!$event && closePassword()">
       @if (issued(); as pwd) {
@@ -259,6 +282,20 @@ export class UsersPage {
   protected readonly emailTarget = signal<CompanyUser | null>(null);
   protected readonly newEmail = signal('');
   protected readonly resending = signal<number | null>(null);
+
+  /** Menú ⋯ de cada fila pendiente. Va con `fixed` para que la tabla con scroll no lo recorte. */
+  protected readonly menu = signal<{ user: CompanyUser; top: number; right: number } | null>(null);
+
+  protected toggleMenu(e: Event, user: CompanyUser) {
+    e.stopPropagation();
+    if (this.menu()?.user.id === user.id) { this.menu.set(null); return; }
+    const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    this.menu.set({ user, top: r.bottom + 4, right: window.innerWidth - r.right });
+  }
+
+  protected closeMenuOutside(e: Event) {
+    if (this.menu() && !(e.target as HTMLElement).closest('[data-row-menu]')) this.menu.set(null);
+  }
 
   protected openPassword(u: CompanyUser) {
     this.errors.set({});
