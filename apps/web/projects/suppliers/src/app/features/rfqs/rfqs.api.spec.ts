@@ -1,4 +1,4 @@
-import { RFQ_FILTERS, rfqFilterOf, rfqMatchesFilter, supplierRfqState } from './rfqs.api';
+import { RFQ_FILTERS, noQuoteMessage, rfqFilterOf, rfqMatchesFilter, supplierRfqState } from './rfqs.api';
 
 describe('supplierRfqState', () => {
   const base = { status: 'open' as const, accepting_quotes: true, invite_status: 'viewed' as const, quotation: null };
@@ -41,5 +41,13 @@ describe('rfq filters (021 · CA-1)', () => {
     expect(rfqMatchesFilter({ ...base, quotation: null }, 'todas')).toBe(true);
     expect(rfqMatchesFilter({ ...base, quotation: null }, 'enviadas')).toBe(false);
     expect(RFQ_FILTERS.map((f) => f.label)).toEqual(['Todas', 'Por cotizar', 'Enviadas', 'Ganadas', 'No seleccionadas', 'Cerradas']);
+  });
+});
+
+describe("noQuoteMessage (spec 060)", () => {
+  it("explains why there is no quotation", () => {
+    expect(noQuoteMessage({ invite_status: "declined", status: "open" }, "Constructora")).toBe("Declinaste cotizar esta solicitud. Constructora ya fue avisada.");
+    expect(noQuoteMessage({ invite_status: "viewed", status: "cancelled" }, "Constructora")).toBe("Constructora canceló esta solicitud. Ya no necesitas cotizar.");
+    expect(noQuoteMessage({ invite_status: "viewed", status: "awarded" }, "Constructora")).toBe("Esta solicitud cerró sin que enviaras una cotización.");
   });
 });

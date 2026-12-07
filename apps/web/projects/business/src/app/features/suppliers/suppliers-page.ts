@@ -51,7 +51,7 @@ import { SuppliersApi } from './suppliers.api';
     }
 
     @if (tab() === 'requests') {
-      <app-supplier-requests [canRespond]="canInvite()" (answered)="mine.reload(); directory.reload()" />
+      <app-supplier-requests [canRespond]="canInvite()" (answered)="mine.reload(); directory.reload(); requests.reload()" />
     } @else if (loading()) {
       <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">@for (i of [1,2,3]; track i) { <sd-skeleton class="h-52 rounded-xl" /> }</div>
     } @else if (list().length === 0) {
@@ -204,7 +204,14 @@ export class SuppliersPage {
   protected readonly draft = signal<string | null>(null);
 
   /** Spec 039: se actualiza con avisos nuevos. */
-  private readonly live = onLiveChange(['supplier_'], () => { this.mine.reload(); this.directory.reload(); });
+  private readonly requestsList = viewChild(SupplierRequests);
+  /** Spec 062: `connection_*` avisa de solicitudes nuevas o respondidas; el contador de Solicitudes debe seguirlas. */
+  private readonly live = onLiveChange(['supplier_', 'connection_'], () => {
+    this.mine.reload();
+    this.directory.reload();
+    this.requests.reload();
+    this.requestsList()?.list.reload();
+  });
   constructor() {
     let t: ReturnType<typeof setTimeout> | undefined;
     effect(() => {

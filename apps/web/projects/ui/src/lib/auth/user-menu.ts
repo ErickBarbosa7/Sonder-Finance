@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, signal } from '@angular/core';
 import { LucideChevronsUpDown, LucideLogOut, LucideCheck, LucideCircleHelp, LucideSettings } from '@lucide/angular';
 import { RouterLink } from '@angular/router';
 import { HelpStore } from '../help/help';
@@ -10,7 +10,12 @@ import { ROLE_LABELS } from './auth.models';
   selector: 'sd-user-menu',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, LucideChevronsUpDown, LucideLogOut, LucideCheck, LucideCircleHelp, LucideSettings],
-  host: { class: 'relative block' },
+  host: {
+    class: 'relative block',
+    // Spec 061: se cierra con clic fuera o con Esc.
+    '(document:click)': 'closeOutside($event)',
+    '(document:keydown.escape)': 'closeWithEscape()',
+  },
   template: `
     <button type="button" (click)="open.set(!open())" [attr.aria-expanded]="open()" aria-haspopup="menu"
       class="flex w-full items-center gap-3 rounded-lg p-2 text-left hover:bg-slate-50">
@@ -55,6 +60,18 @@ export class SdUserMenu {
   protected readonly auth = inject(AuthStore);
   protected readonly open = signal(false);
   private readonly help = inject(HelpStore);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  protected closeOutside(e: Event): void {
+    if (this.open() && !this.host.nativeElement.contains(e.target as Node)) this.open.set(false);
+  }
+
+  /** Devuelve el foco al botón para no perder el lugar con el teclado. */
+  protected closeWithEscape(): void {
+    if (!this.open()) return;
+    this.open.set(false);
+    this.host.nativeElement.querySelector('button')?.focus();
+  }
 
   protected resetHelp(): void {
     this.help.reset();
