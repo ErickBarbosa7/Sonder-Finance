@@ -6,7 +6,7 @@ import { firstValueFrom } from 'rxjs';
 import { LucideDownload } from '@lucide/angular';
 import {
   MoneyPipe, SdButton, SdCard, SdDatePipe, SdDetailFrame, SdEmptyState, SdField, SdInput, SdModal, SdSkeleton, SdStatusBadge, SdTable, SdTimeline, ToastService, toApiError, onLiveChange } from 'ui';
-import { NEXT_ACTION, NOTE_LIMIT, SupplierOrdersApi, missingQuantity } from './orders.api';
+import { NEXT_ACTION, NOTE_LIMIT, RECEIPT_LABEL, SupplierOrdersApi, missingQuantity } from './orders.api';
 
 @Component({
   selector: 'app-order-page',
@@ -77,7 +77,7 @@ import { NEXT_ACTION, NOTE_LIMIT, SupplierOrdersApi, missingQuantity } from './o
               @for (r of o.receipts; track r.id) {
                 <li class="rounded-lg bg-slate-50 px-4 py-3">
                   <p class="font-medium text-slate-800">
-                    {{ r.status === 'complete' ? 'Recepción completa' : 'Recepción parcial' }}
+                    {{ receiptLabel[r.status] }}
                     <span class="font-normal text-slate-500">· {{ r.at | sdDate }}@if (r.by) { · {{ r.by }} }</span>
                   </p>
                   <p class="mt-1 text-slate-600">{{ receiptSummary(o, r) }}</p>
@@ -127,6 +127,7 @@ export class OrderPage {
     return !!o && (['delivered', 'closed'].includes(o.status) || (o.items ?? []).some((i) => +i.received_quantity > 0));
   });
   protected readonly missing = missingQuantity;
+  protected readonly receiptLabel = RECEIPT_LABEL;
 
   protected receiptSummary(o: NonNullable<ReturnType<OrderPage['o']>>, r: NonNullable<typeof o.receipts>[number]): string {
     return r.items

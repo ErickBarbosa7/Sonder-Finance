@@ -26,6 +26,7 @@
 - RN-4 Una recepción no puede exceder la cantidad pendiente de cada ítem.
 - RN-5 Una solicitud tiene como máximo una OC (cuenta también el borrador, spec 046).
 - RN-7 Reabrir se permite siempre que la OC esté `closed`, sin límite de veces; el motivo es obligatorio (3 a 300 caracteres). No borra ni modifica recepciones ya registradas.
+  Spec 058: al reabrir se indica qué cantidad no llegó; queda como pendiente mediante una recepción `adjustment`.
 - RN-6 Compra directa solo con proveedores con vínculo activo; IVA 0, 8 o 16. Spec 046: se puede guardar como borrador sin proveedor ni folio y emitirla después.
 
 ## UX

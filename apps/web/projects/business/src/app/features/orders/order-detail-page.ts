@@ -6,7 +6,7 @@ import { firstValueFrom } from 'rxjs';
 import { LucideArrowLeft, LucideDownload, LucidePackageCheck, LucidePencil, LucideRotateCcw, LucideTrash2 } from '@lucide/angular';
 import { MoneyPipe, SdButton, SdCard, SdDatePipe, SdEmptyState, SdField, SdInput, SdModal, SdSkeleton, SdStatusBadge, SdTable, SdTimeline, ToastService, toApiError, SdCharCount, onLiveChange } from 'ui';
 import { DirectOrderItem, DirectOrderModal } from './direct-order-modal';
-import { OrdersApi, receivedPct } from './orders.api';
+import { OrdersApi, RECEIPT_LABEL, receivedPct } from './orders.api';
 
 const STEPS = [
   { status: 'issued', label: 'Emitida' }, { status: 'accepted', label: 'Aceptada' }, { status: 'in_progress', label: 'En proceso' },
@@ -50,10 +50,14 @@ const STEPS = [
           } @else {
             <button sdButton variant="secondary" [loading]="downloading()" (click)="download()"><svg lucideDownload size="16" aria-hidden="true"></svg> Descargar PDF</button>
           }
-          @if (o.status !== 'draft' && o.status !== 'closed') {
-            <button sdButton (click)="openReceive()"><svg lucidePackageCheck size="16" aria-hidden="true"></svg> Registrar recepción</button>
-          } @else {
+          @if (o.status === 'closed') {
             <button sdButton variant="secondary" (click)="openReopen()"><svg lucideRotateCcw size="16" aria-hidden="true"></svg> Reabrir orden</button>
+          } @else if (o.status !== 'draft') {
+            @if (pendingItems().length) {
+              <button sdButton (click)="openReceive()"><svg lucidePackageCheck size="16" aria-hidden="true"></svg> Registrar recepción</button>
+            } @else {
+              <button sdButton variant="secondary" (click)="openReopen()"><svg lucideRotateCcw size="16" aria-hidden="true"></svg> Corregir recepción</button>
+            }
           }
         </div>
       </header>
@@ -108,7 +112,7 @@ const STEPS = [
                 @for (r of o.receipts; track r.id) {
                   <li class="py-3 first:pt-0 last:pb-0">
                     <div class="flex items-center justify-between gap-2">
-                      <p class="text-sm font-medium text-navy-900">{{ r.status === 'complete' ? 'Recepción completa' : 'Recepción parcial' }}</p>
+                      <p class="text-sm font-medium text-navy-900">{{ receiptLabel[r.status] }}</p>
                       <p class="text-xs text-slate-500">{{ r.by }} · {{ r.at | sdDate: true }}</p>
                     </div>
                     <p class="mt-1 text-sm text-slate-600">
@@ -170,14 +174,33 @@ const STEPS = [
         </ng-container>
       </sd-modal>
 
-      <sd-modal title="Reabrir orden" [description]="'La orden ' + o.folio + ' volverá al estado anterior y avisaremos al proveedor. Lo recibido no se borra.'" [(open)]="reopenOpen">
+      <sd-modal [title]="o.status === 'closed' ? 'Reabrir orden' : 'Corregir recepción'" size="lg"
+        [description]="(o.status === 'closed' ? 'La orden ' + o.folio + ' volverá al estado anterior' : 'La orden ' + o.folio + ' seguirá abierta') + ' y avisaremos al proveedor. Las recepciones anteriores no se borran.'" [(open)]="reopenOpen">
+        <div class="space-y-3">
+          @if (reopenItems().length) {
+            <p class="text-sm text-slate-600">
+              @if (pendingItems().length) { Opcional. Indica si algo de lo recibido no llegó o llegó mal. }
+              @else { Indica cuánto de lo recibido no llegó o llegó mal. Quedará pendiente por recibir. }
+            </p>
+          }
+          @for (i of reopenItems(); track i.id) {
+            <sd-field [label]="i.description" [for]="'b' + i.id" [hint]="'Recibido ' + (+i.received_quantity) + ' de ' + (+i.quantity) + ' ' + i.unit" [error]="errors()['items.' + $index + '.quantity']">
+              <div class="flex gap-2">
+                <input sdInput [id]="'b' + i.id" type="number" min="0" [max]="+i.received_quantity" step="any" class="tabular"
+                  [ngModel]="back()[i.id]" (ngModelChange)="setBack(i.id, $event)" />
+                <button sdButton variant="ghost" type="button" (click)="setBack(i.id, +i.received_quantity)">Todo</button>
+              </div>
+            </sd-field>
+          }
+          @if (errors()['items']) { <p class="text-sm text-danger-600" role="alert">{{ errors()['items'] }}</p> }
         <sd-field label="Motivo" for="reopen-reason" [required]="true" [error]="reopenError()" hint="Queda en el historial de la orden.">
           <textarea sdInput id="reopen-reason" rows="3" maxlength="300" [(ngModel)]="reason"></textarea>
           <sd-char-count [value]="reason" [max]="300" />
         </sd-field>
+        </div>
         <ng-container modalActions>
           <button sdButton variant="secondary" type="button" (click)="reopenOpen.set(false)">Cancelar</button>
-          <button sdButton type="button" [loading]="busy()" (click)="reopen()">Reabrir</button>
+          <button sdButton type="button" [loading]="busy()" (click)="reopen()">{{ o.status === 'closed' ? 'Reabrir' : 'Corregir' }}</button>
         </ng-container>
       </sd-modal>
     }
@@ -196,6 +219,10 @@ export class OrderDetailPage {
   protected readonly o = computed(() => this.res.value()?.data);
   protected readonly stepIndex = computed(() => STEPS.findIndex((s) => s.status === this.o()?.status));
   protected readonly pct = computed(() => receivedPct(this.o()?.items ?? []));
+  protected readonly receiptLabel = RECEIPT_LABEL;
+  /** Spec 058: artículos con algo recibido; de ahí se devuelve lo que no llegó. */
+  protected readonly reopenItems = computed(() => (this.o()?.items ?? []).filter((i) => +i.received_quantity > 0));
+  protected readonly back = signal<Record<number, number>>({});
   protected readonly pendingItems = computed(() => (this.o()?.items ?? []).filter((i) => +i.pending_quantity > 0));
 
   protected readonly editOpen = signal(false);
@@ -216,9 +243,13 @@ export class OrderDetailPage {
 
   protected openReopen() {
     this.reason = '';
+    this.back.set({});
+    this.errors.set({});
     this.reopenError.set(null);
     this.reopenOpen.set(true);
   }
+
+  protected setBack(id: number, v: number | null) { this.back.update((q) => ({ ...q, [id]: Number(v) || 0 })); }
 
   protected async reopen() {
     const o = this.o();
@@ -227,14 +258,22 @@ export class OrderDetailPage {
       this.reopenError.set('Escribe el motivo para reabrir la orden.');
       return;
     }
+    const items = this.reopenItems().map((i) => ({ purchase_order_item_id: i.id, quantity: this.back()[i.id] ?? 0 }));
+    if (!this.pendingItems().length && !items.some((i) => i.quantity > 0)) {
+      this.errors.set({ items: 'Indica qué cantidad no llegó para poder continuar.' });
+      return;
+    }
+    this.errors.set({});
     this.busy.set(true);
     try {
-      await firstValueFrom(this.api.reopen(o.id, this.reason.trim()));
+      await firstValueFrom(this.api.reopen(o.id, this.reason.trim(), items));
       this.reopenOpen.set(false);
-      this.toast.success(`${o.folio} reabierta.`);
+      this.toast.success(o.status === 'closed' ? `${o.folio} reabierta.` : `Recepción de ${o.folio} corregida.`);
       this.res.reload();
     } catch (e) {
-      this.reopenError.set(toApiError(e).fields['reason'] ?? toApiError(e).message);
+      const err = toApiError(e);
+      this.errors.set(err.fields);
+      this.reopenError.set(err.fields['reason'] ?? (Object.keys(err.fields).length ? null : err.message));
     } finally {
       this.busy.set(false);
     }

@@ -5,6 +5,14 @@ import { API_URL, TimelineEntry } from 'ui';
 
 export type OrderStatus = 'draft' | 'issued' | 'accepted' | 'in_progress' | 'delivered' | 'closed';
 
+/** Spec 058: `adjustment` devuelve cantidades a pendiente al reabrir o corregir. */
+export type ReceiptKind = 'partial' | 'complete' | 'adjustment';
+export const RECEIPT_LABEL: Record<ReceiptKind, string> = {
+  partial: 'Recepción parcial',
+  complete: 'Recepción completa',
+  adjustment: 'Corrección',
+};
+
 export interface OrderItem {
   id: number;
   purchase_request_item_id: number | null;
@@ -34,7 +42,7 @@ export interface PurchaseOrder {
   purchase_request?: { id: number; folio: string; title: string; needed_by: string };
   creator?: { id: number; name: string };
   items?: OrderItem[];
-  receipts?: { id: number; status: 'partial' | 'complete'; notes: string | null; by: string | null; at: string; items: { purchase_order_item_id: number; quantity: string }[] }[];
+  receipts?: { id: number; status: ReceiptKind; notes: string | null; by: string | null; at: string; items: { purchase_order_item_id: number; quantity: string }[] }[];
   timeline?: TimelineEntry[];
 }
 
@@ -68,8 +76,9 @@ export class OrdersApi {
     return this.http.post<{ data: PurchaseOrder }>(`${this.base}/purchase-orders/${id}/receipts`, { items, notes });
   }
 
-  reopen(id: number, reason: string) {
-    return this.http.post<{ data: PurchaseOrder }>(`${this.base}/purchase-orders/${id}/reopen`, { reason });
+  /** Spec 058: `items` = cantidad que no llegó por artículo; sin ellos solo reabre si ya había pendientes. */
+  reopen(id: number, reason: string, items: { purchase_order_item_id: number; quantity: number }[] = []) {
+    return this.http.post<{ data: PurchaseOrder }>(`${this.base}/purchase-orders/${id}/reopen`, items.length ? { reason, items } : { reason });
   }
 
   /** Descarga el PDF con el token de sesión (no basta un enlace directo). */
