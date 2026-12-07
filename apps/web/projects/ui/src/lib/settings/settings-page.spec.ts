@@ -1,5 +1,7 @@
 import { signal } from '@angular/core';
+import { provideHttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
+import { API_URL } from '../api/api';
 import { AuthStore } from '../auth/auth.store';
 import { LANDING_URL } from '../auth/handoff';
 import { SdSettingsPage } from './settings-page';
@@ -15,7 +17,9 @@ function render(landing: string | null) {
   Object.defineProperty(globalThis, 'localStorage', { value: storage, configurable: true });
   TestBed.configureTestingModule({
     providers: [
-      { provide: AuthStore, useValue: { user: signal({ id: 1, name: 'Ana', email: 'ana@test' }), company: signal({ name: 'ACME', roles: [] }) } },
+      provideHttpClient(),
+      { provide: API_URL, useValue: '/api' },
+      { provide: AuthStore, useValue: { user: signal({ id: 1, name: 'Ana', email: 'ana@test' }), company: signal({ name: 'ACME', roles: [] }), isAuthenticated: () => false } },
       { provide: LANDING_URL, useValue: landing },
     ],
   });

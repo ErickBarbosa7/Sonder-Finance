@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { CONNECTION_ERROR, apiMessage } from './access-api';
-import { AccountType, entryUrl } from './access-state';
+import { AccountType, SESSION_EXPIRED_MESSAGE, entryUrl } from './access-state';
 import { ENTRY_URLS } from './entry-urls';
 import { LoginResponse } from 'ui';
 import { PasswordField } from './password-field';
@@ -16,6 +16,9 @@ import { PasswordField } from './password-field';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormsModule, PasswordField],
   template: `
+    @if (expired() && !error()) {
+      <p class="mb-5 rounded-xl px-4 py-3 text-sm" style="border: 1px solid var(--as-border-strong); background: var(--as-surface); color: var(--as-text);" role="status">{{ expiredMessage }}</p>
+    }
     @if (error()) {
       <p class="mb-5 rounded-xl px-4 py-3 text-sm" style="border: 1px solid rgba(180,50,50,.22); background: rgba(180,50,50,.06); color: var(--as-text);" role="alert">{{ error() }}</p>
     }
@@ -39,6 +42,8 @@ import { PasswordField } from './password-field';
 export class LoginForm {
   readonly type = input.required<AccountType>();
   readonly volver = input<string>();
+  readonly expired = input(false);
+  protected readonly expiredMessage = SESSION_EXPIRED_MESSAGE;
   private readonly http = inject(HttpClient);
   protected email = '';
   protected password = signal('');
