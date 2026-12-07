@@ -263,7 +263,13 @@ export class OrderDetailPage {
     try {
       const res = await firstValueFrom(this.api.receive(o.id, items, this.notes.trim() || undefined));
       this.receiveOpen.set(false);
-      this.toast.success(res.data.status === 'closed' ? `Todo recibido. ${o.folio} cerrada.` : 'Recepción parcial registrada.');
+      if (res.data.status === 'closed') {
+        // Spec 055 · CA-4: la última recepción cierra la orden; se muestra en Recepciones › Recibidas.
+        this.toast.success(`Todo recibido. ${o.folio} cerrada.`);
+        await this.router.navigate(['/recepciones'], { queryParams: { vista: 'recibidas' } });
+        return;
+      }
+      this.toast.success('Recepción parcial registrada.');
       this.res.reload();
     } catch (e) {
       const err = toApiError(e);

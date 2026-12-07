@@ -38,4 +38,23 @@ describe('OrdersPage receiving mode (spec 052)', () => {
     const req = TestBed.inject(HttpTestingController).expectOne((r) => r.url === '/api/purchase-orders');
     expect(req.request.params.has('pending_receipt')).toBe(false);
   });
+
+  it('spec 055 · CA-1, CA-2 lists closed orders in the received view', async () => {
+    vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => undefined, removeItem: () => undefined });
+    TestBed.configureTestingModule({ providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting(), { provide: API_URL, useValue: '/api' }, { provide: CLIENT_APP, useValue: 'web' }] });
+    const f = TestBed.createComponent(OrdersPage);
+    f.componentRef.setInput('receiving', true);
+    f.componentRef.setInput('vista', 'recibidas');
+    f.detectChanges();
+    const req = TestBed.inject(HttpTestingController).expectOne((r) => r.url === '/api/purchase-orders');
+    expect(req.request.params.get('status')).toBe('closed');
+    expect(req.request.params.has('pending_receipt')).toBe(false);
+    req.flush({ data: [order(3, 'closed')], meta: { current_page: 1, last_page: 1, total: 1, per_page: 20 } });
+    await tick();
+    f.detectChanges();
+    const root = f.nativeElement as HTMLElement;
+    expect(root.textContent).toContain('OC-00003');
+    expect(root.textContent).toContain('Pendientes');
+    expect(root.textContent).toContain('Recibidas');
+  });
 });

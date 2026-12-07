@@ -11,7 +11,10 @@ import { OrdersApi } from './orders.api';
   imports: [SdListControls, SdPagination, SdHelp, RouterLink, SdPageHeader, SdSegmented, SdCard, SdTable, SdSkeleton, SdEmptyState, SdButton, SdStatusBadge, SdDatePipe, MoneyPipe, LucidePackage],
   template: `
     @if (receiving()) {
-      <sd-page-header title="Recepciones" description="Órdenes abiertas con mercancía por recibir. Abre una para registrar lo que llegó."><sd-help topic="receipts" /></sd-page-header>
+      <sd-page-header title="Recepciones" [description]="received() ? 'Órdenes cuya mercancía ya llegó completa.' : 'Órdenes abiertas con mercancía por recibir. Abre una para registrar lo que llegó.'"><sd-help topic="receipts" /></sd-page-header>
+      <div class="mb-4">
+        <sd-segmented [options]="views" [value]="received() ? 'recibidas' : ''" (valueChange)="router.navigate([], { queryParams: { vista: $event || null, pagina: null }, queryParamsHandling: 'merge' })" />
+      </div>
     } @else {
       <sd-page-header title="Órdenes de compra" description="Órdenes enviadas a proveedores y lo que ya se recibió."><sd-help topic="orders" /></sd-page-header>
       <div class="mb-4 flex flex-wrap items-center gap-3">
@@ -28,7 +31,7 @@ import { OrdersApi } from './orders.api';
           <button sdButton variant="secondary" (click)="setFilters(clearState)">Limpiar filtros</button>
         </sd-empty-state>
       } @else if (rows().length === 0) {
-        <sd-empty-state [title]="receiving() ? 'Nada por recibir' : 'Aún no hay órdenes de compra'" description="Genera una desde una cotización adjudicada o con compra directa en una solicitud aprobada.">
+        <sd-empty-state [title]="received() ? 'Aún no hay órdenes recibidas' : receiving() ? 'Nada por recibir' : 'Aún no hay órdenes de compra'" [description]="received() ? 'Cuando recibas todo lo de una orden, aparecerá aquí.' : 'Genera una desde una cotización adjudicada o con compra directa en una solicitud aprobada.'">
           <svg emptyIcon lucidePackage size="22"></svg>
           <a sdButton routerLink="/cotizaciones" [queryParams]="{ estado: 'awarded' }">Ver cotizaciones adjudicadas</a>
         </sd-empty-state>
@@ -60,6 +63,8 @@ import { OrdersApi } from './orders.api';
 export class OrdersPage {
   readonly estado = input<string>();
   readonly pagina = input<string>();
+  /** Spec 055: en Recepciones, `recibidas` lista las órdenes cerradas. */
+  readonly vista = input<string>();
   readonly orden = input<string>();
   readonly fecha = input<string>();
   readonly desde = input<string>();
@@ -72,19 +77,21 @@ export class OrdersPage {
   protected readonly sorts = ['recent', 'oldest', 'name_asc', 'name_desc', 'amount_desc', 'amount_asc'] as const;
   /** Modo Recepciones: la API devuelve solo órdenes abiertas con mercancía por recibir (spec 052); las entregadas van primero. */
   readonly receiving = input(false);
+  protected readonly received = computed(() => this.receiving() && this.vista() === 'recibidas');
+  protected readonly views = [{ value: '', label: 'Pendientes' }, { value: 'recibidas', label: 'Recibidas' }];
   protected readonly router = inject(Router);
   private readonly api = inject(OrdersApi);
   protected readonly filters = [
     { value: '', label: 'Todas' }, { value: 'draft', label: 'Borradores' }, { value: 'issued', label: 'Emitidas' }, { value: 'accepted', label: 'Aceptadas' },
     { value: 'in_progress', label: 'En proceso' }, { value: 'delivered', label: 'Entregadas' }, { value: 'closed', label: 'Cerradas' },
   ];
-  protected readonly list = rxResource({ params: () => (this.receiving() ? { status: '', extra: { pending_receipt: '1' }, page: Number(this.pagina() ?? 1) || 1 } : { status: this.estado() ?? '', extra: listFilterApiParams(this.filterState()), page: Number(this.pagina() ?? 1) || 1 }), stream: ({ params }) => this.api.list(params.status, params.extra, params.page) });
+  protected readonly list = rxResource({ params: () => (this.received() ? { status: 'closed', extra: {}, page: Number(this.pagina() ?? 1) || 1 } : this.receiving() ? { status: '', extra: { pending_receipt: '1' }, page: Number(this.pagina() ?? 1) || 1 } : { status: this.estado() ?? '', extra: listFilterApiParams(this.filterState()), page: Number(this.pagina() ?? 1) || 1 }), stream: ({ params }) => this.api.list(params.status, params.extra, params.page) });
   protected readonly meta = computed(() => this.list.value()?.meta);
   /** Spec 039: se actualiza con avisos nuevos. */
   private readonly live = onLiveChange(['order_'], () => this.list.reload());
   protected readonly rows = computed(() => {
     const all = this.list.value()?.data ?? [];
-    if (!this.receiving()) return all;
+    if (!this.receiving() || this.received()) return all;
     return [...all].sort((a, b) => Number(b.status === 'delivered') - Number(a.status === 'delivered'));
   });
 }
