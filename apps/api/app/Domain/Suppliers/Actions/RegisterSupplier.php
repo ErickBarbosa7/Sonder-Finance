@@ -15,7 +15,9 @@ class RegisterSupplier
     public function handle(array $data): User
     {
         return DB::transaction(function () use ($data) {
+            // Quien se registra por su cuenta ya eligió su contraseña: no queda como invitación pendiente.
             $user = User::create([...$data['user'], 'type' => UserType::Supplier]);
+            $user->forceFill(['email_verified_at' => now()])->save();
             $supplier = Supplier::create([
                 ...$data['supplier'],
                 'rfc' => strtoupper((string) $data['supplier']['rfc']),

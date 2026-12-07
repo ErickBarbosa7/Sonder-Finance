@@ -29,8 +29,8 @@ class RegisterCompany
                 'email' => strtolower($data['user']['email']),
                 'password' => $data['user']['password'],
                 'type' => UserType::Company,
-                'email_verified_at' => now(),
             ]);
+            $user->forceFill(['email_verified_at' => now()])->save(); // eligió su propia contraseña: no es invitación pendiente
             $company->users()->attach($user->id, ['department_id' => $department->id]);
             setPermissionsTeamId($company->id);
             $user->syncRoles([CompanyRole::Admin->value, CompanyRole::Buyer->value]);
