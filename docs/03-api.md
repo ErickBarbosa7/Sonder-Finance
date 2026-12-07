@@ -38,7 +38,10 @@ Base: `/api/v1`. JSON. Auth: `Authorization: Bearer <token>` (Sanctum). Empresa 
 | GET/PUT | `/company` |
 | CRUD | `/departments` |
 | CRUD | `/users` (invitar, asignar roles y departamento) |
-| POST | `/users/{id}/password` (admin asigna contraseña temporal a un pendiente; devuelve la generada una sola vez) |
+| POST | `/users/{id}/password` (admin asigna o restablece una contraseña temporal; devuelve la generada una sola vez; no a uno mismo) |
+| POST | `/suppliers/{id}/password` (admin/comprador da acceso al contacto pendiente de un proveedor que registró; spec 053) |
+| POST | `/supplier/team/{id}/password` (persona del equipo del proveedor asigna o restablece a otra de su equipo; spec 053) |
+| — | `deliver_password: true` en `POST /users`, `POST /suppliers` y `POST /supplier/team` crea la cuenta activa sin correo y devuelve `password` una sola vez (spec 053 · CA-11) |
 | POST | `/users/{id}/resend` (reenvía invitación, 1 por minuto) · PATCH `/users/{id}/email` (corrige correo de un pendiente) |
 | POST | `/auth/change-password` (quien tiene `must_change_password` crea su contraseña) |
 | GET | `/dashboard` |

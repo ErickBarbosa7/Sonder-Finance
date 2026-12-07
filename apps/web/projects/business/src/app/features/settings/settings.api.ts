@@ -26,6 +26,8 @@ export interface InviteUserPayload {
   phone?: string | null;
   department_id: number | null;
   roles: CompanyRole[];
+  /** Spec 053 · CA-11: sin correo; la API devuelve una contraseña temporal. */
+  deliver_password?: boolean;
 }
 
 type Data<T> = { data: T };
@@ -41,7 +43,7 @@ export class SettingsApi {
   deleteDepartment(id: number) { return this.http.delete<void>(`${this.base}/departments/${id}`); }
 
   users(search = '') { return this.http.get<Data<CompanyUser[]>>(`${this.base}/users`, { params: search ? { search } : {} }); }
-  inviteUser(payload: InviteUserPayload) { return this.http.post<Data<CompanyUser>>(`${this.base}/users`, payload); }
+  inviteUser(payload: InviteUserPayload) { return this.http.post<Data<CompanyUser> & { password?: string | null }>(`${this.base}/users`, payload); }
   updateUser(id: number, payload: Partial<Pick<CompanyUser, 'is_active'> & { roles: CompanyRole[]; department_id: number | null }>) {
     return this.http.patch<Data<CompanyUser>>(`${this.base}/users/${id}`, payload);
   }

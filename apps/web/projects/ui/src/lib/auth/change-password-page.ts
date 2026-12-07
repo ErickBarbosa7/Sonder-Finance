@@ -1,13 +1,17 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { AuthStore, SdButton, SdCard, SdField, SdInput, toApiError } from 'ui';
+import { SdButton } from '../components/button';
+import { SdCard } from '../components/card';
+import { SdField, SdInput } from '../components/field';
+import { toApiError } from '../api/errors';
+import { AuthStore } from './auth.store';
 
 const MIN_LENGTH = 8; // misma política que la API (spec 031)
 
-/** Spec 047 · CA-3: quien entra con contraseña temporal crea la suya antes de usar la app. */
+/** Specs 047 y 053 · CA-3, CA-4 (Business y Suppliers): quien entra con contraseña temporal crea la suya antes de usar la app. */
 @Component({
-  selector: 'app-change-password-page',
+  selector: 'sd-change-password-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ReactiveFormsModule, SdButton, SdCard, SdField, SdInput],
   template: `
@@ -31,7 +35,7 @@ const MIN_LENGTH = 8; // misma política que la API (spec 031)
     </main>
   `,
 })
-export class ChangePasswordPage {
+export class SdChangePasswordPage {
   private readonly auth = inject(AuthStore);
   private readonly router = inject(Router);
   protected readonly saving = signal(false);

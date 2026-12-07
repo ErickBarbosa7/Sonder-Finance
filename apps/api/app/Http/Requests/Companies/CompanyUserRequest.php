@@ -29,6 +29,7 @@ class CompanyUserRequest extends FormRequest
             'roles' => [$creating ? 'required' : 'sometimes', 'array', 'min:1'],
             'roles.*' => [Rule::in(CompanyRole::values())],
             'is_active' => ['sometimes', 'boolean'],
+            'deliver_password' => ['sometimes', 'boolean'], // spec 053 · CA-11
         ];
     }
 

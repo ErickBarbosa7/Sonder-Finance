@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { SdNotificationsPage, authGuard, landingRedirect } from 'ui';
+import { SdChangePasswordPage, SdNotificationsPage, authGuard, landingRedirect, passwordChangeGuard } from 'ui';
 
 export const routes: Routes = [
   { path: 'entrar', title: 'Entrando · Sonder', loadComponent: () => import('./core/auth-pages').then((m) => m.HandoffPage) },
@@ -8,9 +8,10 @@ export const routes: Routes = [
   { path: 'registro', canActivate: [landingRedirect('suppliers', 'crear')], children: [] },
   { path: 'recuperar', canActivate: [landingRedirect('suppliers', 'recuperar')], children: [] },
   { path: 'restablecer', canActivate: [landingRedirect('suppliers', 'restablecer')], children: [] },
+  { path: 'cambiar-contrasena', title: 'Crea tu contraseña · Sonder', canActivate: [authGuard, passwordChangeGuard], component: SdChangePasswordPage },
   {
     path: '',
-    canActivate: [authGuard],
+    canActivate: [authGuard, passwordChangeGuard],
     loadComponent: () => import('./core/app-layout').then((m) => m.AppLayout),
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'inicio' },

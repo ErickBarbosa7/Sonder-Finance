@@ -31,6 +31,7 @@ class OnboardSupplierRequest extends FormRequest
             'rfc' => ['required', 'string', 'regex:'.SupplierProfileRules::RFC_REGEX],
             'contact_name' => ['required_unless:no_access,true', 'nullable', 'string', 'max:120', new PersonName],
             'no_access' => ['sometimes', 'boolean'],
+            'deliver_password' => ['sometimes', 'boolean'], // spec 053 · CA-11
             'email' => ['required_unless:no_access,true', 'nullable', 'email', 'max:160'],
             'phone' => ['nullable', 'string', new MexicanPhone],
             'city' => ['nullable', 'string', 'max:80'],

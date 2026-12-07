@@ -23,13 +23,15 @@ export class SuppliersApi {
     if (category) params['category'] = category;
     return this.http.get<{ data: SupplierProfile[]; meta: { current_page: number; last_page: number; total: number; per_page: number } }>(`${this.base}/supplier-directory`, { params });
   }
-  onboard(body: { no_access?: boolean; name: string; legal_name: string; rfc: string; contact_name: string | null; email: string | null; phone: string | null; city: string | null; categories: string[] }) {
-    return this.http.post<{ data: SupplierProfile; message: string }>(`${this.base}/suppliers`, body);
+  onboard(body: { no_access?: boolean; name: string; legal_name: string; rfc: string; contact_name: string | null; email: string | null; phone: string | null; city: string | null; categories: string[]; deliver_password?: boolean }) {
+    return this.http.post<{ data: SupplierProfile; message: string; password?: string | null }>(`${this.base}/suppliers`, body);
   }
   update(id: number, body: Parameters<SuppliersApi['onboard']>[0]) {
     return this.http.patch<{ data: SupplierProfile; message: string }>(`${this.base}/suppliers/${id}`, body);
   }
   remove(id: number) { return this.http.delete<{ message: string }>(`${this.base}/suppliers/${id}`); }
+  /** Spec 053: contraseña temporal para el contacto pendiente; vacío = la API genera una. */
+  assignPassword(id: number, password: string | null) { return this.http.post<{ password: string | null }>(`${this.base}/suppliers/${id}/password`, password ? { password } : {}); }
   resendInvite(id: number) { return this.http.post<{ message: string }>(`${this.base}/suppliers/${id}/resend-invite`, {}); }
   invite(id: number) { return this.http.post<{ message: string }>(`${this.base}/suppliers/${id}/invite`, {}); }
   requests() { return this.http.get<{ data: ConnectionRequest[] }>(`${this.base}/supplier-requests`); }

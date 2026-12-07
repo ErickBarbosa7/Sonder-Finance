@@ -54,13 +54,15 @@ class CompanyUserController extends Controller
         return response()->json(['data' => $users]);
     }
 
-    public function store(CompanyUserRequest $request, InviteUserToCompany $invite): JsonResponse
+    public function store(CompanyUserRequest $request, InviteUserToCompany $invite, ManageCompanyMember $members): JsonResponse
     {
-        /** @var array{name: string, email: string, phone?: string|null, department_id?: int|null, roles: list<string>} $data */
+        /** @var array{name: string, email: string, phone?: string|null, department_id?: int|null, roles: list<string>, deliver_password?: bool} $data */
         $data = $request->validated();
         $user = $invite->handle($this->current->require(), $data);
+        // Spec 053 · CA-11: cuenta activa con contraseña temporal, que se muestra una sola vez.
+        $password = ! empty($data['deliver_password']) ? $members->assignPassword($request->user(), $user, null) : null;
 
-        return (new CompanyUserResource($this->find($user->id)))->response()->setStatusCode(201);
+        return (new CompanyUserResource($this->find($user->id)))->additional(['password' => $password])->response()->setStatusCode(201);
     }
 
     public function update(CompanyUserRequest $request, int $user): CompanyUserResource

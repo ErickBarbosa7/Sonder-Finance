@@ -28,7 +28,7 @@ const LINK: Record<string, { label: string; cls: string }> = {
     @if (canInvite() && s.link?.status === 'active' || canInvite() && s.link?.status === 'invited') {
       <div class="absolute right-3 top-3">
         <button type="button" (click)="menu.set(!menu())" [attr.aria-expanded]="menu()" aria-haspopup="menu" [attr.aria-label]="'Opciones de ' + s.name"
-          class="grid size-8 place-items-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+          class="grid size-8 place-items-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40">
           <svg lucideEllipsis size="18" aria-hidden="true"></svg>
         </button>
         @if (menu()) {
@@ -72,9 +72,12 @@ const LINK: Record<string, { label: string; cls: string }> = {
         <span [class]="'rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset ' + l.cls">{{ l.label }}</span>
       } @else { <span></span> }
       @if (canInvite() && s.pending_activation && s.onboarded_by_us) {
-        <button sdButton size="sm" variant="secondary" [loading]="busy()" (click)="resend.emit(s)">
-          <svg lucideRotateCw size="14" aria-hidden="true"></svg> Reenviar invitación
-        </button>
+        <div class="flex flex-wrap justify-end gap-1.5">
+          <button sdButton size="sm" variant="secondary" (click)="assignPassword.emit(s)">Asignar contraseña</button>
+          <button sdButton size="sm" variant="ghost" [loading]="busy()" (click)="resend.emit(s)">
+            <svg lucideRotateCw size="14" aria-hidden="true"></svg> Reenviar
+          </button>
+        </div>
       } @else if (canInvite() && s.link?.status === 'removed') {
         <button sdButton size="sm" variant="secondary" [loading]="busy()" (click)="invite.emit(s)">Agregar de nuevo</button>
       } @else if (canInvite() && (!s.link || s.link.status === 'rejected')) {
@@ -91,6 +94,8 @@ export class SupplierCard {
   readonly busy = input(false);
   readonly invite = output<SupplierProfile>();
   readonly resend = output<SupplierProfile>();
+  /** Spec 053: dar acceso al contacto pendiente sin correo. */
+  readonly assignPassword = output<SupplierProfile>();
   readonly edit = output<SupplierProfile>();
   readonly remove = output<SupplierProfile>();
   protected readonly menu = signal(false);

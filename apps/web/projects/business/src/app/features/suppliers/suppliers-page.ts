@@ -6,7 +6,7 @@ import { firstValueFrom } from 'rxjs';
 import { LucideBuilding2, LucidePlus, LucideSearch } from '@lucide/angular';
 import {
   AuthStore, SdButton, SdCard, SdEmptyState, SdInput, SdPageHeader, SdSegmented, SdSkeleton, SupplierProfile, ToastService, toApiError, SdHelp, SdSelect, SelectOption, SdModal, onLiveChange,
-  SdListControls, SdPagination, pageSlice, ListFilterState, DEFAULT_LIST_FILTERS, parseListFilters, listFilterParams, applyListFilters } from 'ui';
+  SdListControls, SdPagination, pageSlice, ListFilterState, DEFAULT_LIST_FILTERS, parseListFilters, listFilterParams, applyListFilters, SdTempPasswordModal } from 'ui';
 import { OnboardSupplierModal } from './onboard-supplier-modal';
 import { SupplierCard } from './supplier-card';
 import { SupplierRequests } from './supplier-requests';
@@ -15,7 +15,7 @@ import { SuppliersApi } from './suppliers.api';
 @Component({
   selector: 'app-suppliers-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SdListControls, SdPagination, SdModal, SdSelect, FormsModule, SdHelp, SdPageHeader, SdSegmented, SdCard, SdEmptyState, SdSkeleton, SdInput, SdButton, SupplierCard, SupplierRequests, OnboardSupplierModal, LucideSearch, LucideBuilding2, LucidePlus],
+  imports: [SdListControls, SdPagination, SdModal, SdSelect, FormsModule, SdHelp, SdPageHeader, SdSegmented, SdCard, SdEmptyState, SdSkeleton, SdInput, SdButton, SupplierCard, SupplierRequests, OnboardSupplierModal, SdTempPasswordModal, LucideSearch, LucideBuilding2, LucidePlus],
   template: `
     <sd-page-header title="Proveedores" description="Tus proveedores y el directorio de Sonder para encontrar nuevos.">
       <sd-help topic="suppliers" />
@@ -75,7 +75,7 @@ import { SuppliersApi } from './suppliers.api';
     } @else {
       <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         @for (s of pageRows(); track s.id) {
-          <app-supplier-card [supplier]="s" [canInvite]="canInvite()" [busy]="inviting() === s.id" (invite)="invite($event)" (resend)="resend($event)" (edit)="openEdit($event)" (remove)="removing.set($event)" />
+          <app-supplier-card [supplier]="s" [canInvite]="canInvite()" [busy]="inviting() === s.id" (invite)="invite($event)" (resend)="resend($event)" (assignPassword)="openPassword($event)" (edit)="openEdit($event)" (remove)="removing.set($event)" />
         }
       </div>
       @if (pager(); as p) {
@@ -91,7 +91,8 @@ import { SuppliersApi } from './suppliers.api';
       </ng-container>
     </sd-modal>
 
-    <app-onboard-supplier-modal [(open)]="onboardOpen" [categories]="categories.value()?.data ?? []" (saved)="mine.reload(); directory.reload()" />
+    <app-onboard-supplier-modal [(open)]="onboardOpen" [categories]="categories.value()?.data ?? []" (saved)="mine.reload(); directory.reload()" (delivered)="onDelivered($event)" />
+    <sd-temp-password-modal [open]="passwordOpen()" (openChange)="onPasswordOpen($event)" [name]="passwordTarget()?.contact_name ?? passwordTarget()?.name ?? ''" [saving]="savingPassword()" [issued]="issued()" (confirm)="assignPassword($event)" />
   `,
 })
 export class SuppliersPage {
@@ -154,6 +155,48 @@ export class SuppliersPage {
   );
   protected readonly inviting = signal<number | null>(null);
   protected readonly onboardOpen = signal(false);
+
+  /** Spec 053: acceso del contacto sin depender del correo. */
+  protected readonly passwordOpen = signal(false);
+  protected readonly passwordTarget = signal<SupplierProfile | null>(null);
+  protected readonly issued = signal<string | null>(null);
+  protected readonly savingPassword = signal(false);
+
+  protected openPassword(s: SupplierProfile) {
+    this.issued.set(null);
+    this.passwordTarget.set(s);
+    this.passwordOpen.set(true);
+  }
+
+  protected onDelivered(e: { supplier: SupplierProfile; password: string }) {
+    this.passwordTarget.set(e.supplier);
+    this.issued.set(e.password);
+    this.passwordOpen.set(true);
+  }
+
+  protected onPasswordOpen(open: boolean) {
+    this.passwordOpen.set(open);
+    if (!open) {
+      this.passwordTarget.set(null);
+      this.issued.set(null);
+      this.mine.reload();
+    }
+  }
+
+  protected async assignPassword(typed: string | null) {
+    const s = this.passwordTarget();
+    if (!s) return;
+    this.savingPassword.set(true);
+    try {
+      const res = await firstValueFrom(this.api.assignPassword(s.id, typed));
+      if (res.password) this.issued.set(res.password);
+      else { this.toast.success('El contacto ya puede entrar con la contraseña que escribiste.'); this.onPasswordOpen(false); }
+    } catch (e) {
+      this.toast.error(toApiError(e).message);
+    } finally {
+      this.savingPassword.set(false);
+    }
+  }
   private readonly onboardModal = viewChild.required(OnboardSupplierModal);
   protected readonly draft = signal<string | null>(null);
 
