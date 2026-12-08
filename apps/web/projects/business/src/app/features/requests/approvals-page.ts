@@ -1,11 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
+import { Router } from '@angular/router';
 import { LucideCircleCheck } from '@lucide/angular';
 import { MoneyPipe, SdButton, SdCard, SdEmptyState, SdPageHeader, SdSkeleton, SdHelp, onLiveChange } from 'ui';
 import { ApprovalCard } from './approval-card';
 import { DecisionController } from './decision';
 import { RejectModal } from './reject-modal';
-import { RequestsApi } from './requests.api';
+import { PurchaseRequest, RequestsApi } from './requests.api';
 
 @Component({
   selector: 'app-approvals-page',
@@ -37,7 +38,7 @@ import { RequestsApi } from './requests.api';
         </div>
       </div>
       <div class="space-y-4">
-        @for (r of pending(); track r.id) { <app-approval-card [request]="r" (decided)="list.reload()" /> }
+        @for (r of pending(); track r.id) { <app-approval-card [request]="r" (decided)="onApproved($event)" /> }
       </div>
     }
 
@@ -53,4 +54,16 @@ export class ApprovalsPage {
     (this.list.value()?.data ?? []).filter((r) => r.can?.decide).sort((a, b) => a.id - b.id),
   );
   protected readonly pendingAmount = computed(() => this.pending().reduce((s, r) => s + Number(r.total_estimated), 0));
+  private readonly d = inject(DecisionController);
+  private readonly router = inject(Router);
+
+  /** Spec 073 · CA-4: si era la última pendiente y puedes comprar, vas directo a pedir cotizaciones. */
+  protected onApproved(r: PurchaseRequest) {
+    const wasLast = this.pending().length === 1 && this.pending()[0]?.id === r.id;
+    if (wasLast && this.d.canBuy()) {
+      void this.router.navigate(['/solicitudes', r.id], { queryParams: { cotizar: 1 } });
+      return;
+    }
+    this.list.reload();
+  }
 }
