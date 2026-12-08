@@ -105,6 +105,7 @@ Pendientes heredados que se cierran en este entregable: 014 · T6 (estados vací
 | 068 | [Elegir proveedores al solicitar cotizaciones (escala)](068-invitar-proveedores-rfq/spec.md) | Business | Aprobada |
 | 069 | [La re-invitación se puede responder](069-reinvitacion-visible/spec.md) | API | Aprobada |
 | 070 | [Condiciones de pago con lista y "Otro"](070-condiciones-pago-lista/spec.md) | Suppliers, Business | Aprobada |
+| 072 | [El proveedor puede reenviar lo que faltó en una orden reabierta](072-reabrir-orden-reenvio/spec.md) | API | Aprobada |
 
 ### Distribución
 

@@ -23,7 +23,7 @@ enum OrderStatus: string implements StatusEnum
             self::Issued => [self::Accepted, self::Closed, self::Declined],
             self::Accepted => [self::InProgress, self::Closed],
             self::InProgress => [self::Delivered, self::Closed],
-            self::Delivered => [self::Closed],
+            self::Delivered => [self::Closed, self::InProgress], // Spec 072: corregir recepción con faltantes.
             self::Closed => [self::Issued, self::Accepted, self::InProgress, self::Delivered], // Reabrir (spec 006 · CA-8).
             self::Declined => [],
         }, true);
