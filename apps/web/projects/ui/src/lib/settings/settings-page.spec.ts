@@ -39,3 +39,13 @@ describe('SdSettingsPage · eliminar cuenta (spec 040 · CA-12)', () => {
     expect(render(null).querySelector('a[href$="/eliminar-cuenta"]')).toBeNull();
   });
 });
+
+describe('SdSettingsPage · tema cálido y ayudas (spec 065)', () => {
+  it('CA-1 ofrece el tema Cálido', () => {
+    expect(render(null).textContent).toContain('Cálido');
+  });
+
+  it('CA-6 ya no muestra "Volver a ver las ayudas"', () => {
+    expect(render(null).textContent).not.toContain('Volver a ver las ayudas');
+  });
+});

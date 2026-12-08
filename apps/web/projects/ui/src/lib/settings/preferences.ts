@@ -5,7 +5,7 @@ import { API_URL } from '../api/api';
 import { AuthStore } from '../auth/auth.store';
 
 /** Spec 017: preferencias por dispositivo. */
-export type ThemePref = 'light' | 'dark' | 'system';
+export type ThemePref = 'light' | 'dark' | 'system' | 'warm';
 export type TextSize = 'normal' | 'large' | 'xlarge';
 export interface Preferences { theme: ThemePref; textSize: TextSize; }
 
@@ -24,7 +24,7 @@ export function readPreferences(storage: Pick<Storage, 'getItem'> | undefined = 
 /** Clases que se ponen en <html>. `systemDark` = el sistema pide tema oscuro. */
 export function htmlClasses(p: Preferences, systemDark: boolean): Record<string, boolean> {
   const dark = p.theme === 'dark' || (p.theme === 'system' && systemDark);
-  return { dark, 'text-large': p.textSize === 'large', 'text-xlarge': p.textSize === 'xlarge' };
+  return { dark, warm: p.theme === 'warm', 'text-large': p.textSize === 'large', 'text-xlarge': p.textSize === 'xlarge' };
 }
 
 @Injectable({ providedIn: 'root' })

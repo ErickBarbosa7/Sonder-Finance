@@ -13,6 +13,7 @@
       try {
         var p = JSON.parse(localStorage.getItem('sonder.prefs') || '{}'), c = document.documentElement.classList;
         if (p.theme === 'dark' || (p.theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)) c.add('dark');
+        if (p.theme === 'warm') c.add('warm');
         if (p.textSize === 'large') c.add('text-large');
         if (p.textSize === 'xlarge') c.add('text-xlarge');
       } catch (e) {}
