@@ -25,6 +25,7 @@ class RfqResource extends JsonResource
             'purchase_request' => $this->whenLoaded('purchaseRequest', fn () => [
                 'id' => $this->purchaseRequest->id,
                 'folio' => $this->purchaseRequest->folio,
+                'status' => $this->purchaseRequest->status->value, // 074 · CA-2
                 'title' => $this->purchaseRequest->title,
                 'priority' => $this->purchaseRequest->priority->value,
                 'needed_by' => $this->purchaseRequest->needed_by->toDateString(),

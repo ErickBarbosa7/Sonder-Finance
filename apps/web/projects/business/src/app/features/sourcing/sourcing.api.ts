@@ -13,7 +13,7 @@ export interface Rfq {
   notes: string | null;
   created_at: string;
   awarded_quotation_id: number | null;
-  purchase_request?: { id: number; folio: string; title: string; priority: Priority; needed_by: string; total_estimated: string; purchase_order_id: number | null };
+  purchase_request?: { id: number; folio: string; status?: string; title: string; priority: Priority; needed_by: string; total_estimated: string; purchase_order_id: number | null };
   creator?: { id: number; name: string };
   suppliers?: { id: number; name: string; status: 'invited' | 'viewed' | 'quoted' | 'declined' }[];
   invited_count?: number;

@@ -8,10 +8,11 @@ import {
   LucideArrowLeft, LucideBadgeCheck, LucideCalendarClock, LucideTrophy, LucideTruck,
   LucideHourglass, LucideChevronRight, LucideSearch, LucidePaperclip,
 } from '@lucide/angular';
-import { MoneyPipe, RelativePipe, SdButton, SdCard, SdDatePipe, SdEmptyState, SdField, SdInput, SdModal, SdPriorityBadge, SdSkeleton, SdStatusBadge, SdTimeline, ToastService, formatMoney, toApiError, SdHelp, SdTerm, onLiveChange } from 'ui';
+import { AuthStore, MoneyPipe, RelativePipe, SdButton, SdCard, SdDatePipe, SdEmptyState, SdField, SdInput, SdModal, SdPriorityBadge, SdSkeleton, SdStatusBadge, SdTimeline, ToastService, formatMoney, toApiError, SdHelp, SdTerm, onLiveChange } from 'ui';
 import { OrdersApi } from '../orders/orders.api';
 import { QuoteCard, SourcingApi } from './sourcing.api';
 import { CaptureQuoteModal } from './capture-quote-modal';
+import { NewRfqModal } from './new-rfq-modal';
 import { QuoteFilter, countByFilter, filterQuotes, initials } from './comparison-filters';
 import { buildBars, buildVerdict, diffVsBest, estimatePct } from './comparison-insights';
 
@@ -20,7 +21,7 @@ import { buildBars, buildVerdict, diffVsBest, estimatePct } from './comparison-i
 @Component({
   selector: 'app-comparison-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SdTerm, SdHelp, FormsModule, RouterLink, SdCard, SdButton, SdSkeleton, SdEmptyState, SdStatusBadge, SdPriorityBadge, SdModal, SdField, SdInput, SdTimeline,
+  imports: [NewRfqModal, SdTerm, SdHelp, FormsModule, RouterLink, SdCard, SdButton, SdSkeleton, SdEmptyState, SdStatusBadge, SdPriorityBadge, SdModal, SdField, SdInput, SdTimeline,
     MoneyPipe, SdDatePipe, RelativePipe, LucideArrowLeft, LucideTrophy, LucideTruck, LucideCalendarClock, 
     LucideBadgeCheck, LucideHourglass, LucideChevronRight, LucideSearch, LucidePaperclip, DecimalPipe, CaptureQuoteModal],
   template: `
@@ -69,6 +70,24 @@ import { buildBars, buildVerdict, diffVsBest, estimatePct } from './comparison-i
         }
         <sd-help topic="comparison" />
       </header>
+
+      <!-- Spec 074: la cotización cancelada ofrece el siguiente paso -->
+      @if (rfq.status === 'cancelled' && rfq.purchase_request; as pr) {
+        <section class="mb-6 rounded-[var(--radius-card)] border border-slate-200 bg-white p-5" aria-labelledby="cancelled-title">
+          <h2 id="cancelled-title" class="text-base font-semibold text-navy-900">Cancelaste esta solicitud de cotización</h2>
+          @if (canRequote()) {
+            <p class="mt-1 text-sm text-slate-600">La solicitud {{ pr.folio }} sigue aprobada. Puedes volver a pedir cotizaciones o comprar directo.</p>
+            <div class="mt-4 flex flex-wrap gap-2">
+              <button sdButton (click)="requoteOpen.set(true)">Volver a pedir cotizaciones</button>
+              <a sdButton variant="secondary" [routerLink]="['/solicitudes', pr.id]" [queryParams]="{ comprar: 1 }">Compra directa</a>
+            </div>
+            <app-new-rfq-modal [requestId]="pr.id" [requestFolio]="pr.folio" [requestTitle]="pr.title"
+              [initialSupplierIds]="previousSupplierIds()" [initialNotes]="rfq.notes" [(open)]="requoteOpen" />
+          } @else {
+            <p class="mt-1 text-sm text-slate-600">La solicitud {{ pr.folio }} ya siguió su curso. <a [routerLink]="['/solicitudes', pr.id]" class="font-medium text-primary-600 hover:underline">Ver solicitud</a></p>
+          }
+        </section>
+      }
 
       <!-- Resumen: una franja de 4 KPIs (spec 008 · CA-1) -->
       <section aria-label="Resumen" class="mb-6 grid overflow-hidden rounded-[var(--radius-card)] border border-slate-200 bg-white sm:grid-cols-2 xl:grid-cols-4
@@ -124,7 +143,8 @@ import { buildBars, buildVerdict, diffVsBest, estimatePct } from './comparison-i
 
       @if (c.quotations.length === 0) {
         <sd-card>
-          <sd-empty-state title="Esperando cotizaciones" [description]="'Invitaste a ' + c.summary.invited + ' proveedores. Aquí aparecerán sus propuestas para compararlas lado a lado.'">
+          <sd-empty-state [title]="rfq.status === 'cancelled' ? 'No llegaron cotizaciones' : 'Esperando cotizaciones'"
+            [description]="rfq.status === 'cancelled' ? 'Cancelaste antes de recibir propuestas.' : 'Invitaste a ' + c.summary.invited + ' proveedores. Aquí aparecerán sus propuestas para compararlas lado a lado.'">
             <svg emptyIcon lucideHourglass size="22"></svg>
           </sd-empty-state>
         </sd-card>
@@ -472,6 +492,14 @@ export class ComparisonPage {
       ? [...base, { key: 'selected' as const, label: 'Seleccionada', dot: 'bg-success-600' }, { key: 'discarded' as const, label: 'Descartadas', dot: 'bg-slate-400' }]
       : base;
   });
+  /** Spec 074 · CA-2: solo si la solicitud sigue aprobada y sin orden, y el usuario puede comprar. */
+  private readonly auth = inject(AuthStore);
+  protected readonly requoteOpen = signal(false);
+  protected readonly canRequote = computed(() => {
+    const pr = this.c()?.rfq.purchase_request;
+    return !!pr && pr.status === 'approved' && !pr.purchase_order_id && this.auth.hasAnyRole('admin', 'buyer');
+  });
+  protected readonly previousSupplierIds = computed(() => (this.c()?.rfq.suppliers ?? []).map((s) => s.id));
   protected readonly pendingNames = computed(() => (this.c()?.pending_suppliers ?? []).map((p) => p.name).join(', '));
 
   protected pad(n: number) { return String(n).padStart(2, '0'); }

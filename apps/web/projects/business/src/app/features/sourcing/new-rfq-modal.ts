@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, model, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, model, signal, untracked } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -132,6 +132,9 @@ export class NewRfqModal {
   readonly requestFolio = input.required<string>();
   readonly requestTitle = input.required<string>();
   readonly open = model(false);
+  /** Spec 074 · CA-3: proveedores e indicaciones de una cotización cancelada. */
+  readonly initialSupplierIds = input<number[]>([]);
+  readonly initialNotes = input<string | null>(null);
 
   private readonly suppliersApi = inject(SuppliersApi);
   private readonly api = inject(SourcingApi);
@@ -155,7 +158,14 @@ export class NewRfqModal {
 
   constructor() {
     // Al reabrir el modal se empieza sin filtros.
-    effect(() => { if (this.open()) this.clearFilters(); });
+    effect(() => { if (this.open()) untracked(() => { this.clearFilters(); if (this.initialNotes()) this.notes = this.initialNotes()!; }); });
+    // Marca a los proveedores previos que sigan activos, en cuanto carga la lista.
+    effect(() => {
+      const active = this.active();
+      const initial = this.initialSupplierIds();
+      if (!this.open() || !initial.length || !active.length) return;
+      untracked(() => { if (this.selected().length === 0) this.selected.set(active.filter((s) => initial.includes(s.id)).map((s) => s.id)); });
+    });
   }
 
   protected categoriesOf(s: { categories: { label: string }[] }) { return s.categories.map((c) => c.label).join(', '); }
