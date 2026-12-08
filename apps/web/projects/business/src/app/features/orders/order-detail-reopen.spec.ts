@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { API_URL, CLIENT_APP } from 'ui';
+import { API_URL, CLIENT_APP, AuthStore } from 'ui';
 import { OrderDetailPage } from './order-detail-page';
 import { WAITING_FOR_DELIVERY } from './orders.api';
 
@@ -24,7 +24,7 @@ describe('OrderDetailPage reopen (spec 058)', () => {
   async function setup(data: ReturnType<typeof order>) {
     HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) { this.setAttribute('open', ''); };
     HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) { this.removeAttribute('open'); };
-    TestBed.configureTestingModule({ providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting(), { provide: API_URL, useValue: '/api' }, { provide: CLIENT_APP, useValue: 'web' }] });
+    TestBed.configureTestingModule({ providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting(), { provide: API_URL, useValue: '/api' }, { provide: CLIENT_APP, useValue: 'web' }, { provide: AuthStore, useValue: { hasAnyRole: () => true } }] });
     const f = TestBed.createComponent(OrderDetailPage);
     f.componentRef.setInput('id', '5');
     f.detectChanges();

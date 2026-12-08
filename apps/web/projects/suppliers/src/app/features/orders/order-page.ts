@@ -6,7 +6,7 @@ import { firstValueFrom } from 'rxjs';
 import { LucideDownload } from '@lucide/angular';
 import {
   MoneyPipe, SdButton, SdCard, SdDatePipe, SdDetailFrame, SdEmptyState, SdField, SdInput, SdModal, SdSkeleton, SdStatusBadge, SdTable, SdTimeline, ToastService, toApiError, onLiveChange } from 'ui';
-import { NEXT_ACTION, NOTE_LIMIT, RECEIPT_LABEL, SupplierOrdersApi, missingQuantity } from './orders.api';
+import { DECLINE_REASONS, DeclineReason, NEXT_ACTION, NOTE_LIMIT, RECEIPT_LABEL, SupplierOrdersApi, missingQuantity } from './orders.api';
 
 @Component({
   selector: 'app-order-page',
@@ -21,7 +21,7 @@ import { NEXT_ACTION, NOTE_LIMIT, RECEIPT_LABEL, SupplierOrdersApi, missingQuant
         } @else if (o(); as o) {
           <div class="flex items-center gap-2">
             <span class="text-sm font-semibold text-slate-500">{{ o.company?.name }} · {{ o.folio }}</span>
-            <sd-status-badge [status]="o.status" />
+            <sd-status-badge kind="order" [status]="o.status" />
           </div>
           <h1 class="mt-1 text-2xl font-semibold tracking-tight text-navy-900">{{ o.purchase_request?.title }}</h1>
           <p class="mt-1 text-sm text-slate-500">Se necesita el {{ o.purchase_request?.needed_by | sdDate }} · {{ o.payment_terms }}@if (o.delivery_days !== null) { · entrega en {{ o.delivery_days }} {{ o.delivery_days === 1 ? 'día' : 'días' }} }</p>
@@ -30,11 +30,12 @@ import { NEXT_ACTION, NOTE_LIMIT, RECEIPT_LABEL, SupplierOrdersApi, missingQuant
       <ng-container detailActions>
         @if (o(); as o) {
           <button sdButton variant="secondary" [loading]="downloading()" (click)="download()"><svg lucideDownload size="16" aria-hidden="true"></svg> PDF</button>
+          @if (o.status === 'issued') { <button sdButton variant="secondary" (click)="openDecline()">No puedo surtir esta orden</button> }
           @if (next(); as n) { <button sdButton (click)="confirmOpen.set(true)">{{ n.label }}</button> }
         }
       </ng-container>
       <ng-container detailAside>
-        @if (o()?.timeline?.length) { <sd-card title="Historial"><sd-timeline [entries]="o()!.timeline!" /></sd-card> }
+        @if (o()?.timeline?.length) { <sd-card title="Historial"><sd-timeline kind="order" [entries]="o()!.timeline!" /></sd-card> }
       </ng-container>
 
       @if (res.isLoading() && !res.hasValue()) {
@@ -44,6 +45,11 @@ import { NEXT_ACTION, NOTE_LIMIT, RECEIPT_LABEL, SupplierOrdersApi, missingQuant
           <a sdButton variant="secondary" routerLink="/ordenes">Volver</a>
         </sd-empty-state></sd-card>
       } @else if (o(); as o) {
+        @if (o.status === 'declined' && o.decline; as d) {
+          <p class="mb-6 rounded-xl border border-danger-600/30 bg-danger-50 px-4 py-3 text-sm text-danger-800" role="status">
+            Rechazaste esta orden: <strong>{{ d.reason === 'other' ? d.note : d.reason_label }}</strong>@if (d.reason !== 'other' && d.note) { · {{ d.note }} }. {{ o.company?.name }} ya fue avisada.
+          </p>
+        }
         <sd-card title="Artículos" [padded]="false">
           <div class="overflow-x-auto pt-3">
             <table sdTable>
@@ -87,6 +93,27 @@ import { NEXT_ACTION, NOTE_LIMIT, RECEIPT_LABEL, SupplierOrdersApi, missingQuant
             </ul>
           </sd-card>
         }
+
+        <sd-modal title="¿No puedes surtir esta orden?" [description]="o.company?.name + ' recibirá tu motivo y podrá elegir otro proveedor. No podrás aceptarla después.'" [(open)]="declineOpen">
+          <fieldset>
+            <legend class="mb-2 text-sm font-medium text-slate-800">Motivo <span class="text-danger-600" aria-hidden="true">*</span></legend>
+            <div class="space-y-2">
+              @for (r of reasons; track r.value) {
+                <label class="flex cursor-pointer items-center gap-3 rounded-lg border border-slate-200 px-3 py-2.5 text-sm hover:bg-slate-50 has-checked:border-primary-600 has-checked:bg-primary-50/60">
+                  <input type="radio" name="decline-reason" [checked]="reason() === r.value" (change)="reason.set(r.value)" /> {{ r.label }}
+                </label>
+              }
+            </div>
+          </fieldset>
+          <sd-field class="mt-4 block" [label]="reason() === 'other' ? 'Cuéntale el motivo' : 'Comentario (opcional)'" for="decline-note" [required]="reason() === 'other'" [error]="declineError()"
+            [hint]="declineNote().length + ' / ' + noteLimit">
+            <textarea sdInput id="decline-note" rows="3" [maxLength]="noteLimit" [ngModel]="declineNote()" (ngModelChange)="declineNote.set($event)"></textarea>
+          </sd-field>
+          <ng-container modalActions>
+            <button sdButton variant="secondary" type="button" (click)="declineOpen.set(false)">Cancelar</button>
+            <button sdButton variant="danger" type="button" [loading]="busy()" [disabled]="!canDecline()" (click)="decline()">Rechazar orden</button>
+          </ng-container>
+        </sd-modal>
 
         @if (next(); as n) {
           <sd-modal [title]="n.label + '?'" [description]="'Se avisará a ' + o.company?.name + ' del cambio en ' + o.folio + '.'" [(open)]="confirmOpen">
@@ -136,6 +163,40 @@ export class OrderPage {
   }
   protected readonly busy = signal(false);
   protected readonly downloading = signal(false);
+
+  /** Spec 071: rechazar una orden emitida. */
+  protected readonly reasons = DECLINE_REASONS;
+  protected readonly declineOpen = signal(false);
+  protected readonly reason = signal<DeclineReason | null>(null);
+  protected readonly declineNote = signal('');
+  protected readonly declineError = signal<string | undefined>(undefined);
+  protected readonly canDecline = computed(() => !!this.reason() && (this.reason() !== 'other' || this.declineNote().trim().length > 0));
+
+  protected openDecline() {
+    this.reason.set(null);
+    this.declineNote.set('');
+    this.declineError.set(undefined);
+    this.declineOpen.set(true);
+  }
+
+  protected async decline() {
+    const o = this.o();
+    const reason = this.reason();
+    if (!o || !reason) return;
+    this.busy.set(true);
+    try {
+      await firstValueFrom(this.api.decline(o.id, reason, this.declineNote()));
+      this.declineOpen.set(false);
+      this.toast.success(`Avisamos a ${o.company?.name} que no puedes surtir ${o.folio}.`);
+      this.res.reload();
+    } catch (e) {
+      const err = toApiError(e);
+      this.declineError.set(err.fields['note'] ?? err.fields['reason']);
+      if (!Object.keys(err.fields).length) this.toast.error(err.message);
+    } finally {
+      this.busy.set(false);
+    }
+  }
 
   protected async advance() {
     const o = this.o();

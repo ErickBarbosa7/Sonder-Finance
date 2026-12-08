@@ -63,7 +63,7 @@ import { filterByQuery } from '../../core/search';
               @if (o.status === 'issued') {
                 <span class="rounded-full bg-warning-50 px-2.5 py-1 text-xs font-semibold text-warning-800 ring-1 ring-inset ring-warning-500/40">Por aceptar</span>
               } @else {
-                <sd-status-badge [status]="o.status" />
+                <sd-status-badge kind="order" [status]="o.status" />
               }
             </div>
           </sd-record-row>

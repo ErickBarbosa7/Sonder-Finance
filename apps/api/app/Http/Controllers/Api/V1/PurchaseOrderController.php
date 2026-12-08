@@ -191,6 +191,6 @@ class PurchaseOrderController extends Controller
 
     private function loadDetail(PurchaseOrder $order): PurchaseOrder
     {
-        return $order->load(['supplier', 'purchaseRequest', 'creator', 'items', 'receipts.items', 'receipts.receiver', 'statusHistory.user']);
+        return $order->load(['supplier', 'purchaseRequest', 'quotation', 'replacedOrder', 'creator', 'items', 'receipts.items', 'receipts.receiver', 'statusHistory.user']);
     }
 }

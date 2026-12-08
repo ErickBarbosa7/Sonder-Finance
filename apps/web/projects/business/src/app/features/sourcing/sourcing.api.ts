@@ -23,7 +23,7 @@ export interface Rfq {
 
 export interface QuoteCard {
   quotation_id: number;
-  status: 'submitted' | 'selected' | 'discarded';
+  status: 'submitted' | 'selected' | 'discarded' | 'withdrawn';
   supplier: { id: number; name: string; city: string | null };
   subtotal: string;
   tax_rate: string;

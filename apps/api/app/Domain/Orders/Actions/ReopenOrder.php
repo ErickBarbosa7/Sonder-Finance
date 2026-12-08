@@ -63,7 +63,10 @@ class ReopenOrder
             }
 
             if (! $wasClosed) {
-                $order->recordStatus($order->status, $order->status, $by, "Recepción corregida: {$reason}");
+                // Spec 072: si ya estaba entregada y ahora falta algo, vuelve a "En proceso" para que el proveedor la reenvíe.
+                $order->status === OrderStatus::Delivered
+                    ? $order->transitionTo(OrderStatus::InProgress, $by, "Recepción corregida: {$reason}")
+                    : $order->recordStatus($order->status, $order->status, $by, "Recepción corregida: {$reason}");
 
                 return;
             }
@@ -74,6 +77,10 @@ class ReopenOrder
             $target = OrderStatus::tryFrom((string) $previous) ?? OrderStatus::Accepted;
             if ($target === OrderStatus::Closed) {
                 $target = OrderStatus::Accepted;
+            }
+            // Spec 072: con faltantes, "Entregada" no le deja al proveedor ningún paso; vuelve a "En proceso".
+            if ($target === OrderStatus::Delivered) {
+                $target = OrderStatus::InProgress;
             }
 
             $order->transitionTo($target, $by, "Orden reabierta: {$reason}");
@@ -88,7 +95,7 @@ class ReopenOrder
         Notification::send($order->supplier->activeUsers()->get(), (new AppNotification(
             'order_reopened',
             $wasClosed ? "La orden de compra {$order->folio} se reabrió" : "Se corrigió la recepción de la orden {$order->folio}",
-            ["Motivo: {$reason}", ...($shortfalls ? ['Falta por entregar: '.implode(', ', $shortfalls).'.'] : [])],
+            ["Motivo: {$reason}", ...($shortfalls ? ['Falta por entregar: '.implode(', ', $shortfalls).'.'] : []), 'Cuando lo envíes, márcala de nuevo como entregada.'],
             AppNotification::SUPPLIERS, "/ordenes/{$order->id}", $order->company_id,
         ))->withMail('Ver orden'));
 

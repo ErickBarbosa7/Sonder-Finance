@@ -4,12 +4,11 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { LucideCalendarClock, LucidePartyPopper, LucidePencil, LucideSend } from '@lucide/angular';
-import { MoneyPipe, RelativePipe, SdButton, SdCard, SdDatePipe, SdDetailFrame, SdEmptyState, SdField, SdInput, SdModal, SdSkeleton, ToastService, toApiError, SdHelp, SdTerm, SdSelect, SdDatePicker, SelectOption, SdCharCount, onLiveChange } from 'ui';
+import { MoneyPipe, RelativePipe, SdButton, SdCard, SdDatePipe, SdDetailFrame, SdEmptyState, SdField, SdInput, SdModal, SdSkeleton, ToastService, toApiError, SdHelp, SdTerm, SdSelect, SdDatePicker, SelectOption, SdCharCount, onLiveChange, SdPaymentTerms, PAYMENT_TERMS } from 'ui';
 import { STATE_CLASS, SupplierRfqsApi, noQuoteMessage, supplierRfqState } from './rfqs.api';
 import { QuoteDraft, clearDraft, loadDraft, saveDraft } from './quote-draft';
 import { buildSummary } from './quote-summary';
 
-const PAYMENT_PRESETS = ['Contado contra entrega', 'Anticipo 50% y resto contra entrega', 'Crédito 15 días', 'Crédito 30 días'];
 
 function inDays(n: number) {
   const d = new Date();
@@ -20,7 +19,7 @@ function inDays(n: number) {
 @Component({
   selector: 'app-rfq-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SdCharCount, SdSelect, SdDatePicker, SdTerm, SdHelp, FormsModule, RouterLink, SdCard, SdButton, SdDetailFrame, SdSkeleton, SdEmptyState, SdField, SdInput, SdModal, MoneyPipe, SdDatePipe, RelativePipe,
+  imports: [SdPaymentTerms, SdCharCount, SdSelect, SdDatePicker, SdTerm, SdHelp, FormsModule, RouterLink, SdCard, SdButton, SdDetailFrame, SdSkeleton, SdEmptyState, SdField, SdInput, SdModal, MoneyPipe, SdDatePipe, RelativePipe,
     LucideCalendarClock, LucideSend, LucidePartyPopper, LucidePencil],
   template: `
     <sd-detail-frame backLabel="Cotizaciones" backPath="/rfqs">
@@ -68,6 +67,12 @@ function inDays(n: number) {
       @if (r.quotation?.status === 'discarded') {
         <div class="mb-6 rounded-[var(--radius-card)] border border-slate-200 bg-white px-5 py-4 text-sm text-slate-700">
           <p><strong>No seleccionada.</strong> {{ r.company.name }} eligió otra propuesta esta vez. Gracias por participar.</p>
+        </div>
+      }
+
+      @if (r.quotation?.status === 'withdrawn') {
+        <div class="mb-6 rounded-[var(--radius-card)] border border-slate-200 bg-white px-5 py-4 text-sm text-slate-700">
+          <p><strong>No pudiste surtir esta orden.</strong> Avisamos a {{ r.company.name }} y elegirá otra propuesta. Tu cotización ya no participa.</p>
         </div>
       }
 
@@ -154,8 +159,7 @@ function inDays(n: number) {
                 <input sdInput id="days" name="days" type="number" min="0" max="365" [ngModel]="deliveryDays()" (ngModelChange)="deliveryDays.set($event); touch()" />
               </sd-field>
               <sd-field label="Condiciones de pago" for="terms" [required]="true" [error]="fieldErr('payment_terms')">
-                <input sdInput id="terms" name="terms" list="terms-list" maxlength="120" [ngModel]="paymentTerms()" (ngModelChange)="paymentTerms.set($event); touch()" />
-                <datalist id="terms-list">@for (p of presets; track p) { <option [value]="p"></option> }</datalist>
+                <sd-payment-terms inputId="terms" name="terms" [invalid]="!!fieldErr('payment_terms')" [ngModel]="paymentTerms()" (ngModelChange)="paymentTerms.set($event); touch()" />
               </sd-field>
               <sd-field label="Vigencia de la cotización" for="valid" [required]="true" [error]="fieldErr('valid_until')">
                 <sd-date-picker inputId="valid" name="valid" [invalid]="!!fieldErr('valid_until')" [ngModel]="validUntil()" (ngModelChange)="validUntil.set($event ?? ''); touch()" />
@@ -248,12 +252,11 @@ export class RfqPage {
   protected readonly noQuote = computed(() => !!this.r() && !this.r()!.quotation && !this.editable());
   protected readonly noQuoteText = computed(() => { const r = this.r(); return r ? noQuoteMessage(r, r.company.name) : ''; });
 
-  protected readonly presets = PAYMENT_PRESETS;
   protected readonly prices = signal<Record<number, number>>({});
   protected readonly itemNotes = signal<Record<number, string>>({});
   protected readonly taxRate = signal(16);
   protected readonly deliveryDays = signal<number | null>(3);
-  protected readonly paymentTerms = signal(PAYMENT_PRESETS[0]!);
+  protected readonly paymentTerms = signal<string>(PAYMENT_TERMS[1]);
   protected readonly validUntil = signal(inDays(15));
   protected readonly notes = signal('');
 
@@ -335,7 +338,7 @@ export class RfqPage {
     this.dirty.set(false);
     this.draftRecovered.set(false);
     this.prices.set({}); this.itemNotes.set({}); this.taxRate.set(16); this.deliveryDays.set(3);
-    this.paymentTerms.set(PAYMENT_PRESETS[0]!); this.validUntil.set(inDays(15)); this.notes.set('');
+    this.paymentTerms.set(PAYMENT_TERMS[1]); this.validUntil.set(inDays(15)); this.notes.set('');
     if (r?.quotation?.captured) this.prefill();
   }
 

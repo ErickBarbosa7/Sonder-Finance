@@ -13,16 +13,19 @@ enum OrderStatus: string implements StatusEnum
     case InProgress = 'in_progress';
     case Delivered = 'delivered';
     case Closed = 'closed';
+    /** Spec 071: el proveedor no puede surtirla; no vuelve a moverse. */
+    case Declined = 'declined';
 
     public function canTransitionTo(StatusEnum $to): bool
     {
         return in_array($to, match ($this) {
             self::Draft => [self::Issued],
-            self::Issued => [self::Accepted, self::Closed],
+            self::Issued => [self::Accepted, self::Closed, self::Declined],
             self::Accepted => [self::InProgress, self::Closed],
             self::InProgress => [self::Delivered, self::Closed],
-            self::Delivered => [self::Closed],
+            self::Delivered => [self::Closed, self::InProgress], // Spec 072: corregir recepción con faltantes.
             self::Closed => [self::Issued, self::Accepted, self::InProgress, self::Delivered], // Reabrir (spec 006 · CA-8).
+            self::Declined => [],
         }, true);
     }
 
@@ -39,7 +42,7 @@ enum OrderStatus: string implements StatusEnum
 
     public function isOpen(): bool
     {
-        return ! in_array($this, [self::Draft, self::Closed], true);
+        return ! in_array($this, [self::Draft, self::Closed, self::Declined], true);
     }
 
     /** Spec 059: la empresa registra lo recibido solo después de que el proveedor marca la entrega. */
@@ -57,6 +60,7 @@ enum OrderStatus: string implements StatusEnum
             self::InProgress => 'En proceso',
             self::Delivered => 'Entregada',
             self::Closed => 'Cerrada',
+            self::Declined => 'Rechazada por el proveedor',
         };
     }
 }

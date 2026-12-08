@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Domain\Orders\Actions\DeclineOrder;
 use App\Domain\Orders\Actions\RenderOrderPdf;
+use App\Domain\Orders\Enums\OrderDeclineReason;
 use App\Domain\Orders\Enums\OrderStatus;
 use App\Domain\Orders\Models\PurchaseOrder;
 use App\Http\Controllers\Controller;
@@ -55,6 +57,25 @@ class SupplierOrderController extends Controller
                 AppNotification::BUSINESS, "/ordenes/{$model->id}", $model->company_id,
             ));
         }
+
+        return new PurchaseOrderResource($this->find($order));
+    }
+
+    /** Spec 071 · CA-2, CA-3: el proveedor no puede surtir una orden que aún no acepta. */
+    public function decline(Request $request, int $order, DeclineOrder $decline): PurchaseOrderResource
+    {
+        $model = $this->find($order);
+        $data = $request->validate([
+            'reason' => ['required', Rule::enum(OrderDeclineReason::class)],
+            'note' => ['nullable', 'string', 'max:300', 'required_if:reason,'.OrderDeclineReason::Other->value],
+        ], [
+            'reason.required' => 'Elige un motivo.',
+            'note.required_if' => 'Cuéntale a la empresa el motivo.',
+            'note.max' => 'El motivo puede tener hasta 300 caracteres.',
+        ]);
+        $note = trim((string) ($data['note'] ?? '')) ?: null;
+
+        $decline->handle($model, $this->current->require(), $request->user(), OrderDeclineReason::from($data['reason']), $note);
 
         return new PurchaseOrderResource($this->find($order));
     }
