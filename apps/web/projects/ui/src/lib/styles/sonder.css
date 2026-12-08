@@ -73,6 +73,29 @@
 @keyframes help-in { from { opacity: 0; } to { opacity: 1; } }
 dialog.help-sheet[open] { animation: help-in 180ms ease-out; }
 
+/* Spec 063 · Tema cálido: claro con tonos crema para descansar la vista.
+   Solo se entibia la escala de grises y las superficies; los colores de acción se conservan. */
+html.warm {
+  --surface: #fffaf0;
+
+  --color-slate-50: #fbf6e9;
+  --color-slate-100: #f4ecd8;
+  --color-slate-200: #eadfc4;
+  --color-slate-300: #d9cba8;
+  --color-slate-400: #a89a7c;
+  --color-slate-500: #6e634e;
+  --color-slate-600: #5c5342;
+  --color-slate-700: #463f32;
+  --color-slate-800: #353026;
+  --color-slate-900: #2b2a26;
+}
+html.warm .bg-white, html.warm select[sdinput], html.warm select[sdinput] option { background-color: var(--surface); }
+html.warm .to-white { --tw-gradient-to: var(--surface); }
+html.warm .bg-white\/85 { background-color: color-mix(in srgb, var(--surface) 85%, transparent); }
+html.warm .focus\:bg-white:focus, html.warm .hover\:bg-white:hover { background-color: var(--surface); }
+html.warm input[type='checkbox']:not(.sr-only), html.warm input[type='radio']:not(.sr-only) { background-color: var(--surface); }
+html.warm input[type='checkbox']:not(.sr-only):checked, html.warm input[type='radio']:not(.sr-only):checked { background-color: var(--color-primary-600); }
+
 /* Dropdowns (spec 015). Sonder es de tema claro: forzamos esquema claro para que la lista nativa
    no herede el tema oscuro del sistema (texto oscuro sobre fondo oscuro = invisible). */
 :root {

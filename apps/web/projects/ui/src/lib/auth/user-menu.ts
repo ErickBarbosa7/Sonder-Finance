@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, signal } from '@angular/core';
-import { LucideChevronsUpDown, LucideLogOut, LucideCheck, LucideCircleHelp, LucideSettings } from '@lucide/angular';
+import { LucideChevronsUpDown, LucideLogOut, LucideCheck, LucideSettings } from '@lucide/angular';
 import { RouterLink } from '@angular/router';
-import { HelpStore } from '../help/help';
 import { AuthStore } from './auth.store';
 import { ROLE_LABELS } from './auth.models';
 
@@ -9,7 +8,7 @@ import { ROLE_LABELS } from './auth.models';
 @Component({
   selector: 'sd-user-menu',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, LucideChevronsUpDown, LucideLogOut, LucideCheck, LucideCircleHelp, LucideSettings],
+  imports: [RouterLink, LucideChevronsUpDown, LucideLogOut, LucideCheck, LucideSettings],
   host: {
     class: 'relative block',
     // Spec 061: se cierra con clic fuera o con Esc.
@@ -44,10 +43,6 @@ import { ROLE_LABELS } from './auth.models';
           class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-slate-50">
           <svg lucideSettings size="16" aria-hidden="true"></svg> Configuración
         </a>
-        <button type="button" role="menuitem" (click)="resetHelp()"
-          class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-slate-50">
-          <svg lucideCircleHelp size="16" aria-hidden="true"></svg> Volver a ver las ayudas
-        </button>
         <button type="button" role="menuitem" (click)="auth.logout()"
           class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-danger-600 hover:bg-danger-50">
           <svg lucideLogOut size="16" aria-hidden="true"></svg> Cerrar sesión
@@ -59,7 +54,6 @@ import { ROLE_LABELS } from './auth.models';
 export class SdUserMenu {
   protected readonly auth = inject(AuthStore);
   protected readonly open = signal(false);
-  private readonly help = inject(HelpStore);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   protected closeOutside(e: Event): void {
@@ -71,12 +65,6 @@ export class SdUserMenu {
     if (!this.open()) return;
     this.open.set(false);
     this.host.nativeElement.querySelector('button')?.focus();
-  }
-
-  protected resetHelp(): void {
-    this.help.reset();
-    this.open.set(false);
-    location.reload();
   }
   protected readonly subtitle = computed(() => {
     const c = this.auth.company();

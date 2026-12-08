@@ -16,10 +16,13 @@ describe('preferences (spec 017)', () => {
 
   it('maps theme and text size to <html> classes (CA-2, CA-3, CA-4)', () => {
     expect(htmlClasses({ theme: 'dark', textSize: 'large' }, false))
-      .toEqual({ dark: true, 'text-large': true, 'text-xlarge': false });
+      .toEqual({ dark: true, warm: false, 'text-large': true, 'text-xlarge': false });
     expect(htmlClasses({ theme: 'system', textSize: 'xlarge' }, true)['dark']).toBe(true);
     expect(htmlClasses({ theme: 'system', textSize: 'normal' }, false)['dark']).toBe(false);
     expect(htmlClasses({ theme: 'light', textSize: 'normal' }, true)['dark']).toBe(false);
+    // Spec 063 · CA-2: cálido es un tema claro aparte.
+    expect(htmlClasses({ theme: 'warm', textSize: 'normal' }, true)).toEqual(expect.objectContaining({ warm: true, dark: false }));
+    expect(htmlClasses({ theme: 'light', textSize: 'normal' }, false)['warm']).toBe(false);
   });
 });
 
