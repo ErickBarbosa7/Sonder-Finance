@@ -43,6 +43,8 @@ export interface DirectoryCompany {
   description: string | null;
   categories: { value: string; label: string }[];
   link_status: 'invited' | 'requested' | 'active' | 'rejected' | 'removed' | null;
+  /** Spec 075: fecha (YYYY-MM-DD) desde la que puede volver a pedir conexión; null si ya puede. */
+  retry_at?: string | null;
 }
 
 /** Spec 028 · CA-3: solicitud que envié. */

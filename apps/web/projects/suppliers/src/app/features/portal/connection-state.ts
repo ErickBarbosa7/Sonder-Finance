@@ -1,7 +1,13 @@
 import { DirectoryCompany, SentRequest } from './portal.api';
 
 /** Qué ve y qué puede hacer el proveedor ante una empresa del directorio (028 · CA-2, CA-7). */
-export function companyAction(c: Pick<DirectoryCompany, 'link_status'>): { label: string; canRequest: boolean; hint?: string } {
+const RETRY_DATE = new Intl.DateTimeFormat('es-MX', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+
+export function companyAction(c: Pick<DirectoryCompany, 'link_status' | 'retry_at'>): { label: string; canRequest: boolean; hint?: string } {
+  // Spec 075: tras un rechazo o una baja, espera 30 días (028 · CA-6) y lo dice antes de intentar.
+  if (c.retry_at) {
+    return { label: `Podrás pedirlo el ${RETRY_DATE.format(new Date(`${c.retry_at}T00:00:00Z`))}`, canRequest: false, hint: 'Tras un rechazo o una baja hay que esperar 30 días para volver a pedir conexión.' };
+  }
   switch (c.link_status) {
     case 'active': return { label: 'Ya trabajas con ella', canRequest: false };
     case 'requested': return { label: 'Solicitud enviada', canRequest: false };

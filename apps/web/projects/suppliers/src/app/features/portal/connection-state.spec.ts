@@ -16,6 +16,15 @@ describe('companyAction (028 · CA-2, CA-7)', () => {
   });
 });
 
+describe('companyAction (spec 075)', () => {
+  it('CA-2 shows the date instead of the button while the supplier must wait', () => {
+    expect(companyAction({ link_status: 'removed', retry_at: '2027-01-06' })).toMatchObject({ label: 'Podrás pedirlo el 6 de enero', canRequest: false });
+  });
+  it('CA-3 shows the button again once the wait is over', () => {
+    expect(companyAction({ link_status: 'removed', retry_at: null })).toMatchObject({ label: 'Pedir conexión', canRequest: true });
+  });
+});
+
 describe('sent requests (028 · CA-3)', () => {
   it('labels the three outcomes in Spanish', () => {
     expect(sentLabel('pending').label).toBe('Pendiente');

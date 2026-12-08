@@ -38,6 +38,7 @@ class SupplierConnectionController extends Controller
             'description' => $c->directory_description,
             'categories' => collect($c->directory_categories ?? [])->map(fn ($v) => ['value' => $v, 'label' => SupplierCategory::tryFrom($v)?->label() ?? $v])->all(),
             'link_status' => $links->get($c->id)?->status->value,
+            'retry_at' => RequestConnection::retryAt($links->get($c->id))?->toDateString(), // Spec 075.
         ])]);
     }
 

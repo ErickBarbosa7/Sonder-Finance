@@ -192,6 +192,15 @@ it('cancelling RFQ returns request to approved (CA-10)', function () {
     actingInCompany($this->buyer, $this->company)->getJson("/api/v1/purchase-requests/{$this->pr['id']}")->assertJsonPath('data.status', 'approved');
 });
 
+it('shows the request status on a cancelled RFQ so the buyer can quote again (spec 074 · CA-2)', function () {
+    $id = createRfq()->json('data.id');
+    actingInCompany($this->buyer, $this->company)->postJson("/api/v1/rfqs/{$id}/cancel")->assertOk();
+
+    actingInCompany($this->buyer, $this->company)->getJson("/api/v1/rfqs/{$id}/comparison")
+        ->assertJsonPath('data.rfq.purchase_request.status', 'approved')
+        ->assertJsonPath('data.rfq.purchase_request.purchase_order_id', null);
+});
+
 it('isolates RFQs between companies', function () {
     $id = createRfq()->json('data.id');
     $other = Company::factory()->create();
