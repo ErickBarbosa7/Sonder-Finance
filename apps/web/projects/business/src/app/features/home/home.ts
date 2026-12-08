@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { LucideCircleCheck, LucideClock, LucideScale, LucideWallet, LucideArrowRight, LucideCheck } from '@lucide/angular';
-import { AuthStore, MoneyPipe, SdCard, SdEmptyState, SdPageHeader, SdSkeleton, SdStat, SdHelp, onLiveChange } from 'ui';
+import { LucideCircleCheck, LucideClock, LucideScale, LucideWallet, LucideArrowRight, LucideCheck, LucideTruck, LucidePackage, LucideActivity } from '@lucide/angular';
+import { AuthStore, MoneyPipe, RelativePipe, SdCard, SdEmptyState, SdPageHeader, SdSkeleton, SdStat, SdHelp, onLiveChange } from 'ui';
 import { ApprovalCard } from '../requests/approval-card';
 import { DecisionController } from '../requests/decision';
 import { RejectModal } from '../requests/reject-modal';
@@ -12,8 +12,8 @@ import { RequestsApi, Dashboard } from '../requests/requests.api';
   selector: 'app-home',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [DecisionController],
-  imports: [SdHelp, RouterLink, SdPageHeader, SdStat, SdCard, SdSkeleton, SdEmptyState, ApprovalCard, RejectModal, MoneyPipe,
-    LucideArrowRight, LucideCircleCheck, LucideCheck],
+  imports: [SdHelp, RouterLink, SdPageHeader, SdStat, SdCard, SdSkeleton, SdEmptyState, ApprovalCard, RejectModal, MoneyPipe, RelativePipe,
+    LucideArrowRight, LucideCircleCheck, LucideCheck, LucideScale, LucidePackage, LucideActivity],
   template: `
     <sd-page-header [title]="'Hola, ' + firstName()" [description]="today"><sd-help topic="home" /></sd-page-header>
 
@@ -56,28 +56,113 @@ import { RequestsApi, Dashboard } from '../requests/requests.api';
 
       <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <sd-stat label="Por aprobar" [value]="d.requests.pending" [icon]="icons.clock" tone="amber" />
-        <sd-stat label="Valor pendiente" [value]="d.requests.pending_amount | money" [icon]="icons.wallet" tone="violet" />
-        <sd-stat label="Listas para cotizar" [value]="d.requests.approved" [icon]="icons.check" tone="green" />
-        <sd-stat label="En cotización" [value]="d.requests.in_sourcing" [icon]="icons.scale" tone="blue" />
+        @if (d.sourcing && d.orders) {
+          <!-- Spec 077 · CA-1 -->
+          <sd-stat label="Cotizaciones abiertas" [value]="d.sourcing.open" [icon]="icons.scale" tone="blue" />
+          <sd-stat label="Órdenes en curso" [value]="d.orders.in_progress" [icon]="icons.truck" tone="green" />
+          <sd-stat label="Gasto del mes" [value]="d.orders.month_spend | money" [icon]="icons.wallet" tone="violet" />
+        } @else {
+          <sd-stat label="Valor pendiente" [value]="d.requests.pending_amount | money" [icon]="icons.wallet" tone="violet" />
+          <sd-stat label="Listas para cotizar" [value]="d.requests.approved" [icon]="icons.check" tone="green" />
+          <sd-stat label="En cotización" [value]="d.requests.in_sourcing" [icon]="icons.scale" tone="blue" />
+        }
       </div>
 
-      @if (auth.hasAnyRole('admin')) {
+      @if (showAttention(d)) {
         <section class="mt-8" aria-labelledby="attention">
-          <div class="mb-4 flex items-center justify-between">
-            <h2 id="attention" class="text-lg font-semibold text-navy-900">Requiere tu atención</h2>
-            <a routerLink="/aprobaciones" class="inline-flex items-center gap-1 text-sm font-medium text-primary-600 hover:text-primary-700">
-              Ver todas <svg lucideArrowRight size="16" aria-hidden="true"></svg>
-            </a>
-          </div>
-          @if (d.attention.length === 0) {
-            <sd-card><sd-empty-state title="Todo al día" description="No tienes solicitudes por aprobar.">
+          <h2 id="attention" class="mb-4 text-lg font-semibold text-navy-900">Requiere tu atención</h2>
+          @if (attentionEmpty(d)) {
+            <sd-card><sd-empty-state title="Todo al día" description="No hay nada pendiente por ahora.">
               <svg emptyIcon lucideCircleCheck size="22"></svg>
             </sd-empty-state></sd-card>
           } @else {
-            <div class="space-y-4">@for (r of d.attention; track r.id) { <app-approval-card [request]="r" (decided)="dash.reload()" /> }</div>
+            <div class="space-y-6">
+              <!-- Spec 077 · CA-2: la acción principal va primero y con el acento más fuerte. -->
+              @if (d.sourcing?.to_compare?.length) {
+                <div>
+                  <div class="mb-2 flex items-center justify-between">
+                    <h3 class="text-sm font-semibold text-slate-700">Cotizaciones para comparar</h3>
+                    <a routerLink="/cotizaciones" class="inline-flex items-center gap-1 text-sm font-medium text-primary-600 hover:text-primary-700">Ver todas <svg lucideArrowRight size="16" aria-hidden="true"></svg></a>
+                  </div>
+                  <ul class="space-y-2">
+                    @for (r of d.sourcing!.to_compare; track r.id) {
+                      <li class="flex flex-wrap items-center gap-3 rounded-[var(--radius-card)] border border-primary-200 bg-primary-50/40 p-4">
+                        <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-primary-600 text-white" aria-hidden="true"><svg lucideScale size="18"></svg></span>
+                        <span class="min-w-0 flex-1">
+                          <span class="block truncate text-sm font-medium text-navy-900">{{ r.title }}</span>
+                          <span class="block text-xs text-slate-500">{{ r.folio }} · {{ r.quotations }} {{ r.quotations === 1 ? 'cotización recibida' : 'cotizaciones recibidas' }}</span>
+                        </span>
+                        <a [routerLink]="['/cotizaciones', r.id]" class="inline-flex items-center gap-1 rounded-lg bg-primary-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-primary-700">Comparar <svg lucideArrowRight size="16" aria-hidden="true"></svg></a>
+                      </li>
+                    }
+                  </ul>
+                </div>
+              }
+
+              @if (d.attention.length) {
+                <div>
+                  <div class="mb-2 flex items-center justify-between">
+                    <h3 class="text-sm font-semibold text-slate-700">Solicitudes por aprobar</h3>
+                    <a routerLink="/aprobaciones" class="inline-flex items-center gap-1 text-sm font-medium text-primary-600 hover:text-primary-700">Ver todas <svg lucideArrowRight size="16" aria-hidden="true"></svg></a>
+                  </div>
+                  <div class="space-y-4">@for (r of d.attention; track r.id) { <app-approval-card [request]="r" (decided)="dash.reload()" /> }</div>
+                </div>
+              }
+
+              @if (d.orders?.to_receive?.length) {
+                <!-- Spec 077 · CA-4 -->
+                <div>
+                  <div class="mb-2 flex items-center justify-between">
+                    <h3 class="text-sm font-semibold text-slate-700">Entregas por recibir</h3>
+                    <a routerLink="/recepciones" class="inline-flex items-center gap-1 text-sm font-medium text-primary-600 hover:text-primary-700">Ver todas <svg lucideArrowRight size="16" aria-hidden="true"></svg></a>
+                  </div>
+                  <ul class="space-y-2">
+                    @for (o of d.orders!.to_receive; track o.id) {
+                      <li class="flex flex-wrap items-center gap-3 rounded-[var(--radius-card)] border border-slate-200 bg-white p-4">
+                        <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-slate-100 text-slate-700" aria-hidden="true"><svg lucidePackage size="18"></svg></span>
+                        <span class="min-w-0 flex-1">
+                          <span class="block truncate text-sm font-medium text-navy-900">{{ o.folio }} · {{ o.supplier }}</span>
+                          <span class="block text-xs text-slate-500">{{ o.total | money }}</span>
+                        </span>
+                        <a [routerLink]="['/ordenes', o.id]" class="inline-flex items-center gap-1 text-sm font-medium text-primary-600 hover:text-primary-700">Registrar recepción <svg lucideArrowRight size="16" aria-hidden="true"></svg></a>
+                      </li>
+                    }
+                  </ul>
+                </div>
+              }
+            </div>
           }
         </section>
       }
+
+      <!-- Spec 077 · CA-5 -->
+      <section class="mt-8" aria-labelledby="activity">
+        <div class="mb-4 flex items-center justify-between">
+          <h2 id="activity" class="text-lg font-semibold text-navy-900">Actividad reciente</h2>
+          <a routerLink="/notificaciones" class="inline-flex items-center gap-1 text-sm font-medium text-primary-600 hover:text-primary-700">Ver todo <svg lucideArrowRight size="16" aria-hidden="true"></svg></a>
+        </div>
+        @if (d.activity.length === 0) {
+          <sd-card><sd-empty-state title="Aún no hay movimientos" description="Aquí verás lo que pase con tus solicitudes, cotizaciones y órdenes.">
+            <svg emptyIcon lucideActivity size="22"></svg>
+          </sd-empty-state></sd-card>
+        } @else {
+          <sd-card>
+            <ul class="divide-y divide-slate-100">
+              @for (a of d.activity; track a.id) {
+                <li>
+                  <a [routerLink]="a.path ?? '/notificaciones'" class="flex items-start justify-between gap-4 px-1 py-3 hover:bg-slate-50">
+                    <span class="min-w-0">
+                      <span class="block text-sm font-medium text-navy-900">{{ a.title }}</span>
+                      @if (a.body) { <span class="block truncate text-xs text-slate-500">{{ a.body }}</span> }
+                    </span>
+                    <span class="shrink-0 text-xs text-slate-400">{{ a.at | relative }}</span>
+                  </a>
+                </li>
+              }
+            </ul>
+          </sd-card>
+        }
+      </section>
     }
     <app-reject-modal (rejected)="dash.reload()" />
   `,
@@ -102,6 +187,11 @@ export class Home {
   protected setupCount(s: NonNullable<Dashboard['setup']>) { return Object.values(s).filter(Boolean).length; }
   protected setupDone(s: NonNullable<Dashboard['setup']>) { return this.setupCount(s) === 4; }
   protected dismissSetup() { localStorage.setItem(this.setupKey(), '1'); this.hideSetup.set(true); }
+  /** Spec 077: la sección aparece para quien decide, cotiza o recibe. */
+  protected showAttention(d: Dashboard) { return this.auth.hasAnyRole('admin') || d.sourcing !== null; }
+  protected attentionEmpty(d: Dashboard) {
+    return d.attention.length === 0 && !d.sourcing?.to_compare.length && !d.orders?.to_receive.length;
+  }
   private readonly _setupInit = effect(() => this.hideSetup.set(localStorage.getItem(this.setupKey()) === '1'));
-  protected readonly icons = { clock: LucideClock, wallet: LucideWallet, check: LucideCircleCheck, scale: LucideScale };
+  protected readonly icons = { clock: LucideClock, wallet: LucideWallet, check: LucideCircleCheck, scale: LucideScale, truck: LucideTruck };
 }

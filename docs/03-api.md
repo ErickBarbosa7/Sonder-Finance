@@ -44,7 +44,7 @@ Base: `/api/v1`. JSON. Auth: `Authorization: Bearer <token>` (Sanctum). Empresa 
 | — | `deliver_password: true` en `POST /users`, `POST /suppliers` y `POST /supplier/team` crea la cuenta activa sin correo y devuelve `password` una sola vez (spec 053 · CA-11) |
 | POST | `/users/{id}/resend` (reenvía invitación, 1 por minuto) · PATCH `/users/{id}/email` (corrige correo de un pendiente) |
 | POST | `/auth/change-password` (quien tiene `must_change_password` crea su contraseña) |
-| GET | `/dashboard` |
+| GET | `/dashboard` (inicio de Business: `requests`, `attention`, `setup`; spec 077 agrega `sourcing` y `orders` solo para admin y comprador, y `activity` con las últimas notificaciones) |
 
 ### Solicitudes
 | Método | Ruta | Quién |
