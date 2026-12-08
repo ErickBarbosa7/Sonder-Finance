@@ -101,27 +101,27 @@ html.warm input[type='checkbox']:not(.sr-only):checked, html.warm input[type='ra
 :root {
   color-scheme: light;
 
-  /* ── Alpine Sage design tokens (Cold Alpine Mineral & Pine Sage) ─────────
+  /* ── Landing design tokens (azul de marca, spec 066) ───────────────────
      Fuente de verdad global. Consumidos por landing, login y cualquier
      app que adopte el nuevo sistema visual. No colisionan con los tokens
      Tailwind/sonder existentes (navy-*, primary-*, slate-*). La única
      excepción es --surface, que sonder.css también usa en html.dark;
      se restaura explícitamente en ese bloque más abajo. */
-  --as-bg: #f3f6f4;
-  --as-surface: #e8eeea;
-  --as-surface-elevated: #dde5e0;
-  --as-card: #fafcfb;
-  --as-text: #111614;
-  --as-text-secondary: #48544e;
-  --as-border: rgba(17, 22, 20, 0.12);
-  --as-border-strong: rgba(17, 22, 20, 0.24);
-  --as-accent: #3d5740;
-  --as-accent-hover: #314734;
-  --as-accent-soft: rgba(61, 87, 64, 0.11);
-  --as-accent-text: #f3f6f4;
-  --as-glass: rgba(243, 246, 244, 0.88);
-  --as-glass-border: rgba(17, 22, 20, 0.14);
-  --as-shadow: 0 24px 64px rgba(17, 22, 20, 0.12);
+  --as-bg: #f5f7fb;
+  --as-surface: #eaeff7;
+  --as-surface-elevated: #dfe6f1;
+  --as-card: #fcfdff;
+  --as-text: #0f172a;
+  --as-text-secondary: #475569;
+  --as-border: rgba(15, 23, 42, 0.12);
+  --as-border-strong: rgba(15, 23, 42, 0.24);
+  --as-accent: #2563eb;
+  --as-accent-hover: #1d4ed8;
+  --as-accent-soft: rgba(37, 99, 235, 0.10);
+  --as-accent-text: #ffffff;
+  --as-glass: rgba(245, 247, 251, 0.88);
+  --as-glass-border: rgba(15, 23, 42, 0.14);
+  --as-shadow: 0 24px 64px rgba(15, 23, 42, 0.12);
 }
 @layer components {
   select[sdinput] {
@@ -204,23 +204,23 @@ html.dark {
   color-scheme: dark;
   --surface: #121b2e;
 
-  /* Alpine Sage: se mantienen en sus valores de modo claro hasta que se
+  /* Landing (azul de marca): se mantienen en sus valores de modo claro hasta que se
      implemente el modo oscuro del nuevo sistema visual. */
-  --as-bg: #f3f6f4;
-  --as-surface: #e8eeea;
-  --as-surface-elevated: #dde5e0;
-  --as-card: #fafcfb;
-  --as-text: #111614;
-  --as-text-secondary: #48544e;
-  --as-border: rgba(17, 22, 20, 0.12);
-  --as-border-strong: rgba(17, 22, 20, 0.24);
-  --as-accent: #3d5740;
-  --as-accent-hover: #314734;
-  --as-accent-soft: rgba(61, 87, 64, 0.11);
-  --as-accent-text: #f3f6f4;
-  --as-glass: rgba(243, 246, 244, 0.88);
-  --as-glass-border: rgba(17, 22, 20, 0.14);
-  --as-shadow: 0 24px 64px rgba(17, 22, 20, 0.12);
+  --as-bg: #f5f7fb;
+  --as-surface: #eaeff7;
+  --as-surface-elevated: #dfe6f1;
+  --as-card: #fcfdff;
+  --as-text: #0f172a;
+  --as-text-secondary: #475569;
+  --as-border: rgba(15, 23, 42, 0.12);
+  --as-border-strong: rgba(15, 23, 42, 0.24);
+  --as-accent: #2563eb;
+  --as-accent-hover: #1d4ed8;
+  --as-accent-soft: rgba(37, 99, 235, 0.10);
+  --as-accent-text: #ffffff;
+  --as-glass: rgba(245, 247, 251, 0.88);
+  --as-glass-border: rgba(15, 23, 42, 0.14);
+  --as-shadow: 0 24px 64px rgba(15, 23, 42, 0.12);
 
   --color-slate-50: #0b1120;
   --color-slate-100: #1a2336;

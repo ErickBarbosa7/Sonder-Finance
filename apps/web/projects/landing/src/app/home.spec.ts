@@ -69,4 +69,19 @@ describe('HomePage (specs 020, 032 y 064)', () => {
     fixture.detectChanges();
     expect((fixture.componentInstance as unknown as { access: () => unknown }).access()).toEqual({ view: 'crear', type: 'suppliers' });
   });
+
+  it('066 · CA-5 el menú resalta solo la tarjeta elegida y cambia al tocar la otra', async () => {
+    Element.prototype.scrollIntoView = vi.fn();
+    const { el, fixture } = render();
+    const go = async (id: string) => {
+      el.querySelector<HTMLAnchorElement>(`header a[href="#${id}"]`)!.click();
+      await new Promise((r) => requestAnimationFrame(r));
+      fixture.detectChanges();
+    };
+    await go('empresas');
+    expect(el.querySelector('#empresas')!.classList).toContain('sd-target-on');
+    await go('proveedores');
+    expect(el.querySelector('#proveedores')!.classList).toContain('sd-target-on');
+    expect(el.querySelector('#empresas')!.classList).not.toContain('sd-target-on');
+  });
 });
