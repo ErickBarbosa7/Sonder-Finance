@@ -2,6 +2,7 @@
 
 // Spec 001 · CA-6
 
+use App\Domain\Companies\Models\Company;
 use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Support\Facades\Notification;
@@ -9,7 +10,7 @@ use Illuminate\Support\Facades\Password;
 
 it('sends reset link and resets password (CA-6)', function () {
     Notification::fake();
-    $user = User::factory()->create(['email' => 'ana@test.mx']);
+    $user = User::factory()->memberOf(Company::factory()->create())->create(['email' => 'ana@test.mx']);
 
     $this->postJson('/api/v1/auth/forgot-password', ['email' => 'ana@test.mx'])->assertOk();
     Notification::assertSentTo($user, ResetPassword::class);
