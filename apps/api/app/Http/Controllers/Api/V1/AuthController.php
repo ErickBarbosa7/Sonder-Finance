@@ -33,6 +33,8 @@ class AuthController extends Controller
 
         abort_unless($client->allows($user->type), 403, $client->rejectionMessage());
         abort_unless($user->isActiveInSupplier(), 403, 'Tu acceso a esta cuenta fue desactivado. Pide a tu equipo que lo active.'); // 023 · CA-3
+        // Sin empresa activa el panel no puede cargar nada: se avisa al entrar en lugar de dejarlo en blanco.
+        abort_if($user->type === UserType::Company && $user->activeCompanies()->isEmpty(), 403, 'Tu cuenta no tiene acceso a ninguna empresa. Pide a tu administrador que te invite de nuevo.');
 
         $device = $client === ClientApp::Web ? ($user->type === UserType::Supplier ? 'suppliers' : 'business') : $client->value;
         $token = $user->createToken($request->input('device_name') ?? $device)->plainTextToken;
