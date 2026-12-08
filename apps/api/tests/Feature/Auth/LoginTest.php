@@ -74,3 +74,11 @@ it('lets the landing log in any account and returns its type (spec 018 · CA-8)'
     expect($employee->tokens()->value('name'))->toBe('business')
         ->and($supplier->users->first()->tokens()->value('name'))->toBe('suppliers');
 });
+
+it('rejects a company account with no active company instead of opening an empty panel', function () {
+    User::factory()->create(['email' => 'sola@test.mx', 'password' => 'secret123']);
+
+    $this->postJson('/api/v1/auth/login', ['email' => 'sola@test.mx', 'password' => 'secret123', 'client' => 'web'])
+        ->assertForbidden()
+        ->assertJsonPath('message', 'Tu cuenta no tiene acceso a ninguna empresa. Pide a tu administrador que te invite de nuevo.');
+});
