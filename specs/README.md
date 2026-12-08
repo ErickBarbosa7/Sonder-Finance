@@ -100,6 +100,7 @@ Pendientes heredados que se cierran en este entregable: 014 · T6 (estados vací
 | 063 | [Inicio de sesión claro para quien llega por primera vez](063-login-claro/spec.md) | Landing | Aprobada |
 | 064 | [Landing más bonita y atractiva](064-landing-redisenada/spec.md) | Landing | Aprobada |
 | 065 | [Tema cálido y sin "Volver a ver las ayudas"](065-tema-calido/spec.md) | Business, Suppliers | Aprobada |
+| 066 | [Landing y acceso en azul de marca](066-landing-azul/spec.md) | Landing | Aprobada |
 
 ### Distribución
 
