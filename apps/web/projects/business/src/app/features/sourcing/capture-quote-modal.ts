@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, model, out
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { LucidePaperclip, LucideX } from '@lucide/angular';
-import { MoneyPipe, SdButton, SdField, SdInput, SdModal, SdSelect, SdDatePicker, SelectOption, ToastService, toApiError } from 'ui';
+import { MoneyPipe, SdButton, SdField, SdInput, SdModal, SdSelect, SdDatePicker, SelectOption, ToastService, toApiError, SdPaymentTerms, PAYMENT_TERMS } from 'ui';
 import { ComparisonRow, SourcingApi } from './sourcing.api';
 
 const inDays = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
@@ -11,7 +11,7 @@ const inDays = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString(
 @Component({
   selector: 'app-capture-quote-modal',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, SdModal, SdField, SdInput, SdButton, SdSelect, SdDatePicker, MoneyPipe, LucidePaperclip, LucideX],
+  imports: [FormsModule, SdPaymentTerms, SdModal, SdField, SdInput, SdButton, SdSelect, SdDatePicker, MoneyPipe, LucidePaperclip, LucideX],
   template: `
     <sd-modal [title]="'Capturar cotización de ' + (supplier()?.name ?? '')"
       description="Anota los precios que te dio por teléfono, correo o en persona. Competirá igual que las demás." [(open)]="open">
@@ -48,8 +48,8 @@ const inDays = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString(
           <sd-field label="Días de entrega" for="cap-days" [required]="true" [error]="err('delivery_days')">
             <input sdInput id="cap-days" name="days" type="number" min="0" max="365" [(ngModel)]="days" />
           </sd-field>
-          <sd-field label="Condiciones de pago" for="cap-terms" [required]="true" [error]="err('payment_terms')" hint="Ej. Contado, crédito 30 días.">
-            <input sdInput id="cap-terms" name="terms" [(ngModel)]="terms" maxlength="120" />
+          <sd-field label="Condiciones de pago" for="cap-terms" [required]="true" [error]="err('payment_terms')" hint="Si no está en la lista, elige Otro y escríbelas.">
+            <sd-payment-terms inputId="cap-terms" name="terms" [invalid]="!!err('payment_terms')" [(ngModel)]="terms" />
           </sd-field>
           <sd-field label="Precio válido hasta" for="cap-valid" [required]="true" [error]="err('valid_until')">
             <sd-date-picker inputId="cap-valid" name="valid" [min]="today" [invalid]="!!err('valid_until')" [(ngModel)]="validUntil" />
@@ -105,7 +105,7 @@ export class CaptureQuoteModal {
   protected readonly today = inDays(0);
   protected source = 'phone';
   protected days: number | null = 3;
-  protected terms = 'Contado';
+  protected terms: string = PAYMENT_TERMS[0];
   protected validUntil = inDays(15);
   protected readonly taxRate = signal(16);
   protected readonly prices = signal<Record<number, number | null>>({});
@@ -118,7 +118,7 @@ export class CaptureQuoteModal {
   });
 
   reset() {
-    this.source = 'phone'; this.days = 3; this.terms = 'Contado'; this.validUntil = inDays(15);
+    this.source = 'phone'; this.days = 3; this.terms = PAYMENT_TERMS[0]; this.validUntil = inDays(15);
     this.taxRate.set(16); this.prices.set({}); this.file.set(null); this.errors.set({});
   }
 
