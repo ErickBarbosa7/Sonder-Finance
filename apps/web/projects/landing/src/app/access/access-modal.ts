@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, model, signal, viewChild } from '@angular/core';
-import { LucideX } from '@lucide/angular';
-import { AccessRequest, AccessView, AccountType, TYPE_OPTIONS, footerLinks, viewCopy } from './access-state';
+import { LucideArrowRight, LucideX } from '@lucide/angular';
+import { AccessRequest, AccessView, AccountType, SIGNUP_CHOICES, SIGNUP_PROMPT, TYPE_OPTIONS, footerLinks, viewCopy } from './access-state';
 import { CompanySignupForm } from './company-signup-form';
 import { ForgotForm } from './forgot-form';
 import { LoginForm } from './login-form';
@@ -14,7 +14,7 @@ import { SupplierSignupForm } from './supplier-signup-form';
 @Component({
   selector: 'app-access-modal',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [LucideX, LoginForm, ForgotForm, ResetForm, CompanySignupForm, SupplierSignupForm],
+  imports: [LucideArrowRight, LucideX, LoginForm, ForgotForm, ResetForm, CompanySignupForm, SupplierSignupForm],
   host: { '(document:keydown.escape)': 'close()' },
   template: `
     <dialog #dialog class="m-auto max-h-[min(92dvh,48rem)] w-full rounded-2xl p-0 transition-[max-width] max-sm:m-0 max-sm:h-dvh max-sm:max-h-dvh max-sm:max-w-none max-sm:rounded-none"
@@ -29,17 +29,6 @@ import { SupplierSignupForm } from './supplier-signup-form';
         </div>
 
         <div class="px-6 pb-8 pt-3 sm:px-8">
-          @if (showTabs()) {
-            <div role="tablist" aria-label="Acceso" class="mb-6 flex gap-6" style="border-bottom: 1px solid var(--as-border);">
-              @for (t of tabs; track t.view) {
-                <button type="button" role="tab" [attr.aria-selected]="view() === t.view" (click)="go(t.view)"
-                  class="-mb-px pb-2.5 text-sm font-semibold transition-colors"
-                  [style.color]="view() === t.view ? 'var(--as-text)' : 'var(--as-text-secondary)'"
-                  [style.border-bottom]="view() === t.view ? '2px solid var(--as-accent)' : '2px solid transparent'">{{ t.label }}</button>
-              }
-            </div>
-          }
-
           <h2 id="access-title" class="font-bold" style="color: var(--as-text); font-size: 1.5rem; letter-spacing: -0.03em; line-height: 1.2;">{{ copy().title }}</h2>
           <p class="mt-2 text-[15px] leading-relaxed" style="color: var(--as-text-secondary);">{{ copy().subtitle }}</p>
 
@@ -65,7 +54,7 @@ import { SupplierSignupForm } from './supplier-signup-form';
 
           <div [class]="view() === 'crear' ? 'mt-7' : 'mt-6'">
             @switch (view()) {
-              @case ('entrar') { <app-login-form [type]="type()" [volver]="request()?.volver" [expired]="request()?.expirada ?? false" /> }
+              @case ('entrar') { <app-login-form [type]="type()" [volver]="request()?.volver" [expired]="request()?.expirada ?? false" (createAccount)="signUp(type())" /> }
               @case ('recuperar') { <app-forgot-form /> }
               @case ('restablecer') {
                 <app-reset-form [token]="request()?.token ?? ''" [email]="request()?.email ?? ''" [type]="type()" [volver]="request()?.volver" (signIn)="go('entrar')" />
@@ -81,6 +70,25 @@ import { SupplierSignupForm } from './supplier-signup-form';
               <li><button type="button" (click)="go(l.view)" class="font-medium underline underline-offset-4 sd-link" style="color: var(--as-text-secondary);">{{ l.label }}</button></li>
             }
           </ul>
+
+          @if (view() === 'entrar') {
+            <section aria-labelledby="signup-prompt" class="mt-7 pt-6" style="border-top: 1px solid var(--as-border);">
+              <h3 id="signup-prompt" class="text-sm font-semibold" style="color: var(--as-text);">{{ signupPrompt }}</h3>
+              <div class="mt-3 grid gap-2.5 sm:grid-cols-2">
+                @for (c of signupChoices; track c.value) {
+                  <button type="button" (click)="signUp(c.value)"
+                    class="sd-choice group flex items-start justify-between gap-2 rounded-xl px-4 py-3.5 text-left transition-colors"
+                    style="border: 1.5px solid var(--as-border-strong);">
+                    <span>
+                      <span class="block text-[15px] font-semibold" style="color: var(--as-text);">{{ c.title }}</span>
+                      <span class="mt-0.5 block text-[13px] leading-snug" style="color: var(--as-text-secondary);">{{ c.hint }}</span>
+                    </span>
+                    <svg lucideArrowRight size="16" aria-hidden="true" class="mt-1 shrink-0 transition-transform group-hover:translate-x-0.5" style="color: var(--as-accent);"></svg>
+                  </button>
+                }
+              </div>
+            </section>
+          }
         </div>
       </div>
     </dialog>
@@ -93,13 +101,10 @@ export class AccessModal {
   protected readonly view = signal<AccessView>('entrar');
   protected readonly type = signal<AccountType>('business');
   protected readonly typeOptions = TYPE_OPTIONS;
-  protected readonly tabs: { view: AccessView; label: string }[] = [
-    { view: 'entrar', label: 'Iniciar sesión' },
-    { view: 'crear', label: 'Crear cuenta' },
-  ];
-  protected readonly showTabs = computed(() => this.view() === 'entrar' || this.view() === 'crear');
+  protected readonly signupPrompt = SIGNUP_PROMPT;
+  protected readonly signupChoices = SIGNUP_CHOICES;
   protected readonly copy = computed(() => viewCopy(this.view(), this.type(), !!this.request()?.invite));
-  protected readonly links = computed(() => footerLinks(this.view(), this.type()));
+  protected readonly links = computed(() => footerLinks(this.view()));
 
   constructor() {
     effect(() => {
@@ -117,6 +122,8 @@ export class AccessModal {
   }
 
   protected go(view: AccessView) { this.view.set(view); }
+  /** Spec 063 · CA-2: abre "Crear cuenta" con el tipo ya marcado. */
+  protected signUp(type: AccountType) { this.type.set(type); this.view.set('crear'); }
   protected close() { if (this.request()) this.request.set(null); }
 
   /** Solo cuenta el click sobre el propio `<dialog>` (el fondo). Un Enter en un campo dispara un click sintético en (0,0) en el botón; no debe cerrar. */
