@@ -23,3 +23,18 @@ describe('ToastService', () => {
     expect(toast.toasts()).toHaveLength(0);
   });
 });
+
+describe('ToastService · acción (spec 073)', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  it('CA-5 un aviso con botón dura más que uno normal', () => {
+    const toast = TestBed.inject(ToastService);
+    toast.success('Aprobada', { label: 'Pedir cotizaciones', link: ['/solicitudes', 1], queryParams: { cotizar: 1 } });
+    expect(toast.toasts()[0].action?.label).toBe('Pedir cotizaciones');
+    vi.advanceTimersByTime(TOAST_MS.success);
+    expect(toast.toasts()).toHaveLength(1);
+    vi.advanceTimersByTime(TOAST_MS.action - TOAST_MS.success);
+    expect(toast.toasts()).toHaveLength(0);
+  });
+});

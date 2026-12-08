@@ -107,6 +107,8 @@ export class RequestDetailPage {
   readonly id = input.required<string>();
   /** Spec 071 · CA-9: `?cotizar=1` abre "Solicitar cotizaciones" al llegar desde una orden rechazada. */
   readonly cotizar = input<string>();
+  /** Spec 074 · CA-4: `?comprar=1` abre la compra directa. */
+  readonly comprar = input<string>();
   private readonly api = inject(RequestsApi);
   protected readonly d = inject(DecisionController);
   protected readonly auth = inject(AuthStore);
@@ -118,11 +120,13 @@ export class RequestDetailPage {
   protected readonly r = computed(() => this.res.value()?.data);
   private readonly _autoQuote = effect(() => {
     const r = this.r();
-    if (this.cotizar() && r?.status === 'approved' && !r.purchase_order_id) untracked(() => this.rfqOpen.set(true));
+    if (r?.status !== 'approved' || r.purchase_order_id) return;
+    if (this.cotizar()) untracked(() => this.rfqOpen.set(true));
+    else if (this.comprar()) untracked(() => this.directOpen.set(true));
   });
 
   protected async approve() {
     const r = this.r();
-    if (r && (await this.d.approve(r))) this.res.reload();
+    if (r && (await this.d.approve(r, false))) this.res.reload();
   }
 }
