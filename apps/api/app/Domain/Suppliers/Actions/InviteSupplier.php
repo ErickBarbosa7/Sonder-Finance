@@ -37,6 +37,8 @@ class InviteSupplier
         $attrs = [
             'status' => LinkStatus::Invited->value, 'invited_by' => $by->id, 'invited_at' => now(), 'responded_at' => null,
             'removed_by' => null, 'removed_at' => null,
+            // Spec 069: la invitación es de la empresa aunque antes el proveedor haya pedido la conexión.
+            'initiated_by' => 'company', 'request_message' => null,
         ];
         $link === null
             ? $company->suppliers()->attach($supplier->id, $attrs)
