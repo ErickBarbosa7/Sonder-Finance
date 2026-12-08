@@ -9,7 +9,7 @@ const MONEY = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN
 const DISPLAY = 'font-bold text-balance';
 const H2_STYLE = 'font-size: clamp(2rem, 3.6vw, 3rem); letter-spacing: -0.035em; line-height: 1.08; color: var(--as-text);';
 
-/** Specs 020, 032 y 064 · Landing pública de Sonder — sistema Alpine Sage. */
+/** Specs 020, 032, 064 y 066 · Landing pública de Sonder, en azul de marca. */
 @Component({
   selector: 'app-home',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -26,7 +26,7 @@ const H2_STYLE = 'font-size: clamp(2rem, 3.6vw, 3rem); letter-spacing: -0.035em;
         <a routerLink="/" class="shrink-0 font-bold" style="color: var(--as-text); font-size: 1.0625rem; letter-spacing: -0.025em;">Sonder</a>
         <div class="hidden items-center gap-7 text-sm font-medium md:flex">
           @for (a of audiences; track a.id) {
-            <a [href]="'#' + a.id" class="sd-link transition-colors" style="color: var(--as-text-secondary);">{{ a.title }}</a>
+            <a [href]="'#' + a.id" (click)="jump($event, a.id)" class="sd-link transition-colors" style="color: var(--as-text-secondary);">{{ a.title }}</a>
           }
           <a href="#preguntas" class="sd-link transition-colors" style="color: var(--as-text-secondary);">Preguntas</a>
         </div>
@@ -95,7 +95,7 @@ const H2_STYLE = 'font-size: clamp(2rem, 3.6vw, 3rem); letter-spacing: -0.035em;
           <h2 id="audiences-title" class="${DISPLAY}" style="${H2_STYLE} max-width: 20ch;">{{ audiencesTitle }}</h2>
           <div class="mt-12 grid gap-5 md:grid-cols-2">
             @for (a of audiences; track a.id) {
-              <article [id]="a.id" class="flex scroll-mt-24 flex-col rounded-[20px] p-8 lg:p-10"
+              <article [id]="a.id" [class.sd-target-on]="highlighted() === a.id" class="flex scroll-mt-32 flex-col rounded-[20px] p-8 transition-[border-color,box-shadow] duration-300 lg:p-10"
                 style="background: var(--as-card); border: 1px solid var(--as-border);">
                 <h3 class="text-xl font-semibold" style="color: var(--as-text); letter-spacing: -0.02em;">{{ a.title }}</h3>
                 <p class="mt-3 flex-1 leading-relaxed" style="color: var(--as-text-secondary); font-size: 1rem;">{{ a.text }}</p>
@@ -173,6 +173,20 @@ export class HomePage {
   private readonly _closeToRoot = effect(() => {
     if (this.access() === null && this.fromRoute) void this.router.navigateByUrl('/', { replaceUrl: true });
   });
+
+  /** Spec 066 · CA-5: el id de la tarjeta a la que se saltó desde el menú. */
+  protected readonly highlighted = signal<string | null>(null);
+
+  /** Spec 066 · CA-5: desplaza suave hasta la tarjeta y la resalta; respeta "reducir movimiento". */
+  protected jump(event: Event, id: string) {
+    event.preventDefault();
+    const target = document.getElementById(id);
+    if (!target) return;
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+    this.highlighted.set(null);
+    requestAnimationFrame(() => this.highlighted.set(id));
+  }
 
   protected open(view: AccessRequest['view'], type: AccountType) { this.access.set({ view, type }); }
 
