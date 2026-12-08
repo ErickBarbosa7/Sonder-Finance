@@ -40,7 +40,7 @@ describe('SdSettingsPage · eliminar cuenta (spec 040 · CA-12)', () => {
   });
 });
 
-describe('SdSettingsPage · tema cálido y ayudas (spec 063)', () => {
+describe('SdSettingsPage · tema cálido y ayudas (spec 065)', () => {
   it('CA-1 ofrece el tema Cálido', () => {
     expect(render(null).textContent).toContain('Cálido');
   });

@@ -73,7 +73,7 @@
 @keyframes help-in { from { opacity: 0; } to { opacity: 1; } }
 dialog.help-sheet[open] { animation: help-in 180ms ease-out; }
 
-/* Spec 063 · Tema cálido: claro con tonos crema para descansar la vista.
+/* Spec 065 · Tema cálido: claro con tonos crema para descansar la vista.
    Solo se entibia la escala de grises y las superficies; los colores de acción se conservan. */
 html.warm {
   --surface: #fffaf0;

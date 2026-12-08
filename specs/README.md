@@ -99,6 +99,7 @@ Pendientes heredados que se cierran en este entregable: 014 · T6 (estados vací
 | 062 | [El contador de Solicitudes de proveedores sigue a los avisos](062-contador-solicitudes-proveedores/spec.md) | Business | Aprobada |
 | 063 | [Inicio de sesión claro para quien llega por primera vez](063-login-claro/spec.md) | Landing | Aprobada |
 | 064 | [Landing más bonita y atractiva](064-landing-redisenada/spec.md) | Landing | Aprobada |
+| 065 | [Tema cálido y sin "Volver a ver las ayudas"](065-tema-calido/spec.md) | Business, Suppliers | Aprobada |
 
 ### Distribución
 
