@@ -110,6 +110,7 @@ Pendientes heredados que se cierran en este entregable: 014 · T6 (estados vací
 | 073 | [Siguiente paso al aprobar una solicitud](073-siguiente-paso-al-aprobar/spec.md) | Business | Aprobada |
 | 074 | [Volver a pedir cotizaciones tras cancelar](074-recotizar-tras-cancelar/spec.md) | Business | Aprobada |
 | 075 | [El directorio dice cuándo se puede volver a pedir conexión](075-fecha-reintento-conexion/spec.md) | API, Suppliers | Aprobada |
+| 076 | [Las unidades deciden si la cantidad acepta decimales](076-unidades-decimales/spec.md) | API, Business, Mobile | Aprobada |
 
 ### Distribución
 

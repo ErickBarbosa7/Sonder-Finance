@@ -42,4 +42,20 @@ void main() {
     const item = RequestItem(description: 'X', quantity: 2, unit: 'pieza');
     expect(item.toJson().containsKey('estimated_unit_price'), isFalse);
   });
+
+  group('spec 076 · unidades', () {
+    test('las que se cuentan no aceptan fracciones', () {
+      expect(unitQuantityError('pieza', '4.2', 'Varilla 3/8'),
+          'Varilla 3/8 se cuenta por pieza: escribe un número entero.');
+      expect(unitQuantityError('pieza', '4', 'Varilla 3/8'), isNull);
+    });
+    test('las que se miden aceptan decimales y hay tonelada y rollo', () {
+      expect(unitQuantityError('tonelada', '4.25', 'Grava'), isNull);
+      expect(unitAllowsDecimals('rollo'), isFalse);
+      expect(purchaseUnits.map((u) => u.value), containsAll(['tonelada', 'rollo']));
+    });
+    test('unidades viejas fuera de la lista no se bloquean', () {
+      expect(unitQuantityError('bulto', '4.2', 'Cal'), isNull);
+    });
+  });
 }

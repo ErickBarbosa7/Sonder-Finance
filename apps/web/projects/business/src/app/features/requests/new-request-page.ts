@@ -4,12 +4,11 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { LucideArrowLeft, LucidePlus, LucideTrash2 } from '@lucide/angular';
-import { AuthStore, MoneyPipe, PRIORITY_LABELS, Priority, SdButton, SdCard, SdField, SdHelp, SdInput, SdPageHeader, ToastService, toApiError, SdSelect, SdDatePicker, SelectOption, SdCharCount } from 'ui';
+import { AuthStore, MoneyPipe, PRIORITY_LABELS, Priority, SdButton, SdCard, SdField, SdHelp, SdInput, SdPageHeader, ToastService, toApiError, SdSelect, SdDatePicker, SelectOption, SdCharCount , UNITS, DEFAULT_UNIT, quantityStep, unitQuantityError } from 'ui';
 import { RequestsApi } from './requests.api';
 
 interface ItemDraft { description: string; quantity: number | null; unit: string; price: number | null; }
 
-const UNITS = ['pieza', 'caja', 'paquete', 'juego', 'kg', 'litro', 'metro', 'servicio'];
 
 /** Spec 015: compras o admin capturan una solicitud que les pidieron por fuera de la app. */
 @Component({
@@ -65,7 +64,7 @@ const UNITS = ['pieza', 'caja', 'paquete', 'juego', 'kg', 'litro', 'metro', 'ser
                     <input sdInput [id]="'d' + i" [name]="'d' + i" [(ngModel)]="it.description" maxlength="200" placeholder="Qué es" />
                   </sd-field>
                   <sd-field label="Cantidad" [for]="'q' + i" [error]="err('items.' + i + '.quantity')">
-                    <input sdInput [id]="'q' + i" [name]="'q' + i" type="number" min="0" max="9999999" step="any" [(ngModel)]="it.quantity" (ngModelChange)="touch()" />
+                    <input sdInput [id]="'q' + i" [name]="'q' + i" type="number" min="0" max="9999999" [step]="step(it.unit)" [(ngModel)]="it.quantity" (ngModelChange)="touch()" />
                   </sd-field>
                   <sd-field label="Unidad" [for]="'u' + i">
                     <sd-select [inputId]="'u' + i" [name]="'u' + i" [(ngModel)]="it.unit" [options]="unitOptions" />
@@ -117,7 +116,7 @@ export class NewRequestPage {
   private readonly router = inject(Router);
   private readonly auth = inject(AuthStore);
 
-  protected readonly unitOptions: SelectOption<string>[] = UNITS.map((u) => ({ value: u, label: u }));
+  protected readonly unitOptions: SelectOption<string>[] = UNITS.map((u) => ({ value: u.value as string, label: u.value }));
   protected readonly priorityOptions: SelectOption<Priority>[] = [
     { value: 'low', label: PRIORITY_LABELS.low, hint: 'Puede esperar' },
     { value: 'normal', label: PRIORITY_LABELS.normal },
@@ -136,7 +135,7 @@ export class NewRequestPage {
   protected priority: Priority = 'normal';
   protected neededBy = '';
   protected justification = '';
-  protected readonly items = signal<ItemDraft[]>([{ description: '', quantity: 1, unit: 'pieza', price: null }]);
+  protected readonly items = signal<ItemDraft[]>([{ description: '', quantity: 1, unit: DEFAULT_UNIT, price: null }]);
   private readonly version = signal(0);
   protected readonly total = computed(() => {
     this.version();
@@ -147,7 +146,8 @@ export class NewRequestPage {
 
   protected err(f: string) { return this.errors()[f] ?? this.errors()[f + '.0'] ?? null; }
   protected touch() { this.version.update((v) => v + 1); }
-  protected add() { this.items.update((l) => [...l, { description: '', quantity: 1, unit: 'pieza', price: null }]); }
+  protected step(unit: string) { return quantityStep(unit); }
+  protected add() { this.items.update((l) => [...l, { description: '', quantity: 1, unit: DEFAULT_UNIT, price: null }]); }
   protected remove(i: number) { this.items.update((l) => l.filter((_, x) => x !== i)); }
 
   protected async save() {
@@ -159,6 +159,7 @@ export class NewRequestPage {
     this.items().forEach((it, i) => {
       if (!it.description.trim()) local[`items.${i}.description`] = 'Describe el artículo.';
       if (!it.quantity || it.quantity <= 0) local[`items.${i}.quantity`] = 'La cantidad debe ser mayor a 0.';
+      else { const e = unitQuantityError(it.unit, it.quantity, it.description); if (e) local[`items.${i}.quantity`] = e; } // Spec 076.
     });
     this.errors.set(local);
     if (Object.keys(local).length) return;
