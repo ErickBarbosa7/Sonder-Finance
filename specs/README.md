@@ -97,6 +97,7 @@ Pendientes heredados que se cierran en este entregable: 014 · T6 (estados vací
 | 060 | [Solicitud de cotización abierta sin cotización propia](060-solicitud-sin-cotizacion/spec.md) | Suppliers | Aprobada |
 | 061 | [El menú del perfil se cierra solo](061-menu-perfil-cierra/spec.md) | Business, Suppliers | Aprobada |
 | 062 | [El contador de Solicitudes de proveedores sigue a los avisos](062-contador-solicitudes-proveedores/spec.md) | Business | Aprobada |
+| 064 | [Landing más bonita y atractiva](064-landing-redisenada/spec.md) | Landing | Aprobada |
 
 ### Distribución
 
