@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { LucideArrowLeft, LucideDownload, LucidePackageCheck, LucidePencil, LucideRotateCcw, LucideTrash2 } from '@lucide/angular';
-import { MoneyPipe, SdButton, SdCard, SdDatePipe, SdEmptyState, SdField, SdInput, SdModal, SdSkeleton, SdStatusBadge, SdTable, SdTimeline, ToastService, toApiError, SdCharCount, onLiveChange, AuthStore } from 'ui';
+import { MoneyPipe, SdButton, SdCard, SdDatePipe, SdEmptyState, SdField, SdInput, SdModal, SdSkeleton, SdStatusBadge, SdTable, SdTimeline, ToastService, toApiError, SdCharCount, onLiveChange, AuthStore, quantityStep, unitQuantityError } from 'ui';
 import { DirectOrderItem, DirectOrderModal } from './direct-order-modal';
 import { SourcingApi } from '../sourcing/sourcing.api';
 import { OrdersApi, RECEIPT_LABEL, WAITING_FOR_DELIVERY, receivedPct } from './orders.api';
@@ -187,7 +187,7 @@ const STEPS = [
           @for (i of pendingItems(); track i.id) {
             <sd-field [label]="i.description" [for]="'q' + i.id" [hint]="'Faltan ' + (+i.pending_quantity) + ' ' + i.unit" [error]="errors()['items.' + $index + '.quantity']">
               <div class="flex gap-2">
-                <input sdInput [id]="'q' + i.id" type="number" min="0" [max]="+i.pending_quantity" step="any" class="tabular"
+                <input sdInput [id]="'q' + i.id" type="number" min="0" [max]="+i.pending_quantity" [step]="step(i.unit)" class="tabular"
                   [ngModel]="qty()[i.id]" (ngModelChange)="setQty(i.id, $event)" />
                 <button sdButton variant="ghost" type="button" (click)="setQty(i.id, +i.pending_quantity)">Todo</button>
               </div>
@@ -217,7 +217,7 @@ const STEPS = [
           @for (i of reopenItems(); track i.id) {
             <sd-field [label]="i.description" [for]="'b' + i.id" [hint]="'Recibido ' + (+i.received_quantity) + ' de ' + (+i.quantity) + ' ' + i.unit" [error]="errors()['items.' + $index + '.quantity']">
               <div class="flex gap-2">
-                <input sdInput [id]="'b' + i.id" type="number" min="0" [max]="+i.received_quantity" step="any" class="tabular"
+                <input sdInput [id]="'b' + i.id" type="number" min="0" [max]="+i.received_quantity" [step]="step(i.unit)" class="tabular"
                   [ngModel]="back()[i.id]" (ngModelChange)="setBack(i.id, $event)" />
                 <button sdButton variant="ghost" type="button" (click)="setBack(i.id, +i.received_quantity)">Todo</button>
               </div>
@@ -299,6 +299,8 @@ export class OrderDetailPage {
       this.errors.set({ items: 'Indica qué cantidad no llegó para poder continuar.' });
       return;
     }
+    const unitErrors = this.unitErrors(this.reopenItems(), items);
+    if (Object.keys(unitErrors).length) { this.errors.set(unitErrors); return; }
     this.errors.set({});
     this.busy.set(true);
     try {
@@ -313,6 +315,15 @@ export class OrderDetailPage {
     } finally {
       this.busy.set(false);
     }
+  }
+
+  protected step(unit: string) { return quantityStep(unit); }
+
+  /** Spec 076: piezas, cajas y demás unidades que se cuentan no aceptan fracciones. */
+  private unitErrors(source: { unit: string; description: string }[], lines: { quantity: number }[]): Record<string, string> {
+    const out: Record<string, string> = {};
+    lines.forEach((l, k) => { const e = unitQuantityError(source[k]!.unit, l.quantity, source[k]!.description); if (e) out[`items.${k}.quantity`] = e; });
+    return out;
   }
 
   protected itemName(id: number) { return this.o()?.items?.find((i) => i.id === id)?.description ?? ''; }
@@ -334,6 +345,8 @@ export class OrderDetailPage {
       this.formError.set('Escribe al menos una cantidad recibida.');
       return;
     }
+    const unitErrors = this.unitErrors(this.pendingItems(), items);
+    if (Object.keys(unitErrors).length) { this.errors.set(unitErrors); return; }
     this.busy.set(true);
     try {
       const res = await firstValueFrom(this.api.receive(o.id, items, this.notes.trim() || undefined));

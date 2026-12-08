@@ -20,7 +20,7 @@ class _ItemDraft {
   final description = TextEditingController();
   final quantity = TextEditingController(text: '1');
   final price = TextEditingController();
-  String unit = 'pieza';
+  String unit = defaultUnit;
 
   void dispose() {
     description.dispose();
@@ -336,7 +336,8 @@ class _ItemCard extends StatelessWidget {
                     decoration: const InputDecoration(labelText: 'Cantidad'),
                     onChanged: (_) => onChanged(),
                     validator: (v) =>
-                        amountError(v, max: Limits.maxQuantity.toDouble()),
+                        amountError(v, max: Limits.maxQuantity.toDouble()) ??
+                        unitQuantityError(item.unit, v, item.description.text),
                   ),
                 ),
                 const SizedBox(width: SonderSpacing.md),
@@ -352,10 +353,13 @@ class _ItemCard extends StatelessWidget {
                     ),
                     decoration: const InputDecoration(labelText: 'Unidad'),
                     items: [
-                      for (final u in commonUnits)
-                        DropdownMenuItem(value: u, child: Text(u)),
+                      for (final u in purchaseUnits)
+                        DropdownMenuItem(value: u.value, child: Text(u.value)),
                     ],
-                    onChanged: (u) => item.unit = u ?? item.unit,
+                    onChanged: (u) {
+                      item.unit = u ?? item.unit;
+                      onChanged();
+                    },
                   ),
                 ),
               ],

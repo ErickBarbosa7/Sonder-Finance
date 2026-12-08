@@ -496,3 +496,20 @@ it('spec 072 · CA-2 correcting a delivered open order moves it back to in progr
         ->assertOk()->assertJsonPath('data.status', 'in_progress');
 });
 
+
+it('spec 076 · CA-3 refuses fractions of countable units when receiving or reopening', function () {
+    $id = directOrder()->json('data.id');
+    $items = actingInCompany($this->buyer, $this->company)->getJson("/api/v1/purchase-orders/{$id}")->json('data.items');
+    $countable = collect($items)->first(fn ($i) => $i['unit'] !== 'kg' && $i['unit'] !== 'metro');
+    deliver($id);
+    actingInCompany($this->buyer, $this->company)->postJson("/api/v1/purchase-orders/{$id}/receipts", [
+        'items' => [['purchase_order_item_id' => $countable['id'], 'quantity' => 4.2]],
+    ])->assertUnprocessable()->assertJsonValidationErrors('items.0.quantity');
+
+    actingInCompany($this->buyer, $this->company)->postJson("/api/v1/purchase-orders/{$id}/receipts", [
+        'items' => collect($items)->map(fn ($i) => ['purchase_order_item_id' => $i['id'], 'quantity' => (float) $i['quantity']])->all(),
+    ])->assertOk();
+    actingInCompany($this->buyer, $this->company)->postJson("/api/v1/purchase-orders/{$id}/reopen", [
+        'reason' => 'Llegó mal', 'items' => [['purchase_order_item_id' => $countable['id'], 'quantity' => 4.2]],
+    ])->assertUnprocessable()->assertJsonValidationErrors(['items.0.quantity' => "{$countable['description']} se cuenta por {$countable['unit']}: escribe un número entero."]);
+});

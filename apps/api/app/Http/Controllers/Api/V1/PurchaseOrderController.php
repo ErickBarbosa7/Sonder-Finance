@@ -133,7 +133,7 @@ class PurchaseOrderController extends Controller
             'notes' => ['nullable', 'string', 'max:1000'],
             'items' => ['required', 'array', 'min:1'],
             'items.*.purchase_order_item_id' => ['required', 'integer', 'distinct'],
-            'items.*.quantity' => ['required', 'numeric', 'min:0'],
+            'items.*.quantity' => ['required', 'numeric', 'decimal:0,2', 'min:0'],
         ]);
 
         /** @var list<array{purchase_order_item_id: int, quantity: numeric}> $items */
@@ -152,7 +152,7 @@ class PurchaseOrderController extends Controller
                 'reason' => ['required', 'string', 'min:3', 'max:300'],
                 'items' => ['nullable', 'array'],
                 'items.*.purchase_order_item_id' => ['required', 'integer', 'distinct'],
-                'items.*.quantity' => ['required', 'numeric', 'min:0'],
+                'items.*.quantity' => ['required', 'numeric', 'decimal:0,2', 'min:0'],
             ],
             ['reason.required' => 'Escribe el motivo para reabrir la orden.', 'reason.min' => 'Escribe al menos 3 caracteres.'],
         );

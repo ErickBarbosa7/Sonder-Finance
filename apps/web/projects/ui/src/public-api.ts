@@ -24,6 +24,7 @@ export * from './lib/auth/auth.guards';
 export * from './lib/auth/change-password-page';
 export * from './lib/auth/user-menu';
 export * from './lib/format/format';
+export * from './lib/format/units';
 export * from './lib/components/priority-badge';
 export * from './lib/components/timeline';
 export * from './lib/components/notification-bell';

@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Support\Notifications\AppNotification;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
+use App\Support\Units\Unit;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -40,6 +41,9 @@ class ReopenOrder
                 $item = $items->get($line['purchase_order_item_id']);
                 if (! $item) {
                     throw ValidationException::withMessages(["items.$i.purchase_order_item_id" => 'El artículo no pertenece a la orden.']);
+                }
+                if ($error = Unit::quantityError($item->unit, $line['quantity'], $item->description)) { // Spec 076.
+                    throw ValidationException::withMessages(["items.$i.quantity" => $error]);
                 }
                 if ((float) $line['quantity'] > (float) $item->received_quantity) {
                     throw ValidationException::withMessages(["items.$i.quantity" => "Solo hay {$item->received_quantity} {$item->unit} recibidas."]);
