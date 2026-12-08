@@ -38,7 +38,7 @@ import { PurchaseRequest, RequestsApi } from './requests.api';
         </div>
       </div>
       <div class="space-y-4">
-        @for (r of pending(); track r.id) { <app-approval-card [request]="r" (decided)="onApproved($event)" /> }
+        @for (r of pending(); track r.id) { <app-approval-card [request]="r" [offerNext]="!goesStraightToQuote()" (decided)="onApproved($event)" /> }
       </div>
     }
 
@@ -56,6 +56,9 @@ export class ApprovalsPage {
   protected readonly pendingAmount = computed(() => this.pending().reduce((s, r) => s + Number(r.total_estimated), 0));
   private readonly d = inject(DecisionController);
   private readonly router = inject(Router);
+
+  /** Spec 073 · CA-4: con una sola pendiente, quien compra va directo a cotizar; el aviso no repite el botón. */
+  protected readonly goesStraightToQuote = computed(() => this.pending().length === 1 && this.d.canBuy());
 
   /** Spec 073 · CA-4: si era la última pendiente y puedes comprar, vas directo a pedir cotizaciones. */
   protected onApproved(r: PurchaseRequest) {
