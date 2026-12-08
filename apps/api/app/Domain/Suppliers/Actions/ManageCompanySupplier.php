@@ -94,7 +94,7 @@ class ManageCompanySupplier
         return false;
     }
 
-    /** CA-6: volver a agregar un proveedor quitado. */
+    /** CA-6 y spec 067: volver a agregar un proveedor quitado que no tiene portal propio. */
     public function restore(Company $company, Supplier $supplier, User $by): void
     {
         $company->suppliers()->updateExistingPivot($supplier->id, [
