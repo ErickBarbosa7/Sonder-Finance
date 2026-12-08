@@ -89,6 +89,17 @@ it('makes the supplier wait 30 days after a rejection, then lets them ask again 
     expect(CompanySupplier::where('supplier_id', $this->supplier->id)->count())->toBe(1);
 });
 
+it('spec 075 · CA-1 the directory says from when the supplier can ask again', function () {
+    asSupplier()->postJson("/api/v1/supplier/companies/{$this->hotel->id}/request", [])->assertCreated();
+    asSupplier()->getJson('/api/v1/supplier/company-directory')->assertJsonPath('data.0.retry_at', null);
+
+    CompanySupplier::where('supplier_id', $this->supplier->id)->update(['status' => 'removed', 'removed_at' => now()->subDays(5)]);
+    asSupplier()->getJson('/api/v1/supplier/company-directory')->assertJsonPath('data.0.retry_at', now()->addDays(25)->toDateString());
+
+    CompanySupplier::where('supplier_id', $this->supplier->id)->update(['removed_at' => now()->subDays(31)]);
+    asSupplier()->getJson('/api/v1/supplier/company-directory')->assertJsonPath('data.0.retry_at', null);
+});
+
 it('caps pending requests at 10 per supplier (RN-3)', function () {
     foreach (range(1, 10) as $i) {
         $c = Company::factory()->create(['directory_visible' => true]);

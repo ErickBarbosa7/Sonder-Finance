@@ -66,10 +66,22 @@ class RequestConnection
     /** CA-6: tras un rechazo o una baja, 30 días antes de volver a pedir. */
     private function guardWait(CompanySupplier $link): void
     {
-        $since = $link->status === LinkStatus::Removed ? $link->removed_at : $link->responded_at;
-        if ($since !== null && $since->copy()->addDays(self::RETRY_DAYS)->isFuture()) {
-            throw ValidationException::withMessages(['company' => 'Podrás volver a pedirlo el '.$since->copy()->addDays(self::RETRY_DAYS)->locale('es')->isoFormat('D [de] MMMM').'.']);
+        $retryAt = self::retryAt($link);
+        if ($retryAt !== null) {
+            throw ValidationException::withMessages(['company' => 'Podrás volver a pedirlo el '.$retryAt->locale('es')->isoFormat('D [de] MMMM').'.']);
         }
+    }
+
+    /** Spec 075: desde cuándo puede volver a pedir conexión; null si ya puede (o nunca hubo rechazo ni baja). */
+    public static function retryAt(?CompanySupplier $link): ?\Carbon\CarbonInterface
+    {
+        if (! in_array($link?->status, [LinkStatus::Rejected, LinkStatus::Removed], true)) {
+            return null;
+        }
+        $since = $link->status === LinkStatus::Removed ? $link->removed_at : $link->responded_at;
+        $retryAt = $since?->copy()->addDays(self::RETRY_DAYS);
+
+        return $retryAt?->isFuture() ? $retryAt : null;
     }
 
     /** Admin y compradores activos de la empresa (RN-1). @return \Illuminate\Support\Collection<int, User> */
