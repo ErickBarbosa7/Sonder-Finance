@@ -3,6 +3,7 @@
 namespace App\Domain\Sourcing\Actions;
 
 use App\Domain\Requests\Models\PurchaseRequestItem;
+use App\Domain\Sourcing\Enums\QuotationStatus;
 use App\Domain\Sourcing\Models\Quotation;
 use App\Domain\Sourcing\Models\QuotationItem;
 use App\Domain\Sourcing\Models\Rfq;
@@ -20,8 +21,10 @@ class BuildComparison
         $rfq->loadMissing(['purchaseRequest.items', 'suppliers', 'quotations.items', 'quotations.supplier', 'quotations.capturedBy']);
         $quotes = $rfq->quotations->sortBy(fn (Quotation $q) => (float) $q->total)->values();
 
-        $bestTotal = $quotes->min(fn (Quotation $q) => (float) $q->total);
-        $fastest = $quotes->min('delivery_days');
+        // Spec 071: la cotización de quien no pudo surtir no compite por mejor precio ni entrega.
+        $competing = $quotes->reject(fn (Quotation $q) => $q->status === QuotationStatus::Withdrawn);
+        $bestTotal = $competing->min(fn (Quotation $q) => (float) $q->total);
+        $fastest = $competing->min('delivery_days');
 
         $cards = $quotes->map(function (Quotation $q) use ($bestTotal, $fastest) {
             $total = (float) $q->total;
@@ -46,7 +49,7 @@ class BuildComparison
                     'by' => $q->capturedBy?->name, 'source' => $q->source?->value, 'source_label' => $q->source?->label(),
                     'attachment' => $q->attachment_path ? ['name' => $q->attachment_name] : null,
                 ] : null,
-                'badges' => array_values(array_filter([
+                'badges' => $q->status === QuotationStatus::Withdrawn ? [] : array_values(array_filter([
                     abs($total - (float) $bestTotal) < 0.005 ? 'best_price' : null,
                     $q->delivery_days === $fastest ? 'fastest' : null,
                 ])),
@@ -55,14 +58,15 @@ class BuildComparison
             ];
         });
 
-        $rows = $rfq->purchaseRequest->items->map(function (PurchaseRequestItem $item) use ($quotes) {
+        $competingIds = $competing->pluck('id')->all();
+        $rows = $rfq->purchaseRequest->items->map(function (PurchaseRequestItem $item) use ($quotes, $competingIds) {
             $prices = $quotes->mapWithKeys(function (Quotation $q) use ($item) {
                 /** @var QuotationItem|null $qi */
                 $qi = $q->items->firstWhere('purchase_request_item_id', $item->id);
 
                 return [$q->id => $qi ? ['unit_price' => $qi->unit_price, 'amount' => number_format((float) $qi->unit_price * (float) $item->quantity, 2, '.', ''), 'notes' => $qi->notes] : null];
             });
-            $best = $prices->filter()->min(fn ($p) => (float) $p['unit_price']);
+            $best = $prices->only($competingIds)->filter()->min(fn ($p) => (float) $p['unit_price']);
 
             return [
                 'item_id' => $item->id,

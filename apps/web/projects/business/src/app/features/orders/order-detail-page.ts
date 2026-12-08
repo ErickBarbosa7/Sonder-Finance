@@ -4,8 +4,9 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { LucideArrowLeft, LucideDownload, LucidePackageCheck, LucidePencil, LucideRotateCcw, LucideTrash2 } from '@lucide/angular';
-import { MoneyPipe, SdButton, SdCard, SdDatePipe, SdEmptyState, SdField, SdInput, SdModal, SdSkeleton, SdStatusBadge, SdTable, SdTimeline, ToastService, toApiError, SdCharCount, onLiveChange } from 'ui';
+import { MoneyPipe, SdButton, SdCard, SdDatePipe, SdEmptyState, SdField, SdInput, SdModal, SdSkeleton, SdStatusBadge, SdTable, SdTimeline, ToastService, toApiError, SdCharCount, onLiveChange, AuthStore } from 'ui';
 import { DirectOrderItem, DirectOrderModal } from './direct-order-modal';
+import { SourcingApi } from '../sourcing/sourcing.api';
 import { OrdersApi, RECEIPT_LABEL, WAITING_FOR_DELIVERY, receivedPct } from './orders.api';
 
 const STEPS = [
@@ -34,7 +35,7 @@ const STEPS = [
         <div>
           <div class="flex flex-wrap items-center gap-2">
             <span class="text-sm font-semibold text-slate-500 tabular">{{ o.folio ?? 'Sin folio' }}</span>
-            <sd-status-badge [status]="o.status" />
+            <sd-status-badge kind="order" [status]="o.status" />
             @if (!o.quotation_id) { <span class="text-xs font-medium text-slate-500">Compra directa</span> }
           </div>
           <h1 class="mt-1 text-2xl font-semibold tracking-tight text-navy-900">{{ o.supplier?.name ?? 'Sin proveedor' }}</h1>
@@ -52,7 +53,7 @@ const STEPS = [
           }
           @if (o.status === 'closed') {
             <button sdButton variant="secondary" (click)="openReopen()"><svg lucideRotateCcw size="16" aria-hidden="true"></svg> Reabrir orden</button>
-          } @else if (o.status !== 'draft') {
+          } @else if (o.status !== 'draft' && o.status !== 'declined') {
             @if (pendingItems().length && o.status === 'delivered') {
               <button sdButton (click)="openReceive()"><svg lucidePackageCheck size="16" aria-hidden="true"></svg> Registrar recepción</button>
             } @else if (pendingItems().length) {
@@ -64,7 +65,11 @@ const STEPS = [
         </div>
       </header>
 
-      @if (o.status !== 'draft' && o.status !== 'closed' && o.status !== 'delivered' && pendingItems().length) {
+      @if (o.replaces_order; as prev) {
+        <p class="mb-4 text-sm text-slate-500">Reemplaza a <a [routerLink]="['/ordenes', prev.id]" class="font-medium text-primary-600 hover:underline">{{ prev.folio }}</a>, que el proveedor no pudo surtir.</p>
+      }
+
+      @if (o.status !== 'draft' && o.status !== 'closed' && o.status !== 'delivered' && o.status !== 'declined' && pendingItems().length) {
         <p class="mb-6 rounded-lg bg-slate-100 px-4 py-3 text-sm text-slate-700" role="status">{{ waitingForDelivery }}</p>
       }
 
@@ -72,6 +77,26 @@ const STEPS = [
         <p class="mb-6 rounded-lg bg-slate-100 px-4 py-3 text-sm text-slate-700" role="status">
           Este borrador aún no existe para el proveedor. Elige un proveedor y emítelo cuando estés listo; el folio se asigna al emitir.
         </p>
+      } @else if (o.status === 'declined') {
+        <!-- Spec 071 · CA-6 -->
+        <section class="mb-6 rounded-[var(--radius-card)] border border-danger-600/30 bg-danger-50 p-5" aria-labelledby="declined-title">
+          <h2 id="declined-title" class="text-base font-semibold text-danger-800">{{ o.supplier?.name }} no puede surtir esta orden</h2>
+          @if (o.decline; as d) {
+            <p class="mt-1 text-sm text-danger-800">Motivo: <strong>{{ d.reason === 'other' ? d.note : d.reason_label }}</strong>@if (d.reason !== 'other' && d.note) { · “{{ d.note }}” }</p>
+          }
+          @if (canBuy()) {
+            <p class="mt-3 text-sm text-slate-700">La solicitud {{ o.purchase_request?.folio }} sigue abierta. ¿Cómo quieres continuar?</p>
+            <div class="mt-3 flex flex-wrap gap-2">
+              @if (o.rfq_id) {
+                <a sdButton [routerLink]="['/cotizaciones', o.rfq_id]">Elegir otra cotización</a>
+                <button sdButton variant="secondary" [loading]="busy()" (click)="requote(o.rfq_id)">Volver a cotizar</button>
+              } @else {
+                <a sdButton [routerLink]="['/solicitudes', o.purchase_request?.id]" [queryParams]="{ cotizar: 1 }">Volver a cotizar</a>
+                <a sdButton variant="secondary" [routerLink]="['/solicitudes', o.purchase_request?.id]">Nueva compra directa</a>
+              }
+            </div>
+          }
+        </section>
       } @else {
       <!-- Progreso de estado -->
       <ol class="mb-6 grid grid-cols-5 gap-2" aria-label="Avance de la orden">
@@ -143,7 +168,7 @@ const STEPS = [
               @if (o.notes) { <div><dt class="text-slate-500">Notas</dt><dd class="text-slate-800">{{ o.notes }}</dd></div> }
             </dl>
           </sd-card>
-          @if (o.timeline?.length) { <sd-card title="Historial"><sd-timeline [entries]="o.timeline!" /></sd-card> }
+          @if (o.timeline?.length) { <sd-card title="Historial"><sd-timeline kind="order" [entries]="o.timeline!" /></sd-card> }
         </div>
       </div>
 
@@ -217,6 +242,9 @@ export class OrderDetailPage {
   private readonly api = inject(OrdersApi);
   private readonly toast = inject(ToastService);
   private readonly router = inject(Router);
+  private readonly sourcing = inject(SourcingApi);
+  private readonly auth = inject(AuthStore);
+  protected readonly canBuy = computed(() => this.auth.hasAnyRole('admin', 'buyer'));
 
   protected readonly steps = STEPS;
   protected readonly res = rxResource({ params: () => Number(this.id()), stream: ({ params }) => this.api.get(params) });
@@ -353,6 +381,21 @@ export class OrderDetailPage {
       this.toast.error('No pudimos descargar el PDF. Intenta de nuevo.');
     } finally {
       this.downloading.set(false);
+    }
+  }
+
+  /** Spec 071 · CA-9: cierra la RFQ actual y abre una nueva para la misma solicitud. */
+  protected async requote(rfqId: number) {
+    const o = this.o();
+    if (!o?.purchase_request) return;
+    this.busy.set(true);
+    try {
+      await firstValueFrom(this.sourcing.cancel(rfqId, `${o.folio}: el proveedor no pudo surtir; se vuelve a cotizar.`));
+      await this.router.navigate(['/solicitudes', o.purchase_request.id], { queryParams: { cotizar: 1 } });
+    } catch (e) {
+      this.toast.error(toApiError(e).message);
+    } finally {
+      this.busy.set(false);
     }
   }
 }

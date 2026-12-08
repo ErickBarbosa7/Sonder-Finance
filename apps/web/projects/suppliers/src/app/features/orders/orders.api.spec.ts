@@ -1,4 +1,4 @@
-import { ORDER_FILTERS, isLate, missingQuantity, orderFilterOf, orderMatchesFilter, promisedAt } from './orders.api';
+import { DECLINE_REASONS, ORDER_FILTERS, isLate, missingQuantity, orderFilterOf, orderMatchesFilter, promisedAt } from './orders.api';
 
 describe('order filters (022 · CA-1)', () => {
   it('puts every status in exactly one of the four filters', () => {
@@ -36,5 +36,15 @@ describe('missing quantity (022 · CA-4)', () => {
     expect(missingQuantity({ quantity: '100.00', received_quantity: '40.00' })).toBe(60);
     expect(missingQuantity({ quantity: '10.00', received_quantity: '10.00' })).toBe(0);
     expect(missingQuantity({ quantity: '10.00', received_quantity: '12.00' })).toBe(0);
+  });
+});
+
+describe('orden rechazada por el proveedor (spec 071)', () => {
+  it('se lista con las cerradas', () => {
+    expect(orderFilterOf({ status: 'declined' })).toBe('cerradas');
+  });
+
+  it('ofrece los motivos del API, con "Otro" al final', () => {
+    expect(DECLINE_REASONS.map((r) => r.value)).toEqual(['out_of_stock', 'price_changed', 'cannot_meet_date', 'other']);
   });
 });

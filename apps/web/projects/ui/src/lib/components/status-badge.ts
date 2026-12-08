@@ -29,6 +29,12 @@ export const STATUS_MAP: Record<string, { label: string; tone: Tone }> = {
   in_progress: { label: 'En proceso', tone: 'info' },
   delivered: { label: 'Entregada', tone: 'done' },
   active: { label: 'Activo', tone: 'success' },
+  withdrawn: { label: 'No pudo surtir', tone: 'danger' },
+};
+
+/** Spec 071: en órdenes, `declined` es el proveedor que no puede surtir (no una invitación declinada). */
+export const ORDER_STATUS_MAP: Record<string, { label: string; tone: Tone }> = {
+  declined: { label: 'Rechazada por el proveedor', tone: 'danger' },
 };
 
 const TONES: Record<Tone, string> = {
@@ -48,7 +54,10 @@ const TONES: Record<Tone, string> = {
 })
 export class SdStatusBadge {
   readonly status = input.required<string>();
-  protected readonly meta = computed(() => STATUS_MAP[this.status()] ?? { label: this.status(), tone: 'neutral' as Tone });
+  /** `order` para estados de órdenes de compra. */
+  readonly kind = input<'order'>();
+  protected readonly meta = computed(() =>
+    (this.kind() === 'order' ? ORDER_STATUS_MAP[this.status()] : undefined) ?? STATUS_MAP[this.status()] ?? { label: this.status(), tone: 'neutral' as Tone });
   protected readonly classes = computed(
     () => 'inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset ' + TONES[this.meta().tone],
   );

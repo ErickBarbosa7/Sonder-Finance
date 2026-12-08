@@ -81,6 +81,7 @@ Route::prefix('v1')->group(function () {
         Route::get('/purchase-orders/{order}', [SupplierOrderController::class, 'show'])->whereNumber('order');
         Route::get('/purchase-orders/{order}/pdf', [SupplierOrderController::class, 'pdf'])->whereNumber('order');
         Route::post('/purchase-orders/{order}/status', [SupplierOrderController::class, 'advance'])->whereNumber('order');
+        Route::post('/purchase-orders/{order}/decline', [SupplierOrderController::class, 'decline'])->whereNumber('order');
     });
 
     // Rutas de empresa: requieren empresa activa (X-Company-Id).

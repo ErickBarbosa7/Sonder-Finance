@@ -47,7 +47,7 @@ import { OrdersApi } from './orders.api';
                   <td><p class="text-slate-800">{{ o.purchase_request?.title }}</p><p class="text-xs text-slate-500">{{ o.purchase_request?.folio }}</p></td>
                   <td class="text-right font-medium tabular">{{ o.total | money }}</td>
                   <td class="text-slate-600">{{ o.created_at | sdDate }}</td>
-                  <td><sd-status-badge [status]="o.status" /></td>
+                  <td><sd-status-badge kind="order" [status]="o.status" /></td>
                 </tr>
               }
             </tbody>
@@ -83,7 +83,7 @@ export class OrdersPage {
   private readonly api = inject(OrdersApi);
   protected readonly filters = [
     { value: '', label: 'Todas' }, { value: 'draft', label: 'Borradores' }, { value: 'issued', label: 'Emitidas' }, { value: 'accepted', label: 'Aceptadas' },
-    { value: 'in_progress', label: 'En proceso' }, { value: 'delivered', label: 'Entregadas' }, { value: 'closed', label: 'Cerradas' },
+    { value: 'in_progress', label: 'En proceso' }, { value: 'delivered', label: 'Entregadas' }, { value: 'closed', label: 'Cerradas' }, { value: 'declined', label: 'Rechazadas por el proveedor' },
   ];
   protected readonly list = rxResource({ params: () => (this.received() ? { status: 'closed', extra: {}, page: Number(this.pagina() ?? 1) || 1 } : this.receiving() ? { status: '', extra: { pending_receipt: '1' }, page: Number(this.pagina() ?? 1) || 1 } : { status: this.estado() ?? '', extra: listFilterApiParams(this.filterState()), page: Number(this.pagina() ?? 1) || 1 }), stream: ({ params }) => this.api.list(params.status, params.extra, params.page) });
   protected readonly meta = computed(() => this.list.value()?.meta);

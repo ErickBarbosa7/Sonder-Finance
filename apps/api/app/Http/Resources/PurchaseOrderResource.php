@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Domain\Orders\Enums\OrderDeclineReason;
 use App\Domain\Orders\Models\PurchaseOrder;
 use App\Domain\Orders\Models\PurchaseOrderItem;
 use App\Domain\Orders\Models\Receipt;
@@ -27,6 +28,14 @@ class PurchaseOrderResource extends JsonResource
             'payment_terms' => $this->payment_terms,
             'notes' => $this->notes,
             'quotation_id' => $this->quotation_id,
+            // Spec 071
+            'decline' => $this->decline_reason ? [
+                'reason' => $this->decline_reason,
+                'reason_label' => OrderDeclineReason::from($this->decline_reason)->label(),
+                'note' => $this->decline_note,
+            ] : null,
+            'rfq_id' => $this->whenLoaded('quotation', fn () => $this->quotation?->rfq_id),
+            'replaces_order' => $this->whenLoaded('replacedOrder', fn () => $this->replacedOrder ? ['id' => $this->replacedOrder->id, 'folio' => $this->replacedOrder->folio] : null),
             'created_at' => $this->created_at->toIso8601String(),
             'company' => $this->whenLoaded('company', fn () => ['id' => $this->company->id, 'name' => $this->company->name]),
             'supplier' => $this->whenLoaded('supplier', fn () => $this->supplier ? ['id' => $this->supplier->id, 'name' => $this->supplier->name] : null),

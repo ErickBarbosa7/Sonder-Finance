@@ -3,6 +3,7 @@
 namespace App\Domain\Requests\Models;
 
 use App\Domain\Companies\Models\Department;
+use App\Domain\Orders\Enums\OrderStatus;
 use App\Domain\Orders\Models\PurchaseOrder;
 use App\Domain\Requests\Enums\Priority;
 use App\Domain\Requests\Enums\RequestStatus;
@@ -55,7 +56,8 @@ class PurchaseRequest extends Model
     /** @return HasOne<PurchaseOrder, $this> */
     public function purchaseOrder(): HasOne
     {
-        return $this->hasOne(PurchaseOrder::class);
+        // Spec 071: una orden rechazada por el proveedor ya no cuenta como la orden de la solicitud.
+        return $this->hasOne(PurchaseOrder::class)->where('status', '!=', OrderStatus::Declined->value);
     }
 
     /** @return BelongsTo<User, $this> */

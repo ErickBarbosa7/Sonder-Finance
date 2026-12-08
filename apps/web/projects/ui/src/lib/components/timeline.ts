@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { STATUS_MAP } from './status-badge';
+import { ORDER_STATUS_MAP, STATUS_MAP } from './status-badge';
 import { SdDatePipe } from '../format/format';
 
 export interface TimelineEntry { status: string; by: string | null; comment: string | null; at: string; }
@@ -31,8 +31,11 @@ const DOT: Record<string, string> = {
 })
 export class SdTimeline {
   readonly entries = input.required<TimelineEntry[]>();
+  /** `order` para el historial de una orden de compra (spec 071). */
+  readonly kind = input<'order'>();
+  private meta(s: string) { return (this.kind() === 'order' ? ORDER_STATUS_MAP[s] : undefined) ?? STATUS_MAP[s]; }
   protected label(s: string) {
-    return s === 'pending' ? 'Solicitud enviada' : (STATUS_MAP[s]?.label ?? s);
+    return s === 'pending' ? 'Solicitud enviada' : (this.meta(s)?.label ?? s);
   }
-  protected dot(s: string) { return DOT[STATUS_MAP[s]?.tone ?? 'neutral']; }
+  protected dot(s: string) { return DOT[this.meta(s)?.tone ?? 'neutral']; }
 }

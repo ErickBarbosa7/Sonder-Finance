@@ -130,7 +130,7 @@ class IssueOrder
         $company = $this->current->require();
 
         DB::transaction(function () use ($order, $supplier, $buyer, $request, $company) {
-            $order->update(['supplier_id' => $supplier->id, 'folio' => Folio::next($company->id, 'OC')]);
+            $order->update(['supplier_id' => $supplier->id, 'folio' => Folio::next($company->id, 'OC'), 'replaces_order_id' => $this->declinedOrderId($request)]);
             $order->transitionTo(OrderStatus::Issued, $buyer);
             $request->transitionTo(RequestStatus::Ordered, $buyer, "Se emitió la orden {$order->folio}.");
         });
@@ -148,6 +148,12 @@ class IssueOrder
             $order->statusHistory()->delete();
             $order->delete();
         });
+    }
+
+    /** Spec 071 · CA-8: la orden nueva queda ligada a la que el proveedor no pudo surtir. */
+    private function declinedOrderId(PurchaseRequest $request): ?int
+    {
+        return PurchaseOrder::where('purchase_request_id', $request->id)->where('status', OrderStatus::Declined->value)->max('id');
     }
 
     private function requireDraft(PurchaseOrder $order): void
@@ -171,7 +177,7 @@ class IssueOrder
         if (! in_array($request->status, [RequestStatus::Approved, RequestStatus::InSourcing], true)) {
             throw InvalidTransition::between($request->status, RequestStatus::Ordered);
         }
-        abort_if(PurchaseOrder::where('purchase_request_id', $request->id)->exists(), 409, 'Esta solicitud ya tiene orden de compra.');
+        abort_if($request->purchaseOrder()->exists(), 409, 'Esta solicitud ya tiene orden de compra.');
     }
 
     /**
@@ -245,6 +251,7 @@ class IssueOrder
                 'supplier_id' => $supplier->id,
                 'created_by' => $buyer->id,
                 'folio' => Folio::next($company->id, 'OC'),
+                'replaces_order_id' => $this->declinedOrderId($request),
                 'status' => OrderStatus::Issued,
                 ...$calc['header'],
             ]);

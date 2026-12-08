@@ -51,3 +51,10 @@ describe("noQuoteMessage (spec 060)", () => {
     expect(noQuoteMessage({ invite_status: "viewed", status: "awarded" }, "Constructora")).toBe("Esta solicitud cerró sin que enviaras una cotización.");
   });
 });
+
+describe('cotización de quien no pudo surtir (spec 071)', () => {
+  it('se muestra como cerrada, no como ganada', () => {
+    expect(supplierRfqState({ status: 'open', accepting_quotes: false, invite_status: 'quoted', quotation: { id: 1, status: 'withdrawn', total: '10' } }))
+      .toEqual({ label: 'No pudiste surtir', tone: 'closed' });
+  });
+});

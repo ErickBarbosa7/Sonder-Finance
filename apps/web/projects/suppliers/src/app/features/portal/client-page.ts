@@ -68,7 +68,7 @@ import { PortalApi } from './portal.api';
                 <sd-record-row [link]="['/ordenes', o.id]" [icon]="icons.package" [eyebrow]="o.folio" [title]="o.title" [meta]="'Recibida el ' + (o.created_at | sdDate)">
                   <div rowTrailing class="flex items-center gap-2">
                     <span class="tabular text-sm font-semibold text-navy-900">{{ o.total | money }}</span>
-                    <sd-status-badge [status]="o.status" />
+                    <sd-status-badge kind="order" [status]="o.status" />
                   </div>
                 </sd-record-row>
               }
