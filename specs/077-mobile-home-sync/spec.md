@@ -1,4 +1,4 @@
-# 028 · Mobile — Home sincronizado con el inicio web
+# 077 · Mobile — Home sincronizado con el inicio web
 
 **Estado:** Borrador · **Apps:** Mobile (Flutter) · **Depende de:** 027, 003, 005
 
@@ -87,7 +87,7 @@ reciente se muestra igual si su carga tuvo éxito.
 - Grid de 2×2 `Card`, número grande y etiqueta debajo.
 - Colores alineados con el web (`tone` de `sd-stat`) usando `SonderColors`:
   - Por aprobar: ámbar (`warning500`)
-  - Valor pendiente: violeta (agregar token si no existe en `SonderColors`)
+  - Valor pendiente: violeta (agregar el token a `SonderColors`; hoy no existe y no se hardcodea el color)
   - Listas para cotizar: verde (`success600`)
   - En cotización: azul (`primary600`)
 - "Valor pendiente" usa `formatMoney` de `core/format/format.dart`.
