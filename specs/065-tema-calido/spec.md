@@ -1,4 +1,4 @@
-# 063 · Tema cálido y limpieza de "Volver a ver las ayudas"
+# 065 · Tema cálido y limpieza de "Volver a ver las ayudas"
 
 **Estado:** Aprobada · **Apps:** business, suppliers (librería `ui`), api · **Depende de:** 051 (preferencias), 017 (ayudas)
 

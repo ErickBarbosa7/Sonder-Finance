@@ -19,7 +19,7 @@ it('saves preferences on the account and returns them in me (CA-1, CA-2)', funct
         ->assertOk()->assertJsonPath('data.preferences', ['theme' => 'dark', 'text_size' => 'large']);
 });
 
-it('accepts the warm theme (spec 063 · CA-3, CA-4)', function () {
+it('accepts the warm theme (spec 065 · CA-3, CA-4)', function () {
     $this->withToken($this->token)->patchJson('/api/v1/auth/preferences', ['theme' => 'warm', 'text_size' => 'normal'])
         ->assertOk()->assertJsonPath('data.preferences.theme', 'warm');
 });

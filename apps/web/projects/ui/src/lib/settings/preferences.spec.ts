@@ -20,7 +20,7 @@ describe('preferences (spec 017)', () => {
     expect(htmlClasses({ theme: 'system', textSize: 'xlarge' }, true)['dark']).toBe(true);
     expect(htmlClasses({ theme: 'system', textSize: 'normal' }, false)['dark']).toBe(false);
     expect(htmlClasses({ theme: 'light', textSize: 'normal' }, true)['dark']).toBe(false);
-    // Spec 063 · CA-2: cálido es un tema claro aparte.
+    // Spec 065 · CA-2: cálido es un tema claro aparte.
     expect(htmlClasses({ theme: 'warm', textSize: 'normal' }, true)).toEqual(expect.objectContaining({ warm: true, dark: false }));
     expect(htmlClasses({ theme: 'light', textSize: 'normal' }, false)['warm']).toBe(false);
   });

@@ -8,6 +8,6 @@ enum ThemePreference: string
     case Light = 'light';
     case Dark = 'dark';
     case System = 'system';
-    /** Spec 063: tema claro de tonos cálidos para descansar la vista. */
+    /** Spec 065: tema claro de tonos cálidos para descansar la vista. */
     case Warm = 'warm';
 }
