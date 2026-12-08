@@ -102,6 +102,7 @@ Pendientes heredados que se cierran en este entregable: 014 · T6 (estados vací
 | 065 | [Tema cálido y sin "Volver a ver las ayudas"](065-tema-calido/spec.md) | Business, Suppliers | Aprobada |
 | 066 | [Landing y acceso en azul de marca](066-landing-azul/spec.md) | Landing | Aprobada |
 | 067 | [Volver a invitar a un proveedor quitado](067-reinvitar-proveedor/spec.md) | API, Business | Aprobada |
+| 068 | [Elegir proveedores al solicitar cotizaciones (escala)](068-invitar-proveedores-rfq/spec.md) | Business | Aprobada |
 
 ### Distribución
 
