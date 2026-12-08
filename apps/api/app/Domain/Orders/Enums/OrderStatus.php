@@ -45,6 +45,18 @@ enum OrderStatus: string implements StatusEnum
         return ! in_array($this, [self::Draft, self::Closed, self::Declined], true);
     }
 
+    /** Spec 077 · RN-2: órdenes emitidas que aún no se cierran ("Órdenes en curso"). */
+    public static function inProgressValues(): array
+    {
+        return array_map(fn (self $s) => $s->value, [self::Issued, self::Accepted, self::InProgress, self::Delivered]);
+    }
+
+    /** Spec 077 · RN-2: órdenes que cuentan como gasto (emitidas y no rechazadas). */
+    public static function spendValues(): array
+    {
+        return array_map(fn (self $s) => $s->value, array_values(array_filter(self::cases(), fn (self $s) => ! in_array($s, [self::Draft, self::Declined], true))));
+    }
+
     /** Spec 059: la empresa registra lo recibido solo después de que el proveedor marca la entrega. */
     public function canReceive(): bool
     {

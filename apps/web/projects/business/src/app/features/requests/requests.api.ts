@@ -44,6 +44,12 @@ export interface Paginated<T> {
 export interface Dashboard {
   requests: { pending: number; approved: number; in_sourcing: number; rejected: number; pending_amount: string };
   attention: PurchaseRequest[];
+  /** Spec 077 · CA-1, CA-2 (solo admin y compras). */
+  sourcing: { open: number; to_compare: { id: number; folio: string; title: string; quotations: number; due_at: string | null }[] } | null;
+  /** Spec 077 · CA-1, CA-4 (solo admin y compras). */
+  orders: { in_progress: number; month_spend: string; to_receive: { id: number; folio: string; supplier: string; total: string }[] } | null;
+  /** Spec 077 · CA-5. */
+  activity: { id: string; title: string; body: string; path: string | null; at: string | null }[];
   /** Spec 019 · CA-5 (solo admin). */
   setup: { departments: boolean; team: boolean; suppliers: boolean; first_request: boolean } | null;
 }
