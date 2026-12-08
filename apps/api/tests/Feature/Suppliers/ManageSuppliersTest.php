@@ -105,3 +105,16 @@ it('forbids requesters (CA-8)', function () {
     actingInCompany($requester, $this->company)->deleteJson("/api/v1/suppliers/{$this->registered->id}")->assertForbidden();
     actingInCompany($requester, $this->company)->patchJson("/api/v1/suppliers/{$this->onboarded->id}", $this->payload)->assertForbidden();
 });
+
+it('spec 069 · CA-1 a supplier that first asked to connect sees the re-invitation and can answer it', function () {
+    DB::table('company_supplier')->where('supplier_id', $this->registered->id)->update(['initiated_by' => 'supplier']);
+    asBuyer()->deleteJson("/api/v1/suppliers/{$this->registered->id}")->assertOk();
+    asBuyer()->postJson("/api/v1/suppliers/{$this->registered->id}/invite")->assertCreated();
+
+    $this->actingAs($this->registered->users()->first());
+    $invitation = collect($this->getJson('/api/v1/supplier/invitations')->json('data'))->firstWhere('status', 'invited');
+    expect($invitation)->not->toBeNull();
+    $this->postJson("/api/v1/supplier/invitations/{$invitation['id']}/reject")->assertSuccessful();
+    expect(DB::table('company_supplier')->where('supplier_id', $this->registered->id)->value('status'))->toBe('rejected');
+});
+
