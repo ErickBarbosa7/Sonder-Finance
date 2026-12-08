@@ -3,13 +3,23 @@ import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { API_URL, TimelineEntry } from 'ui';
 
-export type OrderStatus = 'issued' | 'accepted' | 'in_progress' | 'delivered' | 'closed';
+export type OrderStatus = 'issued' | 'accepted' | 'in_progress' | 'delivered' | 'closed' | 'declined';
+
+/** Spec 071 · RN-2: motivos para no surtir una orden (mismos valores que el API). */
+export type DeclineReason = 'out_of_stock' | 'price_changed' | 'cannot_meet_date' | 'other';
+export const DECLINE_REASONS: { value: DeclineReason; label: string }[] = [
+  { value: 'out_of_stock', label: 'Sin existencia' },
+  { value: 'price_changed', label: 'Cambió el precio' },
+  { value: 'cannot_meet_date', label: 'No llego a la fecha de entrega' },
+  { value: 'other', label: 'Otro' },
+];
 
 export interface SupplierOrder {
   id: number;
   folio: string;
   status: OrderStatus;
   next_supplier_status: OrderStatus | null;
+  decline?: { reason: DeclineReason; reason_label: string; note: string | null } | null;
   subtotal: string;
   tax_rate: string;
   tax: string;
@@ -57,6 +67,9 @@ export class SupplierOrdersApi {
 
   list() { return this.http.get<{ data: SupplierOrder[] }>(`${this.base}/supplier/purchase-orders`); }
   get(id: number) { return this.http.get<{ data: SupplierOrder }>(`${this.base}/supplier/purchase-orders/${id}`); }
+  decline(id: number, reason: DeclineReason, note?: string) {
+    return this.http.post<{ data: SupplierOrder }>(`${this.base}/supplier/purchase-orders/${id}/decline`, { reason, note: note?.trim() || undefined });
+  }
   advance(id: number, status: OrderStatus, note?: string) {
     return this.http.post<{ data: SupplierOrder }>(`${this.base}/supplier/purchase-orders/${id}/status`, { status, note: note?.trim() || undefined });
   }
@@ -82,7 +95,7 @@ export const ORDER_FILTERS: { id: OrderFilter; label: string }[] = [
 ];
 
 const STATUS_FILTER: Record<OrderStatus, OrderFilter> = {
-  issued: 'nuevas', accepted: 'en_proceso', in_progress: 'en_proceso', delivered: 'entregadas', closed: 'cerradas',
+  issued: 'nuevas', accepted: 'en_proceso', in_progress: 'en_proceso', delivered: 'entregadas', closed: 'cerradas', declined: 'cerradas',
 };
 
 export function orderFilterOf(o: Pick<SupplierOrder, 'status'>): OrderFilter { return STATUS_FILTER[o.status]; }

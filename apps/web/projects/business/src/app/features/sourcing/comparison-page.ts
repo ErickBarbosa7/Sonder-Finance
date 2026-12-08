@@ -216,7 +216,7 @@ import { buildBars, buildVerdict, diffVsBest, estimatePct } from './comparison-i
             <tbody>
               @for (q of visible(); track q.quotation_id) {
                 @let open = expanded() === q.quotation_id;
-                <tr class="border-b border-slate-100 transition-colors last:border-0 hover:bg-slate-50/60" [class.opacity-55]="q.status === 'discarded'"
+                <tr class="border-b border-slate-100 transition-colors last:border-0 hover:bg-slate-50/60" [class.opacity-55]="q.status === 'discarded' || q.status === 'withdrawn'"
                   [class.bg-success-50/40]="q.status === 'selected'">
                   <th scope="row" class="sticky left-0 z-10 bg-inherit py-3 pl-4 pr-3 text-left font-normal">
                     <div class="flex items-center gap-3">
@@ -245,6 +245,7 @@ import { buildBars, buildVerdict, diffVsBest, estimatePct } from './comparison-i
                       @if (q.badges.includes('best_price')) { <span class="chip border-emerald-300 text-emerald-700"><svg lucideTrophy size="12" aria-hidden="true"></svg> Mejor precio</span> }
                       @if (q.badges.includes('fastest')) { <span class="chip border-primary-300 text-primary-700"><svg lucideTruck size="12" aria-hidden="true"></svg> Más rápida</span> }
                       @if (q.status === 'discarded') { <span class="chip border-slate-200 bg-slate-50 text-slate-500">Descartada</span> }
+                      @if (q.status === 'withdrawn') { <span class="chip border-danger-600/30 bg-danger-50 text-danger-800">No pudo surtir</span> }
                       @if (q.revised_at) { <span class="chip border-primary-200 bg-primary-50 text-primary-700" [title]="'El proveedor corrigió su cotización'">Corregida · {{ q.revised_at | sdDate }}</span> }
                       @if (q.captured; as cap) {
                         <span class="chip border-slate-300 bg-slate-50 text-slate-600" [title]="'Capturada por ' + cap.by">Capturada · {{ cap.source_label }}</span>
@@ -258,7 +259,7 @@ import { buildBars, buildVerdict, diffVsBest, estimatePct } from './comparison-i
                     </div>
                   </td>
                   <td class="py-3 pl-3 pr-4 text-right">
-                    @if (rfq.status === 'open') {
+                    @if (rfq.status === 'open' && q.status !== 'withdrawn') {
                       <button type="button" (click)="choose(q)"
                         class="inline-flex h-8 items-center gap-1 rounded-lg bg-primary-50 px-3 text-sm font-medium text-primary-700 hover:bg-primary-100 focus-visible:outline-2 focus-visible:outline-primary-600">
                         Elegir <svg lucideChevronRight size="14" aria-hidden="true"></svg>
@@ -449,9 +450,11 @@ export class ComparisonPage {
     const t = this.c()?.rfq.timeline ?? [];
     return [...t].reverse().find((e) => e.status === 'awarded')?.comment ?? null;
   });
-  protected readonly verdict = computed(() => buildVerdict(this.c()?.quotations ?? [], this.awardReason()));
-  protected readonly bars = computed(() => buildBars(this.c()?.quotations ?? [], this.estimated()));
-  protected readonly estimateLine = computed(() => estimatePct(this.c()?.quotations ?? [], this.estimated()));
+  /** Spec 071: quien no pudo surtir no entra al resumen ni a las barras. */
+  private readonly competing = computed(() => (this.c()?.quotations ?? []).filter((q) => q.status !== 'withdrawn'));
+  protected readonly verdict = computed(() => buildVerdict(this.competing(), this.awardReason()));
+  protected readonly bars = computed(() => buildBars(this.competing(), this.estimated()));
+  protected readonly estimateLine = computed(() => estimatePct(this.competing(), this.estimated()));
   protected diff(prices: Record<string, { unit_price: string } | null>, id: number) { return diffVsBest(prices, id); }
   protected readonly filter = signal<QuoteFilter>('all');
   protected readonly query = signal('');

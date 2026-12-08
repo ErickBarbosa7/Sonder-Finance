@@ -70,6 +70,12 @@ function inDays(n: number) {
         </div>
       }
 
+      @if (r.quotation?.status === 'withdrawn') {
+        <div class="mb-6 rounded-[var(--radius-card)] border border-slate-200 bg-white px-5 py-4 text-sm text-slate-700">
+          <p><strong>No pudiste surtir esta orden.</strong> Avisamos a {{ r.company.name }} y elegirá otra propuesta. Tu cotización ya no participa.</p>
+        </div>
+      }
+
       @if (r.quotation?.status === 'selected') {
         <div class="mb-6 flex items-center gap-3 rounded-[var(--radius-card)] bg-success-600 px-5 py-4 text-white">
           <svg lucidePartyPopper size="22" aria-hidden="true"></svg>

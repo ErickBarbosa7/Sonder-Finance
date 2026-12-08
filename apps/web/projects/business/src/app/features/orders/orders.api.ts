@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { API_URL, TimelineEntry } from 'ui';
 
-export type OrderStatus = 'draft' | 'issued' | 'accepted' | 'in_progress' | 'delivered' | 'closed';
+export type OrderStatus = 'draft' | 'issued' | 'accepted' | 'in_progress' | 'delivered' | 'closed' | 'declined';
 
 /** Spec 058: `adjustment` devuelve cantidades a pendiente al reabrir o corregir. */
 export type ReceiptKind = 'partial' | 'complete' | 'adjustment';
@@ -40,6 +40,10 @@ export interface PurchaseOrder {
   payment_terms: string;
   notes: string | null;
   quotation_id: number | null;
+  /** Spec 071 */
+  decline?: { reason: string; reason_label: string; note: string | null } | null;
+  rfq_id?: number | null;
+  replaces_order?: { id: number; folio: string | null } | null;
   created_at: string;
   supplier?: { id: number; name: string } | null;
   purchase_request?: { id: number; folio: string; title: string; needed_by: string };

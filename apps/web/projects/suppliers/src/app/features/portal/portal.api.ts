@@ -25,7 +25,7 @@ export interface ClientDetail {
   rfqs: {
     id: number; folio: string; title: string; status: 'open' | 'awarded' | 'cancelled'; due_at: string; accepting_quotes: boolean;
     invite_status: 'invited' | 'viewed' | 'quoted' | 'declined';
-    quotation: { id: number; status: 'submitted' | 'selected' | 'discarded'; total: string; revised_at?: string | null } | null;
+    quotation: { id: number; status: 'submitted' | 'selected' | 'discarded' | 'withdrawn'; total: string; revised_at?: string | null } | null;
   }[];
   orders: { id: number; folio: string; title: string; status: 'issued' | 'accepted' | 'in_progress' | 'delivered' | 'closed'; total: string; created_at: string }[];
 }

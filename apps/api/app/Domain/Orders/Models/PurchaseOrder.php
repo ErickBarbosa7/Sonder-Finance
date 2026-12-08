@@ -32,6 +32,9 @@ use Illuminate\Support\Carbon;
  * @property int|null $delivery_days
  * @property string $payment_terms
  * @property string|null $notes
+ * @property string|null $decline_reason
+ * @property string|null $decline_note
+ * @property int|null $replaces_order_id
  * @property Carbon $created_at
  */
 class PurchaseOrder extends Model
@@ -78,6 +81,12 @@ class PurchaseOrder extends Model
     public function quotation(): BelongsTo
     {
         return $this->belongsTo(Quotation::class);
+    }
+
+    /** Spec 071: orden que el proveedor no pudo surtir y que esta reemplaza. @return BelongsTo<PurchaseOrder, $this> */
+    public function replacedOrder(): BelongsTo
+    {
+        return $this->belongsTo(PurchaseOrder::class, 'replaces_order_id');
     }
 
     /** @return BelongsTo<User, $this> */

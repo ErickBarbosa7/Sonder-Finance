@@ -13,7 +13,7 @@ export interface SupplierRfq {
   title: string;
   items_count: number;
   invite_status: 'invited' | 'viewed' | 'quoted' | 'declined';
-  quotation: { id: number; status: 'submitted' | 'selected' | 'discarded'; total: string; captured?: boolean; revised_at?: string | null; can_revise?: boolean } | null;
+  quotation: { id: number; status: 'submitted' | 'selected' | 'discarded' | 'withdrawn'; total: string; captured?: boolean; revised_at?: string | null; can_revise?: boolean } | null;
 }
 
 export interface SupplierRfqDetail extends Omit<SupplierRfq, 'quotation'> {
@@ -25,7 +25,7 @@ export interface SupplierRfqDetail extends Omit<SupplierRfq, 'quotation'> {
     items: { id: number; description: string; quantity: string; unit: string }[];
   };
   quotation: {
-    id: number; status: 'submitted' | 'selected' | 'discarded'; captured?: boolean; revised_at?: string | null; can_revise?: boolean; subtotal: string; tax_rate: string; tax: string; total: string;
+    id: number; status: 'submitted' | 'selected' | 'discarded' | 'withdrawn'; captured?: boolean; revised_at?: string | null; can_revise?: boolean; subtotal: string; tax_rate: string; tax: string; total: string;
     delivery_days: number; payment_terms: string; valid_until: string; notes: string | null;
     items: { purchase_request_item_id: number; unit_price: string; notes: string | null }[];
   } | null;
@@ -56,6 +56,7 @@ export function supplierRfqState(r: Pick<SupplierRfq, 'status' | 'accepting_quot
   { label: string; tone: 'action' | 'waiting' | 'won' | 'lost' | 'closed' } {
   if (r.quotation?.status === 'selected') return { label: '¡Ganaste!', tone: 'won' };
   if (r.quotation?.status === 'discarded') return { label: 'No seleccionada', tone: 'lost' };
+  if (r.quotation?.status === 'withdrawn') return { label: 'No pudiste surtir', tone: 'closed' }; // 071
   // 012 · CA-5: el cliente capturó tu cotización; puedes revisarla y corregirla mientras siga abierta.
   if (r.quotation?.captured && r.status === 'open') return { label: 'Revisa tu cotización', tone: 'action' };
   if (r.quotation?.revised_at) return { label: 'Cotización corregida', tone: 'waiting' }; // 021 · CA-5

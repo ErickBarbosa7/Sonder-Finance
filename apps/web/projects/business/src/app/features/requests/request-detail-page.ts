@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { LucideArrowLeft, LucideCheck, LucidePackage, LucideScale, LucideX } from '@lucide/angular';
@@ -105,6 +105,8 @@ import { RequestsApi } from './requests.api';
 })
 export class RequestDetailPage {
   readonly id = input.required<string>();
+  /** Spec 071 · CA-9: `?cotizar=1` abre "Solicitar cotizaciones" al llegar desde una orden rechazada. */
+  readonly cotizar = input<string>();
   private readonly api = inject(RequestsApi);
   protected readonly d = inject(DecisionController);
   protected readonly auth = inject(AuthStore);
@@ -114,6 +116,10 @@ export class RequestDetailPage {
   /** Spec 039: se actualiza con avisos nuevos. */
   private readonly live = onLiveChange(['request_'], () => this.res.reload());
   protected readonly r = computed(() => this.res.value()?.data);
+  private readonly _autoQuote = effect(() => {
+    const r = this.r();
+    if (this.cotizar() && r?.status === 'approved' && !r.purchase_order_id) untracked(() => this.rfqOpen.set(true));
+  });
 
   protected async approve() {
     const r = this.r();
