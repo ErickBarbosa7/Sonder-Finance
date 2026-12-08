@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use Laravel\Sanctum\Sanctum;
@@ -26,11 +27,17 @@ class AppServiceProvider extends ServiceProvider
         $this->app->scoped(CurrentSupplier::class);
     }
 
+    /** Parámetros de ruta que siempre son ids numéricos. */
+    private const NUMERIC_ROUTE_PARAMS = ['company', 'department', 'link', 'order', 'purchaseOrder', 'purchaseRequest', 'quotation', 'rfq', 'supplier', 'user'];
+
     public function boot(): void
     {
         Model::preventLazyLoading(! $this->app->isProduction());
 
         Gate::policy(PurchaseRequest::class, PurchaseRequestPolicy::class);
+
+        // Un id que no es número responde 404, no un error 500 de la base de datos.
+        Route::patterns(array_fill_keys(self::NUMERIC_ROUTE_PARAMS, '[0-9]+'));
 
         Sanctum::authenticateAccessTokensUsing(fn ($token, bool $isValid) => $isValid && ! TokenLifetime::isExpired($token)); // spec 051
 

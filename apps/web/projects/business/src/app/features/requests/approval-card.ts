@@ -51,6 +51,8 @@ import { PurchaseRequest } from './requests.api';
 })
 export class ApprovalCard {
   readonly request = input.required<PurchaseRequest>();
+  /** Spec 073: el aviso ofrece "Pedir cotizaciones" salvo que la página ya lleve ahí. */
+  readonly offerNext = input(true);
   readonly decided = output<PurchaseRequest>();
   protected readonly d = inject(DecisionController);
   protected readonly waiting = computed(() => daysSince(this.request().created_at));
@@ -59,7 +61,7 @@ export class ApprovalCard {
   );
 
   protected async approve() {
-    const r = await this.d.approve(this.request());
+    const r = await this.d.approve(this.request(), this.offerNext());
     if (r) this.decided.emit(r);
   }
 }
