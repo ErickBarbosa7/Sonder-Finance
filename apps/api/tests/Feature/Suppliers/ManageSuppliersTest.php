@@ -6,6 +6,7 @@ use App\Domain\Companies\Models\Company;
 use App\Domain\Suppliers\Models\Supplier;
 use App\Domain\Suppliers\Notifications\SupplierOnboarded;
 use App\Models\User;
+use App\Support\Notifications\AppNotification;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 
@@ -67,7 +68,24 @@ it('blocks removal while there is open work (CA-4)', function () {
         ->assertStatus(409)->assertJsonPath('message', 'Tiene 1 cotización u orden en curso. Ciérralas o cancélalas antes de quitarlo.');
 });
 
-it('adds a removed supplier back without re-entering data (CA-6)', function () {
+it('spec 067 · CA-1 re-inviting a removed supplier sends a normal invitation it can accept', function () {
+    Notification::fake();
+    asBuyer()->deleteJson("/api/v1/suppliers/{$this->registered->id}")->assertOk();
+    asBuyer()->postJson("/api/v1/suppliers/{$this->registered->id}/invite")->assertCreated();
+
+    $link = DB::table('company_supplier')->where('supplier_id', $this->registered->id)->first();
+    expect($link->status)->toBe('invited')->and($link->removed_at)->toBeNull();
+    Notification::assertSentTo($this->registered->users()->first(), AppNotification::class, fn (AppNotification $n) => $n->kind === 'supplier_invited');
+
+    $this->actingAs($this->registered->users()->first());
+    $invitation = collect($this->getJson('/api/v1/supplier/invitations')->json('data'))->firstWhere('status', 'invited');
+    expect($invitation)->not->toBeNull();
+    $this->postJson("/api/v1/supplier/invitations/{$invitation['id']}/accept")->assertSuccessful();
+    expect(DB::table('company_supplier')->where('supplier_id', $this->registered->id)->value('status'))->toBe('active');
+});
+
+it('spec 067 · CA-2 a removed supplier without its own portal comes back active, as in 016 · CA-6', function () {
+    $this->registered->update(['has_portal' => false]);
     asBuyer()->deleteJson("/api/v1/suppliers/{$this->registered->id}")->assertOk();
     asBuyer()->postJson("/api/v1/suppliers/{$this->registered->id}/invite")->assertCreated();
 

@@ -79,7 +79,7 @@ const LINK: Record<string, { label: string; cls: string }> = {
           </button>
         </div>
       } @else if (canInvite() && s.link?.status === 'removed') {
-        <button sdButton size="sm" variant="secondary" [loading]="busy()" (click)="invite.emit(s)">Agregar de nuevo</button>
+        <button sdButton size="sm" variant="secondary" [loading]="busy()" (click)="invite.emit(s)">Invitar de nuevo</button>
       } @else if (canInvite() && (!s.link || s.link.status === 'rejected')) {
         <button sdButton size="sm" [loading]="busy()" (click)="invite.emit(s)">
           <svg lucideSend size="14" aria-hidden="true"></svg> {{ s.link ? 'Invitar de nuevo' : 'Invitar' }}

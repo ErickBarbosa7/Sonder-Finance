@@ -27,16 +27,20 @@ class InviteSupplier
             throw ValidationException::withMessages(['supplier' => 'Este proveedor ya te pidió conexión. Acéptalo en Proveedores, pestaña Solicitudes.']);
         }
 
-        if ($link?->status === LinkStatus::Removed) { // 016 · CA-6: ya trabajaban juntos, vuelve directo a activo.
+        // Spec 067: un proveedor quitado decide si vuelve. Solo el que no tiene portal (lo maneja la empresa) vuelve directo.
+        if ($link?->status === LinkStatus::Removed && ! $supplier->has_portal) {
             app(ManageCompanySupplier::class)->restore($company, $supplier, $by);
 
             return;
         }
 
-        $attrs = ['status' => LinkStatus::Invited->value, 'invited_by' => $by->id, 'invited_at' => now(), 'responded_at' => null];
+        $attrs = [
+            'status' => LinkStatus::Invited->value, 'invited_by' => $by->id, 'invited_at' => now(), 'responded_at' => null,
+            'removed_by' => null, 'removed_at' => null,
+        ];
         $link === null
             ? $company->suppliers()->attach($supplier->id, $attrs)
-            : $company->suppliers()->updateExistingPivot($supplier->id, $attrs); // RN-3 re-invitar tras rechazo
+            : $company->suppliers()->updateExistingPivot($supplier->id, $attrs); // RN-3 y 067: re-invitar tras rechazo o baja
 
         Notification::send($supplier->activeUsers, (new AppNotification(
             'supplier_invited',
