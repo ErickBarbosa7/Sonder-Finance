@@ -109,6 +109,7 @@ Pendientes heredados que se cierran en este entregable: 014 · T6 (estados vací
 | 072 | [El proveedor puede reenviar lo que faltó en una orden reabierta](072-reabrir-orden-reenvio/spec.md) | API | Aprobada |
 | 073 | [Siguiente paso al aprobar una solicitud](073-siguiente-paso-al-aprobar/spec.md) | Business | Aprobada |
 | 074 | [Volver a pedir cotizaciones tras cancelar](074-recotizar-tras-cancelar/spec.md) | Business | Aprobada |
+| 075 | [El directorio dice cuándo se puede volver a pedir conexión](075-fecha-reintento-conexion/spec.md) | API, Suppliers | Aprobada |
 
 ### Distribución
 
