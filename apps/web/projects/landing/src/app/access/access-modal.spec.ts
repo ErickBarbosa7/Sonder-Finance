@@ -142,7 +142,7 @@ describe('AccessModal (spec 029)', () => {
     expect(create.el.querySelector('dialog')!.classList.contains('max-w-[36rem]')).toBe(true);
     const signIn = open({ view: 'entrar', type: 'business' });
     const dialog = signIn.el.querySelector('dialog')!;
-    expect(dialog.classList.contains('max-w-[27rem]')).toBe(true);
+    expect(dialog.classList.contains('max-w-[32rem]')).toBe(true);
     expect(dialog.classList.contains('max-w-[36rem]')).toBe(false);
   });
 
