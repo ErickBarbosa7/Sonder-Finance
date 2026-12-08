@@ -44,12 +44,6 @@ export class HelpStore {
     localStorage.setItem(this.prefix() + topic, '1');
   }
 
-  /** CA-7: "Volver a ver las ayudas". */
-  reset(): void {
-    const p = this.prefix();
-    const keys = Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i)).filter((k): k is string => !!k?.startsWith(p));
-    keys.forEach((k) => localStorage.removeItem(k));
-  }
 }
 
 /**

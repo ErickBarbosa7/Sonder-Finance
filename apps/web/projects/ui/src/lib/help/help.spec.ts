@@ -19,17 +19,12 @@ describe('HelpStore (spec 014 · CA-2, CA-7)', () => {
     TestBed.configureTestingModule({ providers: [{ provide: AuthStore, useValue: { user: signal({ id: 7 }) } }] });
   });
 
-  it('remembers seen topics per user and resets them', () => {
+  it('remembers seen topics per user', () => {
     const store = TestBed.inject(HelpStore);
     expect(store.seen('comparison')).toBe(false);
     store.markSeen('comparison');
     expect(store.seen('comparison')).toBe(true);
     expect(localStorage.getItem('sonder.help.7.comparison')).toBe('1');
-
-    localStorage.setItem('other.key', 'x');
-    store.reset();
-    expect(store.seen('comparison')).toBe(false);
-    expect(localStorage.getItem('other.key')).toBe('x');
   });
 });
 

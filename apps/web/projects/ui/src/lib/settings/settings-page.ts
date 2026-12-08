@@ -1,10 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { LucideMonitor, LucideMoon, LucideRotateCcw, LucideSun } from '@lucide/angular';
+import { LucideMonitor, LucideMoon, LucideRotateCcw, LucideSun, LucideSunDim } from '@lucide/angular';
 import { AuthStore } from '../auth/auth.store';
 import { LANDING_URL } from '../auth/handoff';
 import { ROLE_LABELS } from '../auth/auth.models';
 import { SdPageHeader } from '../layout/page-header';
-import { HelpStore } from '../help/help';
 import { ToastService } from '../components/toast';
 import { PreferencesStore, TextSize, ThemePref } from './preferences';
 
@@ -12,7 +11,7 @@ import { PreferencesStore, TextSize, ThemePref } from './preferences';
 @Component({
   selector: 'sd-settings-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SdPageHeader, LucideSun, LucideMoon, LucideMonitor, LucideRotateCcw],
+  imports: [SdPageHeader, LucideSun, LucideSunDim, LucideMoon, LucideMonitor, LucideRotateCcw],
   template: `
     <sd-page-header title="Configuración" description="Ajusta cómo se ve Sonder en este dispositivo." />
 
@@ -21,8 +20,8 @@ import { PreferencesStore, TextSize, ThemePref } from './preferences';
         <!-- Tema (CA-2) -->
         <section aria-labelledby="theme-title" class="rounded-[var(--radius-card)] border border-slate-200 bg-white p-5">
           <h2 id="theme-title" class="text-base font-semibold text-navy-900">Tema</h2>
-          <p class="mt-0.5 text-sm text-slate-500">El modo oscuro cansa menos la vista con poca luz.</p>
-          <div role="radiogroup" aria-labelledby="theme-title" class="mt-4 grid gap-3 sm:grid-cols-3">
+          <p class="mt-0.5 text-sm text-slate-500">El modo oscuro cansa menos la vista con poca luz; el cálido usa tonos suaves para descansar la vista.</p>
+          <div role="radiogroup" aria-labelledby="theme-title" class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             @for (t of themes; track t.value) {
               <label class="flex cursor-pointer flex-col gap-3 rounded-xl border border-slate-200 p-3 hover:border-slate-300 has-checked:border-primary-600 has-checked:ring-1 has-checked:ring-primary-600">
                 <span class="h-16 overflow-hidden rounded-lg border border-slate-200" [class]="t.preview" aria-hidden="true">
@@ -34,6 +33,7 @@ import { PreferencesStore, TextSize, ThemePref } from './preferences';
                   @switch (t.value) {
                     @case ('light') { <svg lucideSun size="16" aria-hidden="true"></svg> }
                     @case ('dark') { <svg lucideMoon size="16" aria-hidden="true"></svg> }
+                    @case ('warm') { <svg lucideSunDim size="16" aria-hidden="true"></svg> }
                     @default { <svg lucideMonitor size="16" aria-hidden="true"></svg> }
                   }
                   {{ t.label }}
@@ -60,9 +60,6 @@ import { PreferencesStore, TextSize, ThemePref } from './preferences';
         </section>
 
         <div class="flex flex-wrap gap-3">
-          <button type="button" (click)="resetHelp()" class="inline-flex h-10 items-center rounded-lg border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 hover:bg-slate-50">
-            Volver a ver las ayudas
-          </button>
           <button type="button" (click)="reset()" class="inline-flex h-10 items-center gap-2 rounded-lg px-4 text-sm font-medium text-slate-600 hover:bg-slate-100">
             <svg lucideRotateCcw size="15" aria-hidden="true"></svg> Restablecer valores
           </button>
@@ -102,7 +99,6 @@ export class SdSettingsPage {
   private readonly landing = inject(LANDING_URL);
   /** Spec 040 · CA-12: la baja se pide en la página pública de la landing. */
   protected readonly deleteUrl = computed(() => (this.landing ? `${this.landing.replace(/\/$/, '')}/eliminar-cuenta` : null));
-  private readonly help = inject(HelpStore);
   private readonly toast = inject(ToastService);
   protected readonly prefs = this.store.prefs;
   protected readonly roles = computed(() => (this.auth.company()?.roles ?? []).map((r) => ROLE_LABELS[r] ?? r).join(', '));
@@ -110,6 +106,7 @@ export class SdSettingsPage {
   protected readonly themes: { value: ThemePref; label: string; preview: string; bar: string; bar2: string }[] = [
     { value: 'light', label: 'Claro', preview: '!bg-[#f8fafc]', bar: '!bg-[#2563eb]', bar2: '!bg-[#cbd5e1]' },
     { value: 'dark', label: 'Oscuro', preview: '!bg-[#0b1120]', bar: '!bg-[#3b82f6]', bar2: '!bg-[#334155]' },
+    { value: 'warm', label: 'Cálido', preview: '!bg-[#fbf6e9]', bar: '!bg-[#2563eb]', bar2: '!bg-[#eadfc4]' },
     { value: 'system', label: 'Igual que mi sistema', preview: '!bg-[linear-gradient(90deg,#f8fafc_50%,#0b1120_50%)]', bar: '!bg-[#2563eb]', bar2: '!bg-[#64748b]' },
   ];
   protected readonly sizes: { value: TextSize; label: string; px: number }[] = [
@@ -118,5 +115,4 @@ export class SdSettingsPage {
 
   protected setTheme(t: ThemePref) { this.store.set('theme', t); }
   protected reset() { this.store.reset(); this.toast.success('Restablecimos la configuración.'); }
-  protected resetHelp() { this.help.reset(); this.toast.success('Las ayudas volverán a marcarse como nuevas.'); }
 }
