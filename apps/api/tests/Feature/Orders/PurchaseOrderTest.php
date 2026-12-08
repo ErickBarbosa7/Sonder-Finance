@@ -322,13 +322,13 @@ it('reopens a closed order to its previous state and logs the reason (CA-8)', fu
 
     $first = actingInCompany($this->buyer, $this->company)->getJson("/api/v1/purchase-orders/{$id}")->json('data.items.0.id');
     actingInCompany($this->buyer, $this->company)->postJson("/api/v1/purchase-orders/{$id}/reopen", ['reason' => 'Llegó dañado', 'items' => [['purchase_order_item_id' => $first, 'quantity' => 3]]])
-        ->assertOk()->assertJsonPath('data.status', 'delivered');
+        ->assertOk()->assertJsonPath('data.status', 'in_progress');
     actingInCompany($this->buyer, $this->company)->getJson("/api/v1/purchase-requests/{$this->pr['id']}")
         ->assertJsonPath('data.status', 'ordered');
 
     $timeline = actingInCompany($this->buyer, $this->company)->getJson("/api/v1/purchase-orders/{$id}")->json('data.timeline');
     $last = end($timeline);
-    expect($last['status'])->toBe('delivered')->and($last['comment'])->toContain('Llegó dañado')->and($last['by'])->toBe($this->buyer->name);
+    expect($last['status'])->toBe('in_progress')->and($last['comment'])->toContain('Llegó dañado')->and($last['by'])->toBe($this->buyer->name);
     Notification::assertSentTo($this->cementos->users->first(), AppNotification::class, fn ($n) => $n->kind === 'order_reopened');
 });
 
@@ -365,6 +365,9 @@ it('leaves the returned quantity pending, logs an adjustment and lets the order 
     expect(collect($order->json('data.receipts'))->where('status', '!=', 'adjustment'))->toHaveCount(1);
     Notification::assertSentTo($this->cementos->users->first(), AppNotification::class, fn ($n) => $n->kind === 'order_reopened');
 
+    // Spec 072: el proveedor reenvía lo que faltó antes de que se reciba.
+    Sanctum::actingAs($this->cementos->users->first());
+    $this->postJson("/api/v1/supplier/purchase-orders/{$id}/status", ['status' => 'delivered'])->assertOk();
     actingInCompany($this->buyer, $this->company)->postJson("/api/v1/purchase-orders/{$id}/receipts", [
         'items' => [['purchase_order_item_id' => $first, 'quantity' => 3]],
     ])->assertOk()->assertJsonPath('data.status', 'closed');
@@ -469,3 +472,27 @@ it('keeps an order with a partial receipt in pending_receipt (spec 052 · CA-3)'
 
     actingInCompany($this->buyer, $this->company)->getJson('/api/v1/purchase-orders?pending_receipt=1')->assertOk()->assertJsonPath('data.0.id', $id);
 });
+
+it('spec 072 · CA-1 a reopened order with shortfalls lets the supplier deliver again', function () {
+    $id = directOrder()->json('data.id');
+    Sanctum::actingAs($this->cementos->users->first());
+    $this->postJson("/api/v1/supplier/purchase-orders/{$id}/status", ['status' => 'accepted'])->assertOk();
+    receive($id, [100, 10])->assertOk()->assertJsonPath('data.status', 'closed');
+    $first = actingInCompany($this->buyer, $this->company)->getJson("/api/v1/purchase-orders/{$id}")->json('data.items.0.id');
+    actingInCompany($this->buyer, $this->company)->postJson("/api/v1/purchase-orders/{$id}/reopen", ['reason' => 'Faltaron 3', 'items' => [['purchase_order_item_id' => $first, 'quantity' => 3]]])->assertOk();
+
+    Sanctum::actingAs($this->cementos->users->first());
+    $this->getJson("/api/v1/supplier/purchase-orders/{$id}")->assertJsonPath('data.next_supplier_status', 'delivered');
+    $this->postJson("/api/v1/supplier/purchase-orders/{$id}/status", ['status' => 'delivered', 'note' => 'Van los 3 sacos'])->assertOk()->assertJsonPath('data.status', 'delivered');
+});
+
+it('spec 072 · CA-2 correcting a delivered open order moves it back to in progress', function () {
+    $id = deliveredByCementos();
+    receive($id, [100, 10])->assertOk();
+    $first = actingInCompany($this->buyer, $this->company)->getJson("/api/v1/purchase-orders/{$id}")->json('data.items.0.id');
+    PurchaseOrder::query()->whereKey($id)->update(['status' => 'delivered']); // Abierta y recibida por completo (058 · CA-7).
+
+    actingInCompany($this->buyer, $this->company)->postJson("/api/v1/purchase-orders/{$id}/reopen", ['reason' => 'Faltaron 2', 'items' => [['purchase_order_item_id' => $first, 'quantity' => 2]]])
+        ->assertOk()->assertJsonPath('data.status', 'in_progress');
+});
+
