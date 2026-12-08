@@ -10,6 +10,7 @@ use App\Domain\Requests\Enums\RequestStatus;
 use App\Models\User;
 use App\Support\Notifications\AppNotification;
 use Illuminate\Support\Facades\DB;
+use App\Support\Units\Unit;
 use Illuminate\Validation\ValidationException;
 
 /** Registra lo recibido (CA-4) y cierra la OC cuando todo llegó (CA-5). */
@@ -35,6 +36,9 @@ class RegisterReceipt
                 $item = $items->get($line['purchase_order_item_id']);
                 if (! $item) {
                     throw ValidationException::withMessages(["items.$i.purchase_order_item_id" => 'El artículo no pertenece a la orden.']);
+                }
+                if ($error = Unit::quantityError($item->unit, $line['quantity'], $item->description)) { // Spec 076.
+                    throw ValidationException::withMessages(["items.$i.quantity" => $error]);
                 }
                 if ((float) $line['quantity'] > $item->pending()) {
                     throw ValidationException::withMessages(["items.$i.quantity" => "Solo faltan {$item->pending()} {$item->unit}."]);

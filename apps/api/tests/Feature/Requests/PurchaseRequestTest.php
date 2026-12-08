@@ -113,3 +113,17 @@ it('returns 404 for requests of another company (CA-7)', function () {
     actingInCompany($admin, $other)->postJson("/api/v1/purchase-requests/{$id}/approve")->assertNotFound();
     actingInCompany($admin, $other)->getJson('/api/v1/purchase-requests')->assertJsonCount(0, 'data');
 });
+
+it('spec 076 · CA-1 accepts only listed units and whole numbers for countable ones', function () {
+    $payload = $this->payload;
+    $payload['items'][1]['quantity'] = 4.2;
+    actingInCompany($this->employee, $this->company)->postJson('/api/v1/purchase-requests', $payload)
+        ->assertUnprocessable()->assertJsonValidationErrors(['items.1.quantity' => 'Varilla 3/8 se cuenta por pieza: escribe un número entero.']);
+
+    $payload['items'][1] = ['description' => 'Varilla 3/8', 'quantity' => 4.25, 'unit' => 'tonelada'];
+    actingInCompany($this->employee, $this->company)->postJson('/api/v1/purchase-requests', $payload)->assertCreated();
+
+    $payload['items'][1]['unit'] = 'bulto';
+    actingInCompany($this->employee, $this->company)->postJson('/api/v1/purchase-requests', $payload)
+        ->assertUnprocessable()->assertJsonValidationErrors('items.1.unit');
+});
