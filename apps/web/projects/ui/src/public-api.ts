@@ -43,3 +43,4 @@ export * from './lib/settings/preferences';
 export * from './lib/settings/settings-page';
 export * from './lib/auth/handoff';
 export * from './lib/validation';
+export * from './lib/components/payment-terms-field';
