@@ -1,3 +1,4 @@
+import { skipSessionRefresh } from '../auth/auth.interceptor';
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
 import { API_URL } from '../api/api';
@@ -37,6 +38,6 @@ export class VisitedSections {
     const panel = this.panel;
     if (!panel || !this.ready() || this.visited().has(path)) return;
     this.visited.update((s) => new Set(s).add(path));
-    this.http.post(`${this.base}/me/visited-sections`, { panel, path }).subscribe({ error: () => undefined });
+    this.http.post(`${this.base}/me/visited-sections`, { panel, path }, { context: skipSessionRefresh() }).subscribe({ error: () => undefined });
   }
 }

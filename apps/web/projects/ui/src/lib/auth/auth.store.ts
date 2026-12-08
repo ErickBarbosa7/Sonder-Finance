@@ -69,6 +69,17 @@ export class AuthStore {
     }
   }
 
+  /** Vuelve a cargar el usuario (empresa, proveedor, roles) para que la interfaz refleje cambios recientes. */
+  async refresh(): Promise<void> {
+    if (!this.token()) return;
+    try {
+      const res = await firstValueFrom(this.http.get<{ data: Me }>(`${this.base}/auth/me`));
+      this.user.set(res.data);
+    } catch {
+      // Un 401 lo maneja el interceptor; otros errores no deben romper la pantalla.
+    }
+  }
+
   selectCompany(id: number): void {
     this.selectedCompanyId.set(id);
     localStorage.setItem(COMPANY_KEY, String(id));

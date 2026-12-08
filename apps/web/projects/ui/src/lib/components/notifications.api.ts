@@ -1,3 +1,4 @@
+import { skipSessionRefresh } from '../auth/auth.interceptor';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
@@ -43,16 +44,16 @@ export class NotificationsApi {
   }
 
   async read(endpoint: string, id: string): Promise<UnreadMeta> {
-    return (await firstValueFrom(this.http.post<{ meta: UnreadMeta }>(`${this.url(endpoint)}/${id}/read`, {}))).meta;
+    return (await firstValueFrom(this.http.post<{ meta: UnreadMeta }>(`${this.url(endpoint)}/${id}/read`, {}, { context: skipSessionRefresh() }))).meta;
   }
 
   async readAll(endpoint: string): Promise<UnreadMeta> {
-    return (await firstValueFrom(this.http.post<{ meta: UnreadMeta }>(`${this.url(endpoint)}/read-all`, {}))).meta;
+    return (await firstValueFrom(this.http.post<{ meta: UnreadMeta }>(`${this.url(endpoint)}/read-all`, {}, { context: skipSessionRefresh() }))).meta;
   }
 
   /** Spec 048 · CA-5: marca leídas las que apuntan a la pantalla que se abrió. */
   async readByPath(endpoint: string, path: string): Promise<UnreadMeta> {
-    return (await firstValueFrom(this.http.post<{ meta: UnreadMeta }>(`${this.url(endpoint)}/read-by-path`, { path }))).meta;
+    return (await firstValueFrom(this.http.post<{ meta: UnreadMeta }>(`${this.url(endpoint)}/read-by-path`, { path }, { context: skipSessionRefresh() }))).meta;
   }
 
   private url(endpoint: string) { return `${this.base}${endpoint}`; }
