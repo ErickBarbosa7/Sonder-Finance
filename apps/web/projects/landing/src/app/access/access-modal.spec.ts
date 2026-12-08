@@ -23,10 +23,45 @@ describe('AccessModal (spec 029)', () => {
     } };
   }
 
-  it('CA-1 shows sign in and create account as tabs of the same modal', () => {
-    const { el } = open({ view: 'entrar', type: 'business' });
-    const tabs = [...el.querySelectorAll('[role="tab"]')].map((t) => t.textContent?.trim());
-    expect(tabs).toEqual(['Iniciar sesión', 'Crear cuenta']);
+  it('spec 063 · CA-1 sign in is the main view, without tabs, and says it is one access for all', () => {
+    const { el, text } = open({ view: 'entrar', type: 'business' });
+    expect(el.querySelector('[role="tablist"]')).toBeNull();
+    expect(text()).toContain('Un solo acceso para empresas y proveedores');
+  });
+
+  it('spec 063 · CA-2 shows both signup paths and opens create account with the type marked', () => {
+    const { el, text, click } = open({ view: 'entrar', type: 'business' });
+    expect(text()).toContain('¿Aún no tienes cuenta?');
+    expect(text()).toContain('Soy una empresa');
+    click('Soy un proveedor');
+    expect(text()).toContain('Crea tu cuenta de proveedor');
+    expect(el.querySelectorAll('[role="radio"]')[1]!.getAttribute('aria-checked')).toBe('true');
+  });
+
+  it('spec 063 · CA-3 create account links back to sign in', () => {
+    const { text, click } = open({ view: 'crear', type: 'business' });
+    click('¿Ya tienes cuenta? Entra a tu cuenta');
+    expect(text()).toContain('Entra a tu cuenta');
+  });
+
+  it('spec 063 · CA-5 a rejected login offers to create an account without saying if the email exists', async () => {
+    const { f, el, text, click } = open({ view: 'entrar', type: 'business' });
+    await f.whenStable();
+    const http = TestBed.inject(HttpTestingController);
+    for (const [id, v] of [['#access-email', 'nadie@x.mx'], ['#access-password', 'malo1234']]) {
+      const input = el.querySelector(id) as HTMLInputElement;
+      input.value = v; input.dispatchEvent(new Event('input'));
+    }
+    f.detectChanges();
+    el.querySelector('form')!.dispatchEvent(new Event('submit'));
+    http.expectOne((r) => r.url.endsWith('/auth/login')).flush(
+      { message: 'Correo o contraseña incorrectos.', errors: { email: ['Correo o contraseña incorrectos.'] } },
+      { status: 422, statusText: 'Unprocessable Content' });
+    await f.whenStable();
+    f.detectChanges();
+    expect(text()).toContain('Correo o contraseña incorrectos.');
+    click('¿Aún no tienes cuenta? Créala aquí');
+    expect(text()).toContain('Crea la cuenta de tu empresa');
   });
 
   it('CA-2 asks the account type only when creating an account, in plain sentences', () => {
@@ -40,7 +75,7 @@ describe('AccessModal (spec 029)', () => {
   it('CA-2 signing in needs no account type: one form for everyone', () => {
     const { el, text } = open({ view: 'entrar', type: 'suppliers' });
     expect(el.querySelector('[role="radiogroup"]')).toBeNull();
-    expect(text()).toContain('Sirve para empresas y proveedores');
+    expect(text()).toContain('Un solo acceso para empresas y proveedores');
   });
 
   it('CA-2 choosing the other type changes the form', () => {
@@ -54,7 +89,7 @@ describe('AccessModal (spec 029)', () => {
   it('CA-7 uses descriptive texts and never "Proveedor nuevo"', () => {
     const { text } = open({ view: 'entrar', type: 'business' });
     expect(text()).toContain('Entra a tu cuenta');
-    expect(text()).toContain('¿Aún no tienes cuenta? Crea la cuenta de tu empresa');
+    expect(text()).toContain('¿Aún no tienes cuenta?');
     expect(text()).not.toContain('Proveedor nuevo');
   });
 
@@ -90,6 +125,8 @@ describe('AccessModal (spec 029)', () => {
     const req = http.expectOne((r) => r.url.endsWith('/auth/login'));
     req.flush({ token: 'abc', user: { type: 'supplier' } });
     await f.whenStable();
+    f.detectChanges();
+    expect(el.querySelector('button[type="submit"]')!.textContent).toContain('Entrando a tu panel de proveedor…');
     expect(assign).toHaveBeenCalledWith('http://localhost:4300/entrar#token=abc&volver=%2Frfqs%2F4');
   });
 

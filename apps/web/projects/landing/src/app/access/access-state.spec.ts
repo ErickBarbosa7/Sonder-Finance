@@ -1,4 +1,4 @@
-import { AccessRequest, TYPE_OPTIONS, accessFromRoute, footerLinks, handoffUrl, normalizeType, safeReturnPath, viewCopy } from './access-state';
+import { AccessRequest, ENTERING_LABELS, SIGNUP_CHOICES, TYPE_OPTIONS, entryDestination, accessFromRoute, footerLinks, handoffUrl, normalizeType, safeReturnPath, viewCopy } from './access-state';
 
 describe('access state (spec 029)', () => {
   it('CA-2 asks the account type with plain sentences', () => {
@@ -15,16 +15,21 @@ describe('access state (spec 029)', () => {
     expect(all.join(' ')).not.toContain('Proveedor nuevo');
   });
 
-  it('CA-7 replaces "Proveedor nuevo" with a descriptive sentence', () => {
-    const links = footerLinks('entrar', 'suppliers').map((l) => l.label);
-    expect(links).toContain('¿Aún no tienes cuenta? Crea tu cuenta de proveedor');
-    expect(links).not.toContain('Proveedor nuevo');
-    expect(footerLinks('entrar', 'business').map((l) => l.label)).toContain('¿Aún no tienes cuenta? Crea la cuenta de tu empresa');
+  it('spec 063 · CA-2 sign in keeps only the forgot-password link; signup lives in the choice cards', () => {
+    expect(footerLinks('entrar').map((l) => l.label)).toEqual(['¿Olvidaste tu contraseña?']);
+    expect(SIGNUP_CHOICES.map((c) => c.value)).toEqual(['business', 'suppliers']);
+  });
+
+  it('spec 063 · CA-4 names where each account enters', () => {
+    const res = (type: string, roles: string[]) => ({ token: 't', user: { type, companies: [{ roles }] } }) as never;
+    expect(ENTERING_LABELS[entryDestination(res('supplier', []))]).toBe('Entrando a tu panel de proveedor…');
+    expect(ENTERING_LABELS[entryDestination(res('company', ['admin']))]).toBe('Entrando a tu panel de empresa…');
+    expect(ENTERING_LABELS[entryDestination(res('company', ['requester']))]).toBe('Abriendo la app de Sonder…');
   });
 
   it('CA-5 recover and reset steps lead back to sign in', () => {
-    expect(footerLinks('recuperar', 'business')[0]).toEqual({ label: 'Volver a entrar a tu cuenta', view: 'entrar' });
-    expect(footerLinks('restablecer', 'suppliers')[0]!.view).toBe('entrar');
+    expect(footerLinks('recuperar')[0]).toEqual({ label: 'Volver a entrar a tu cuenta', view: 'entrar' });
+    expect(footerLinks('restablecer')[0]!.view).toBe('entrar');
   });
 
   it('CA-9 maps the landing routes to modal views and keeps their params', () => {

@@ -24,6 +24,23 @@ export const TYPE_OPTIONS: { value: AccountType; title: string; hint: string }[]
   { value: 'suppliers', title: 'Soy un proveedor y quiero vender', hint: 'Recibes solicitudes y envías cotizaciones.' },
 ];
 
+/** Spec 063 · CA-2: los dos caminos para crear cuenta, visibles desde "Entrar". */
+export const SIGNUP_PROMPT = '¿Aún no tienes cuenta?';
+export const SIGNUP_CHOICES: { value: AccountType; title: string; hint: string }[] = [
+  { value: 'business', title: 'Soy una empresa', hint: 'Pide cotizaciones y compara proveedores.' },
+  { value: 'suppliers', title: 'Soy un proveedor', hint: 'Recibe solicitudes y envía cotizaciones.' },
+];
+/** Spec 063 · CA-5: no dice si el correo existe (RN-2). */
+export const SIGNUP_AFTER_ERROR = '¿Aún no tienes cuenta? Créala aquí';
+
+export type EntryDestination = 'business' | 'suppliers' | 'mobile';
+/** Spec 063 · CA-4: qué dice el botón mientras cambia de sitio. */
+export const ENTERING_LABELS: Record<EntryDestination, string> = {
+  business: 'Entrando a tu panel de empresa…',
+  suppliers: 'Entrando a tu panel de proveedor…',
+  mobile: 'Abriendo la app de Sonder…',
+};
+
 const ROUTE_VIEWS: Record<string, AccessView> = {
   'iniciar-sesion': 'entrar',
   'crear-cuenta': 'crear',
@@ -40,7 +57,7 @@ export function normalizeType(value?: string | null): AccountType {
 export function viewCopy(view: AccessView, type: AccountType, invite = false): { title: string; subtitle: string } {
   switch (view) {
     case 'entrar':
-      return { title: 'Entra a tu cuenta', subtitle: 'Sirve para empresas y proveedores. Usa el correo con el que te registraste.' };
+      return { title: 'Entra a tu cuenta', subtitle: 'Un solo acceso para empresas y proveedores. Te llevamos a tu panel según tu cuenta.' };
     case 'crear':
       return type === 'suppliers'
         ? { title: 'Crea tu cuenta de proveedor', subtitle: 'Es gratis. Las empresas te encuentran y te piden cotizaciones.' }
@@ -55,13 +72,10 @@ export function viewCopy(view: AccessView, type: AccountType, invite = false): {
 }
 
 /** Enlaces de pie de cada paso. */
-export function footerLinks(view: AccessView, type: AccountType): { label: string; view: AccessView }[] {
+export function footerLinks(view: AccessView): { label: string; view: AccessView }[] {
   switch (view) {
     case 'entrar':
-      return [
-        { label: '¿Olvidaste tu contraseña?', view: 'recuperar' },
-        { label: type === 'suppliers' ? '¿Aún no tienes cuenta? Crea tu cuenta de proveedor' : '¿Aún no tienes cuenta? Crea la cuenta de tu empresa', view: 'crear' },
-      ];
+      return [{ label: '¿Olvidaste tu contraseña?', view: 'recuperar' }];
     case 'crear':
       return [{ label: '¿Ya tienes cuenta? Entra a tu cuenta', view: 'entrar' }];
     case 'recuperar':
@@ -95,12 +109,19 @@ export function handoffUrl(base: string, token: string, volver: string): string 
   return `${base}/entrar#${new URLSearchParams({ token, volver })}`;
 }
 
+/** A qué app entra una cuenta (specs 018 y 038). */
+export function entryDestination(res: LoginResponse): EntryDestination {
+  if (res.user.type === 'supplier') return 'suppliers';
+  return isRequesterOnly(res.user.companies.flatMap((c) => c.roles)) ? 'mobile' : 'business';
+}
+
 export interface EntryUrls { business: string; suppliers: string; mobile: string; }
 
 /** Specs 018 y 038: a dónde va una cuenta al entrar. Solo solicitante → app móvil (sin token, RN-1). */
 export function entryUrl(res: LoginResponse, back: string | undefined, app: string | undefined, urls: EntryUrls): string {
-  if (res.user.type === 'supplier') return handoffUrl(urls.suppliers, res.token, safeReturnPath(back, app, 'suppliers'));
+  const destination = entryDestination(res);
+  if (destination === 'suppliers') return handoffUrl(urls.suppliers, res.token, safeReturnPath(back, app, 'suppliers'));
   // Spec 054 · CA-7: el solicitante crea su contraseña temporal en la app; los demás roles, en Business (spec 047 · CA-3).
-  if (isRequesterOnly(res.user.companies.flatMap((c) => c.roles))) return urls.mobile;
+  if (destination === 'mobile') return urls.mobile;
   return handoffUrl(urls.business, res.token, safeReturnPath(back, app, 'business'));
 }
